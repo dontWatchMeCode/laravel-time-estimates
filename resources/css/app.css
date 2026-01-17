@@ -66,3 +66,16 @@
     @apply bg-background text-foreground;
   }
 }
+
+@layer utilities {
+  /* Hide arrows in number inputs */
+  .hide-spinner::-webkit-outer-spin-button,
+  .hide-spinner::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .hide-spinner {
+    -moz-appearance: textfield;
+  }
+}

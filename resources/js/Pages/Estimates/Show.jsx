@@ -302,7 +302,7 @@ function RowItem({ row, estimateStatus, userId, stats }) {
                 {estimateStatus === 'draft' ? (
                     <div className="flex items-center gap-2">
                         <Input 
-                            className="w-20 h-8 text-sm" 
+                            className="w-20 h-8 text-sm hide-spinner" 
                             type="number" 
                             step="0.5"
                             placeholder="Hours"
