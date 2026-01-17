@@ -37,7 +37,7 @@
 
 ## 4. Simplified Tech Stack
 
-* **Backend:** **Laravel 12** (PHP 8.2+).
+* **Backend:** **Laravel 12** (PHP 8.5+).
 * **Auth:** **Laravel Breeze** (Inertia/React stack).
 * **Frontend:** **React** with **Inertia.js**.
 * **UI:** **shadcn/ui** + **Tailwind CSS**.
