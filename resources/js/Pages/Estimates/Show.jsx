@@ -13,6 +13,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, useMemo, useEffect } from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
 import axios from 'axios';
+import { cn } from '@/lib/utils';
 
 export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
     const queryClient = useQueryClient();
@@ -217,7 +218,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                                     <TableHead className="w-[300px]">Task</TableHead>
                                     <TableHead>Your Input</TableHead>
                                     <TableHead>Team Mean</TableHead>
-                                    <TableHead>Avg. Confidence</TableHead>
+                                    <TableHead>Team Confidence</TableHead>
                                     <TableHead>Team</TableHead>
                                     {estimate.status === 'draft' && <TableHead className="text-right">Actions</TableHead>}
                                 </TableRow>
@@ -256,17 +257,22 @@ function RowItem({ row, estimateStatus, userId, stats }) {
     const { data, setData, post, patch, delete: destroy, processing } = useForm({
         estimate_row_id: row.id,
         hours: userPrevInput?.hours || '',
-        confidence: userPrevInput?.confidence || 80,
+        confidence: userPrevInput?.confidence || 4, // Default to 4/5
         title: row.title,
         description: row.description || '',
     });
 
-    const submitInput = () => {
+    const submitInput = (newConfidence) => {
+        const confidenceToSubmit = newConfidence !== undefined ? newConfidence : data.confidence;
         if (data.hours === '' || data.hours === null) return;
-        post(route('inputs.store'), {
-            preserveScroll: true,
-            preserveState: true,
-            onSuccess: () => queryClient.invalidateQueries(['estimate', row.estimate_id])
+        
+        // We use post but Laravel's updateOrCreate will handle it
+        axios.post(route('inputs.store'), {
+            estimate_row_id: row.id,
+            hours: data.hours,
+            confidence: confidenceToSubmit
+        }).then(() => {
+            queryClient.invalidateQueries(['estimate', row.estimate_id]);
         });
     };
 
@@ -290,7 +296,7 @@ function RowItem({ row, estimateStatus, userId, stats }) {
         }
     };
 
-    const isHighRisk = stats.avgConfidence < 50 && stats.count > 0;
+    const isHighRisk = stats.avgConfidence <= 2 && stats.count > 0;
 
     return (
         <TableRow className={isHighRisk ? 'bg-destructive/10' : ''}>
@@ -298,6 +304,109 @@ function RowItem({ row, estimateStatus, userId, stats }) {
                 <div className="font-medium text-sm text-foreground">{row.title}</div>
                 <div className="text-[11px] text-muted-foreground whitespace-pre-wrap max-w-[250px]">{row.description}</div>
             </TableCell>
+            <TableCell>
+                {estimateStatus === 'draft' ? (
+                    <div className="flex items-center gap-3">
+                        <Input 
+                            className="w-20 h-8 text-sm hide-spinner" 
+                            type="number" 
+                            step="0.5"
+                            placeholder="Hours"
+                            value={data.hours}
+                            onChange={e => setData('hours', e.target.value)}
+                            onBlur={() => submitInput()}
+                        />
+                        <div className="flex flex-col gap-1">
+                            <span className="text-[9px] text-muted-foreground uppercase font-bold">Confidence</span>
+                            <div className="flex gap-1">
+                                {[1, 2, 3, 4, 5].map((val) => (
+                                    <button
+                                        key={val}
+                                        type="button"
+                                        onClick={() => {
+                                            setData('confidence', val);
+                                            submitInput(val);
+                                        }}
+                                        className={cn(
+                                            "w-2.5 h-2.5 rounded-full border transition-all",
+                                            val <= data.confidence
+                                                ? "bg-primary border-primary"
+                                                : "bg-transparent border-muted-foreground/40 hover:border-primary"
+                                        )}
+                                    />
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                ) : (
+                    <div className="text-sm font-medium">
+                        {userPrevInput ? (
+                            <div className="flex items-center gap-2">
+                                <span>{parseFloat(userPrevInput.hours)}h</span>
+                                <div className="flex gap-0.5">
+                                    {[1, 2, 3, 4, 5].map((val) => (
+                                        <div 
+                                            key={val}
+                                            className={cn(
+                                                "w-1.5 h-1.5 rounded-full",
+                                                val <= userPrevInput.confidence ? "bg-primary" : "bg-muted"
+                                            )}
+                                        />
+                                    ))}
+                                </div>
+                            </div>
+                        ) : '-'}
+                    </div>
+                )}
+            </TableCell>
+            <TableCell>
+                <div className="font-bold text-sm">{stats.mean.toFixed(1)}h</div>
+            </TableCell>
+            <TableCell>
+                <div className="flex flex-col gap-1">
+                    <div className="flex gap-0.5">
+                        {[1, 2, 3, 4, 5].map((val) => (
+                            <div 
+                                key={val}
+                                className={cn(
+                                    "w-2 h-2 rounded-full",
+                                    val <= Math.round(stats.avgConfidence) 
+                                        ? (isHighRisk ? "bg-destructive" : "bg-primary") 
+                                        : "bg-muted"
+                                )}
+                            />
+                        ))}
+                    </div>
+                    {stats.count > 0 && (
+                        <span className={cn("text-[9px] font-bold uppercase", isHighRisk ? "text-destructive" : "text-muted-foreground")}>
+                            {isHighRisk ? "High Risk" : "Stable"}
+                        </span>
+                    )}
+                </div>
+            </TableCell>
+            <TableCell>
+                <TooltipProvider>
+                    <div className="flex -space-x-1.5 overflow-hidden">
+                        {row.inputs.map(input => (
+                            <Tooltip key={input.id}>
+                                <TooltipTrigger asChild>
+                                    <div 
+                                        className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-secondary border-2 border-background text-[10px] font-bold text-secondary-foreground cursor-help"
+                                    >
+                                        {input.user.name.split(' ').map(n => n[0]).join('')}
+                                    </div>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p className="text-xs font-bold">{input.user.name}</p>
+                                    <p className="text-[10px]">{parseFloat(input.hours)}h ({input.confidence}/5 confidence)</p>
+                                </TooltipContent>
+                            </Tooltip>
+                        ))}
+                        {row.inputs.length === 0 && <span className="text-muted-foreground text-xs">-</span>}
+                    </div>
+                </TooltipProvider>
+            </TableCell>
+
             <TableCell>
                 {estimateStatus === 'draft' ? (
                     <div className="flex items-center gap-2">

@@ -69,7 +69,7 @@ class EstimateWorkflowTest extends TestCase
         $response = $this->actingAs($user)->post('/inputs', [
             'estimate_row_id' => $row->id,
             'hours' => 5.5,
-            'confidence' => 90,
+            'confidence' => 4,
         ]);
 
         $response->assertRedirect();

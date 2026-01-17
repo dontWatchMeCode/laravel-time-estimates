@@ -20,7 +20,7 @@ class EstimateInputFactory extends Factory
             'estimate_row_id' => \App\Models\EstimateRow::factory(),
             'user_id' => \App\Models\User::factory(),
             'hours' => $this->faker->randomFloat(2, 1, 20),
-            'confidence' => $this->faker->numberBetween(1, 100),
+            'confidence' => $this->faker->numberBetween(1, 5),
         ];
     }
 }
