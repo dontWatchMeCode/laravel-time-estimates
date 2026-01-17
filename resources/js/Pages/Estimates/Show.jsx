@@ -187,9 +187,9 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                                             {estimate.status === 'draft' && (
                                                 <div className="flex items-center justify-between rounded-lg border p-3 shadow-sm">
                                                     <div className="space-y-0.5">
-                                                        <Label>Blind Estimation</Label>
+                                                        <Label>Enforce blind estimation</Label>
                                                         <p className="text-[10px] text-muted-foreground">
-                                                            Hide everyone's input until finalized.
+                                                            Hides all team data from everyone until finalized.
                                                         </p>
                                                     </div>
                                                     <Switch
@@ -271,13 +271,13 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                                 {estimate.status === 'draft' && !estimate.is_blind && (
                                     <div className="flex items-center gap-2 mr-4 bg-secondary/50 px-3 py-1 rounded-full border">
                                         <span className="text-[10px] font-bold uppercase text-muted-foreground">
-                                            {isLocalBlind ? 'Incognito' : 'Public'}
+                                            {isLocalBlind ? 'Only my estimate' : 'All estimates'}
                                         </span>
                                         <Switch
                                             checked={!isLocalBlind}
                                             onCheckedChange={(checked) => setIsLocalBlind(!checked)}
                                         />
-                                        {isLocalBlind ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                                        {isLocalBlind ? <EyeOff className="h-3 w-3 text-muted-foreground" /> : <Eye className="h-3 w-3 text-primary" />}
                                     </div>
                                 )}
                                 {estimate.status === 'draft' && (
@@ -503,7 +503,7 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind }) {
             <TableCell>
                 <div className="font-bold text-sm text-foreground">
                     {isBlind ? (
-                        <span className="text-muted-foreground italic font-normal">Blind Mode</span>
+                        <span className="text-muted-foreground italic font-normal">Hidden</span>
                     ) : (
                         `${stats.mean.toFixed(1)}h`
                     )}
@@ -556,7 +556,7 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind }) {
                                 <TooltipContent>
                                     <p className="text-xs font-bold">{input.user.name}</p>
                                     {isBlind && input.user_id !== userId ? (
-                                        <p className="text-[10px] italic">Estimate hidden (Blind Mode)</p>
+                                        <p className="text-[10px] italic text-muted-foreground">Hidden (Privacy mode active)</p>
                                     ) : (
                                         <p className="text-[10px]">{parseFloat(input.hours)}h ({input.confidence}/5 confidence)</p>
                                     )}
