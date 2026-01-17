@@ -44,7 +44,7 @@ export default function Index({ auth, estimates }) {
         <AuthenticatedLayout
             header={
                 <div className="flex justify-between items-center">
-                    <h2 className="text-xl font-semibold leading-tight text-gray-800">
+                    <h2 className="text-xl font-semibold leading-tight text-foreground">
                         Estimates
                     </h2>
                     <Dialog open={open} onOpenChange={setOpen}>
@@ -96,7 +96,7 @@ export default function Index({ auth, estimates }) {
 
             <div className="py-12">
                 <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
-                    <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6">
+                    <div className="bg-card overflow-hidden shadow-sm sm:rounded-lg p-6 border border-border">
                         <Table>
                             <TableHeader>
                                 <TableRow>
@@ -111,7 +111,7 @@ export default function Index({ auth, estimates }) {
                             <TableBody>
                                 {estimates.length === 0 ? (
                                     <TableRow>
-                                        <TableCell colSpan={6} className="text-center py-8 text-gray-500">
+                                        <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
                                             No estimates found. Create your first one!
                                         </TableCell>
                                     </TableRow>
@@ -119,7 +119,7 @@ export default function Index({ auth, estimates }) {
                                     estimates.map((estimate) => (
                                         <TableRow key={estimate.id}>
                                             <TableCell className="font-medium">
-                                                <Link href={route('estimates.show', estimate)} className="hover:underline text-blue-600">
+                                                <Link href={route('estimates.show', estimate)} className="hover:underline text-primary">
                                                     {estimate.title}
                                                 </Link>
                                             </TableCell>

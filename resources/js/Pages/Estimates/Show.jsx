@@ -7,11 +7,16 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { useQuery } from '@tanstack/react-query';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { Textarea } from '@/components/ui/textarea';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, useMemo, useEffect } from 'react';
 import axios from 'axios';
 
 export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
+    const queryClient = useQueryClient();
+    const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
+
     const { data: pollData } = useQuery({
         queryKey: ['estimate', initialEstimate.id],
         queryFn: async () => {
@@ -32,6 +37,10 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
 
     const finalizeForm = useForm({
         status: 'finalized',
+    });
+
+    const undoFinalizeForm = useForm({
+        status: 'draft',
     });
 
     const stats = useMemo(() => {
@@ -69,13 +78,25 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
         rowForm.post(route('rows.store'), {
             onSuccess: () => {
                 rowForm.reset();
+                setIsTaskModalOpen(false);
+                queryClient.invalidateQueries(['estimate', estimate.id]);
             },
         });
     };
 
     const handleFinalize = () => {
         if (confirm('Are you sure you want to finalize this estimate? It will be locked for all members.')) {
-            finalizeForm.patch(route('estimates.update', estimate.id));
+            finalizeForm.patch(route('estimates.update', estimate.id), {
+                onSuccess: () => queryClient.invalidateQueries(['estimate', estimate.id])
+            });
+        }
+    };
+
+    const handleUndoFinalize = () => {
+        if (confirm('Are you sure you want to unlock this estimate? It will be editable again.')) {
+            undoFinalizeForm.patch(route('estimates.update', estimate.id), {
+                onSuccess: () => queryClient.invalidateQueries(['estimate', estimate.id])
+            });
         }
     };
 
@@ -85,19 +106,25 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                 <div className="flex justify-between items-center">
                     <div>
                         <div className="flex items-center gap-2">
-                            <h2 className="text-xl font-semibold leading-tight text-gray-800">
+                            <h2 className="text-xl font-semibold leading-tight text-foreground">
                                 {estimate.title}
                             </h2>
                             <Badge variant={estimate.status === 'finalized' ? 'default' : 'secondary'}>
                                 {estimate.status.toUpperCase()}
                             </Badge>
                         </div>
-                        <p className="text-sm text-gray-500">Client: {estimate.client_name}</p>
+                        <p className="text-sm text-muted-foreground">Client: {estimate.client_name}</p>
                     </div>
-                    {isAdmin && estimate.status === 'draft' && (
-                        <Button variant="outline" onClick={handleFinalize} disabled={finalizeForm.processing}>
-                            Finalize & Lock
-                        </Button>
+                    {isAdmin && (
+                        estimate.status === 'draft' ? (
+                            <Button variant="outline" onClick={handleFinalize} disabled={finalizeForm.processing}>
+                                Finalize & Lock
+                            </Button>
+                        ) : (
+                            <Button variant="outline" onClick={handleUndoFinalize} disabled={undoFinalizeForm.processing}>
+                                Unlock Estimate
+                            </Button>
+                        )
                     )}
                 </div>
             }
@@ -107,45 +134,45 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
             <div className="py-12">
                 <div className="mx-auto max-w-7xl sm:px-6 lg:px-8 space-y-6">
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                        <Card>
+                        <Card className="bg-card border-border">
                             <CardHeader className="pb-2">
-                                <CardTitle className="text-xs font-medium text-gray-500 uppercase">Base Hours</CardTitle>
+                                <CardTitle className="text-xs font-medium text-muted-foreground uppercase">Base Hours</CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <div className="text-2xl font-bold">{stats.totalMeanHours.toFixed(1)}h</div>
+                                <div className="text-2xl font-bold text-foreground">{stats.totalMeanHours.toFixed(1)}h</div>
                             </CardContent>
                         </Card>
-                        <Card>
+                        <Card className="bg-card border-border">
                             <CardHeader className="pb-2">
-                                <CardTitle className="text-xs font-medium text-gray-500 uppercase">Buffer ({estimate.buffer_factor}x)</CardTitle>
+                                <CardTitle className="text-xs font-medium text-muted-foreground uppercase">Buffer ({estimate.buffer_factor}x)</CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <div className="text-2xl font-bold">{stats.bufferedHours.toFixed(1)}h</div>
+                                <div className="text-2xl font-bold text-foreground">{stats.bufferedHours.toFixed(1)}h</div>
                             </CardContent>
                         </Card>
-                        <Card>
+                        <Card className="bg-card border-border">
                             <CardHeader className="pb-2">
-                                <CardTitle className="text-xs font-medium text-gray-500 uppercase">Hourly Rate</CardTitle>
+                                <CardTitle className="text-xs font-medium text-muted-foreground uppercase">Hourly Rate</CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <div className="text-2xl font-bold">${parseFloat(estimate.hourly_rate).toFixed(0)}</div>
+                                <div className="text-2xl font-bold text-foreground">${parseFloat(estimate.hourly_rate).toFixed(0)}</div>
                             </CardContent>
                         </Card>
-                        <Card className="bg-blue-50 border-blue-200">
+                        <Card className="bg-blue-50 dark:bg-blue-950 border-blue-200 dark:border-blue-800">
                             <CardHeader className="pb-2">
-                                <CardTitle className="text-xs font-medium text-blue-600 uppercase">Total Quote</CardTitle>
+                                <CardTitle className="text-xs font-medium text-blue-600 dark:text-blue-400 uppercase">Total Quote</CardTitle>
                             </CardHeader>
                             <CardContent>
-                                <div className="text-2xl font-bold text-blue-700">${stats.totalCost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                                <div className="text-2xl font-bold text-blue-700 dark:text-blue-300">${stats.totalCost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
                             </CardContent>
                         </Card>
                     </div>
 
-                    <div className="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 border">
+                    <div className="bg-card overflow-hidden shadow-sm sm:rounded-lg p-6 border border-border">
                         <div className="flex justify-between items-center mb-6">
                             <h3 className="text-lg font-medium">Tasks & Calculations</h3>
                             {estimate.status === 'draft' && (
-                                <Dialog>
+                                <Dialog open={isTaskModalOpen} onOpenChange={setIsTaskModalOpen}>
                                     <DialogTrigger asChild>
                                         <Button size="sm">Add Task</Button>
                                     </DialogTrigger>
@@ -167,7 +194,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                                                 </div>
                                                 <div className="grid gap-2">
                                                     <Label htmlFor="row-desc">Description (Optional)</Label>
-                                                    <Input
+                                                    <Textarea
                                                         id="row-desc"
                                                         value={rowForm.data.description}
                                                         onChange={(e) => rowForm.setData('description', e.target.value)}
@@ -221,6 +248,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
 }
 
 function RowItem({ row, estimateStatus, userId, stats }) {
+    const queryClient = useQueryClient();
     const userPrevInput = row.inputs.find(i => i.user_id === userId);
     
     const { data, setData, post, delete: destroy } = useForm({
@@ -234,6 +262,7 @@ function RowItem({ row, estimateStatus, userId, stats }) {
         post(route('inputs.store'), {
             preserveScroll: true,
             preserveState: true,
+            onSuccess: () => queryClient.invalidateQueries(['estimate', row.estimate_id])
         });
     };
 
@@ -241,6 +270,7 @@ function RowItem({ row, estimateStatus, userId, stats }) {
         if (confirm('Delete this task?')) {
             destroy(route('rows.destroy', row.id), {
                 preserveScroll: true,
+                onSuccess: () => queryClient.invalidateQueries(['estimate', row.estimate_id])
             });
         }
     };
@@ -248,10 +278,10 @@ function RowItem({ row, estimateStatus, userId, stats }) {
     const isHighRisk = stats.avgConfidence < 50 && stats.count > 0;
 
     return (
-        <TableRow className={isHighRisk ? 'bg-red-50/50' : ''}>
+        <TableRow className={isHighRisk ? 'bg-destructive/10' : ''}>
             <TableCell>
-                <div className="font-medium text-sm">{row.title}</div>
-                <div className="text-[11px] text-gray-500 truncate max-w-[250px]">{row.description}</div>
+                <div className="font-medium text-sm text-foreground">{row.title}</div>
+                <div className="text-[11px] text-muted-foreground truncate max-w-[250px]">{row.description}</div>
             </TableCell>
             <TableCell>
                 {estimateStatus === 'draft' ? (
@@ -291,18 +321,26 @@ function RowItem({ row, estimateStatus, userId, stats }) {
                 </Badge>
             </TableCell>
             <TableCell>
-                <div className="flex -space-x-1.5 overflow-hidden">
-                    {row.inputs.map(input => (
-                        <div 
-                            key={input.id} 
-                            className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-slate-200 border-2 border-white text-[10px] font-bold text-slate-600"
-                            title={`${input.user.name}: ${parseFloat(input.hours)}h (${input.confidence}%)`}
-                        >
-                            {input.user.name.split(' ').map(n => n[0]).join('')}
-                        </div>
-                    ))}
-                    {row.inputs.length === 0 && <span className="text-gray-300 text-xs">-</span>}
-                </div>
+                <TooltipProvider>
+                    <div className="flex -space-x-1.5 overflow-hidden">
+                        {row.inputs.map(input => (
+                            <Tooltip key={input.id}>
+                                <TooltipTrigger asChild>
+                                    <div 
+                                        className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-secondary border-2 border-background text-[10px] font-bold text-secondary-foreground cursor-help"
+                                    >
+                                        {input.user.name.split(' ').map(n => n[0]).join('')}
+                                    </div>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p className="text-xs font-bold">{input.user.name}</p>
+                                    <p className="text-[10px]">{parseFloat(input.hours)}h at {input.confidence}% confidence</p>
+                                </TooltipContent>
+                            </Tooltip>
+                        ))}
+                        {row.inputs.length === 0 && <span className="text-gray-300 text-xs">-</span>}
+                    </div>
+                </TooltipProvider>
             </TableCell>
             {estimateStatus === 'draft' && (
                 <TableCell className="text-right">

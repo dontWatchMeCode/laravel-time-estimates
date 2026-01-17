@@ -12,13 +12,18 @@
 - [x] Build Team Input Interface (Hours/Confidence)
 - [x] Implement Frontend Calculation Engine (Mean, Sum, Buffer)
 - [x] Add Admin-only Finalization (Locking) logic
-- [x] Final quality check with Pint, PHPStan, and PHPUnit tests
+- [x] Implement Dark/Light theme toggle
+- [x] Set root page to login page
+- [x] Allow admins to undo finalized status
+- [x] Add tooltips to team member badges with name & estimate
+- [x] Use textarea for task descriptions
+- [x] Ensure instant UI updates and close modals after creation
 
 ## Current Tasks
-*All tasks completed!*
+- [ ] Final quality check with Pint, PHPStan, and PHPUnit tests
 
 ## Backlog
-
+*None!*
 
 ---
 *Last updated: Sat Jan 17 2026*
