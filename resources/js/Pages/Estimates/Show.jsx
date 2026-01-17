@@ -94,7 +94,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
             totalCost,
             isBlind
         };
-    }, [estimate, auth.user.id]);
+    }, [estimate, auth.user.id, isLocalBlind]);
 
     const submitRow = (e) => {
         e.preventDefault();
