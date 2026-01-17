@@ -16,6 +16,7 @@ class EstimateRow extends Model
         'estimate_id',
         'title',
         'description',
+        'order',
     ];
 
     public function estimate(): BelongsTo

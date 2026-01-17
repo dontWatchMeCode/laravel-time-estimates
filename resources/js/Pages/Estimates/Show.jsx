@@ -12,7 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, useMemo } from 'react';
-import { Pencil, Trash2, RotateCcw, Settings, Eye, EyeOff } from 'lucide-react';
+import { Pencil, Trash2, RotateCcw, Settings, Eye, EyeOff, ArrowUp, ArrowDown } from 'lucide-react';
 import axios from 'axios';
 import { cn } from '@/lib/utils';
 
@@ -131,6 +131,24 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                 setIsSettingsModalOpen(false);
                 queryClient.invalidateQueries(['estimate', estimate.id]);
             },
+        });
+    };
+
+    const handleReorder = (rowId, direction) => {
+        const rows = [...estimate.rows];
+        const index = rows.findIndex(r => r.id === rowId);
+        if (index === -1) return;
+
+        const newIndex = direction === 'up' ? index - 1 : index + 1;
+        if (newIndex < 0 || newIndex >= rows.length) return;
+
+        // Swap
+        [rows[index], rows[newIndex]] = [rows[newIndex], rows[index]];
+
+        axios.post(route('rows.reorder'), {
+            ids: rows.map(r => r.id)
+        }).then(() => {
+            queryClient.invalidateQueries(['estimate', estimate.id]);
         });
     };
 
@@ -353,15 +371,19 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                                     {estimate.status === 'draft' && <TableHead className="text-right">Actions</TableHead>}
                                 </TableRow>
                             </TableHeader>
-                            <TableBody>
-                                {estimate.rows.map((row) => (
+                             <TableBody>
+                                {estimate.rows.map((row, index) => (
                                     <RowItem 
+
                                         key={row.id} 
                                         row={row} 
                                         estimateStatus={estimate.status} 
                                         userId={auth.user.id}
                                         stats={stats.rowStats.find(s => s.id === row.id)}
                                         isBlind={stats.isBlind}
+                                        onReorder={handleReorder}
+                                        isFirst={index === 0}
+                                        isLast={index === estimate.rows.length - 1}
                                     />
                                 ))}
                                 {estimate.rows.length === 0 && (
@@ -380,7 +402,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
     );
 }
 
-function RowItem({ row, estimateStatus, userId, stats, isBlind }) {
+function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFirst, isLast }) {
     const queryClient = useQueryClient();
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const userPrevInput = row.inputs.find(i => i.user_id === userId);
@@ -591,6 +613,26 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind }) {
             {estimateStatus === 'draft' && (
                 <TableCell className="text-right">
                     <div className="flex justify-end gap-1">
+                        <div className="flex items-center gap-0.5 border rounded-md mr-2">
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-8 w-8 p-0"
+                                onClick={() => onReorder(row.id, 'up')}
+                                disabled={isFirst}
+                            >
+                                <ArrowUp className="h-3 w-3" />
+                            </Button>
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                className="h-8 w-8 p-0 border-l"
+                                onClick={() => onReorder(row.id, 'down')}
+                                disabled={isLast}
+                            >
+                                <ArrowDown className="h-3 w-3" />
+                            </Button>
+                        </div>
                         <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
                             <DialogTrigger asChild>
                                 <Button variant="ghost" size="sm" className="h-8 w-8 p-0">

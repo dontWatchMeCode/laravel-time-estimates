@@ -34,13 +34,16 @@ class RowController extends Controller
         return back();
     }
 
-    public function destroy(EstimateRow $row): RedirectResponse
+    public function reorder(\Illuminate\Http\Request $request): RedirectResponse
     {
-        if ($row->estimate->status === 'finalized') {
-            abort(403, 'Cannot delete rows from a finalized estimate.');
-        }
+        $request->validate([
+            'ids' => ['required', 'array'],
+            'ids.*' => ['required', 'exists:estimate_rows,id'],
+        ]);
 
-        $row->delete();
+        foreach ($request->ids as $index => $id) {
+            EstimateRow::where('id', $id)->update(['order' => $index]);
+        }
 
         return back();
     }

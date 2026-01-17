@@ -33,7 +33,7 @@ class EstimateController extends Controller
     public function show(Estimate $estimate): Response
     {
         return Inertia::render('Estimates/Show', [
-            'estimate' => $estimate->load(['user', 'rows.inputs.user']),
+            'estimate' => $estimate->load(['user', 'rows' => fn ($query) => $query->orderBy('order'), 'rows.inputs.user']),
             'isAdmin' => auth()->user()->isAdmin(),
         ]);
     }
@@ -41,7 +41,7 @@ class EstimateController extends Controller
     public function apiShow(Estimate $estimate): \Illuminate\Http\JsonResponse
     {
         return response()->json([
-            'estimate' => $estimate->load(['user', 'rows.inputs.user']),
+            'estimate' => $estimate->load(['user', 'rows' => fn ($query) => $query->orderBy('order'), 'rows.inputs.user']),
         ]);
     }
 
