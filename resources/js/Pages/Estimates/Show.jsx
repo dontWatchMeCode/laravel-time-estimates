@@ -21,6 +21,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
     const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
     const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
     const [isLocalBlind, setIsLocalBlind] = useState(true);
+    const [showSummary, setShowSummary] = useState(true);
 
     const { data: pollData } = useQuery({
         queryKey: ['estimate', initialEstimate.id],
@@ -225,52 +226,64 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
 
             <div className="py-12">
                 <div className="mx-auto max-w-7xl sm:px-6 lg:px-8 space-y-6">
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                        <Card className="bg-card border-border">
-                            <CardHeader className="pb-2">
-                                <CardTitle className="text-xs font-medium text-muted-foreground uppercase">
-                                    {stats.isBlind ? 'My Mean Hours' : 'Base Hours'}
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <div className="text-2xl font-bold text-foreground">{stats.totalMeanHours.toFixed(1)}h</div>
-                            </CardContent>
-                        </Card>
-                        <Card className="bg-card border-border">
-                            <CardHeader className="pb-2">
-                                <CardTitle className="text-xs font-medium text-muted-foreground uppercase">Buffer ({estimate.buffer_factor}x)</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <div className="text-2xl font-bold text-foreground">{stats.bufferedHours.toFixed(1)}h</div>
-                            </CardContent>
-                        </Card>
-                        <Card className="bg-card border-border">
-                            <CardHeader className="pb-2">
-                                <CardTitle className="text-xs font-medium text-muted-foreground uppercase">Hourly Rate</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <div className="text-2xl font-bold text-foreground">${parseFloat(estimate.hourly_rate).toFixed(0)}</div>
-                            </CardContent>
-                        </Card>
-                        <Card className="bg-blue-50 dark:bg-blue-950 border-blue-200 dark:border-blue-800">
-                            <CardHeader className="pb-2">
-                                <CardTitle className="text-xs font-medium text-blue-600 dark:text-blue-400 uppercase">
-                                    {stats.isBlind ? 'My Quote Estimate' : 'Total Quote'}
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <div className="text-2xl font-bold text-blue-700 dark:text-blue-300">${stats.totalCost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-                            </CardContent>
-                        </Card>
-                    </div>
+                    {showSummary && (
+                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 transition-all animate-in fade-in slide-in-from-top-2 duration-300">
+                            <Card className="bg-card border-border">
+                                <CardHeader className="pb-2">
+                                    <CardTitle className="text-xs font-medium text-muted-foreground uppercase">
+                                        {stats.isBlind ? 'My Mean Hours' : 'Base Hours'}
+                                    </CardTitle>
+                                </CardHeader>
+                                <CardContent>
+                                    <div className="text-2xl font-bold text-foreground">{stats.totalMeanHours.toFixed(1)}h</div>
+                                </CardContent>
+                            </Card>
+                            <Card className="bg-card border-border">
+                                <CardHeader className="pb-2">
+                                    <CardTitle className="text-xs font-medium text-muted-foreground uppercase">Buffer ({estimate.buffer_factor}x)</CardTitle>
+                                </CardHeader>
+                                <CardContent>
+                                    <div className="text-2xl font-bold text-foreground">{stats.bufferedHours.toFixed(1)}h</div>
+                                </CardContent>
+                            </Card>
+                            <Card className="bg-card border-border">
+                                <CardHeader className="pb-2">
+                                    <CardTitle className="text-xs font-medium text-muted-foreground uppercase">Hourly Rate</CardTitle>
+                                </CardHeader>
+                                <CardContent>
+                                    <div className="text-2xl font-bold text-foreground">${parseFloat(estimate.hourly_rate).toFixed(0)}</div>
+                                </CardContent>
+                            </Card>
+                            <Card className="bg-blue-50 dark:bg-blue-950 border-blue-200 dark:border-blue-800">
+                                <CardHeader className="pb-2">
+                                    <CardTitle className="text-xs font-medium text-blue-600 dark:text-blue-400 uppercase">
+                                        {stats.isBlind ? 'My Quote Estimate' : 'Total Quote'}
+                                    </CardTitle>
+                                </CardHeader>
+                                <CardContent>
+                                    <div className="text-2xl font-bold text-blue-700 dark:text-blue-300">${stats.totalCost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                                </CardContent>
+                            </Card>
+                        </div>
+                    )}
 
                     <div className="bg-card overflow-hidden shadow-sm sm:rounded-lg p-6 border border-border">
                         <div className="flex justify-between items-center mb-6">
                             <h3 className="text-lg font-medium">Tasks & Calculations</h3>
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-4">
+                                <div className="flex items-center gap-2 bg-secondary/30 px-3 py-1 rounded-full border border-border/50">
+                                    <span className="text-[10px] font-bold uppercase text-muted-foreground whitespace-nowrap">
+                                        {showSummary ? 'Hide Summary' : 'Show Summary'}
+                                    </span>
+                                    <Switch
+                                        checked={showSummary}
+                                        onCheckedChange={setShowSummary}
+                                    />
+                                </div>
+
                                 {estimate.status === 'draft' && !estimate.is_blind && (
-                                    <div className="flex items-center gap-2 mr-4 bg-secondary/50 px-3 py-1 rounded-full border">
-                                        <span className="text-[10px] font-bold uppercase text-muted-foreground">
+                                    <div className="flex items-center gap-2 bg-secondary/50 px-3 py-1 rounded-full border border-border/50">
+                                        <span className="text-[10px] font-bold uppercase text-muted-foreground whitespace-nowrap">
                                             {isLocalBlind ? 'Only my estimate' : 'All estimates'}
                                         </span>
                                         <Switch
