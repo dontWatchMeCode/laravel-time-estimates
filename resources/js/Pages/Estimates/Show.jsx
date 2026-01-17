@@ -296,7 +296,7 @@ function RowItem({ row, estimateStatus, userId, stats }) {
         <TableRow className={isHighRisk ? 'bg-destructive/10' : ''}>
             <TableCell>
                 <div className="font-medium text-sm text-foreground">{row.title}</div>
-                <div className="text-[11px] text-muted-foreground truncate max-w-[250px]">{row.description}</div>
+                <div className="text-[11px] text-muted-foreground whitespace-pre-wrap max-w-[250px]">{row.description}</div>
             </TableCell>
             <TableCell>
                 {estimateStatus === 'draft' ? (
