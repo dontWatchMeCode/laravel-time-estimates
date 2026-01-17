@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Estimate;
+use App\Http\Requests\StoreEstimateRequest;
+use App\Http\Requests\UpdateEstimateRequest;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Gate;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class EstimateController extends Controller
+{
+    public function index(): Response
+    {
+        return Inertia::render('Estimates/Index', [
+            'estimates' => Estimate::with('user')->latest()->get(),
+        ]);
+    }
+
+    public function store(StoreEstimateRequest $request): RedirectResponse
+    {
+        $estimate = $request->user()->estimates()->create([
+            ...$request->validated(),
+            'status' => 'draft',
+            'buffer_factor' => config('estimates.default_buffer'),
+            'hourly_rate' => config('estimates.default_hourly_rate'),
+        ]);
+
+        return redirect()->route('estimates.show', $estimate);
+    }
+
+    public function show(Estimate $estimate): Response
+    {
+        return Inertia::render('Estimates/Show', [
+            'estimate' => $estimate->load(['user', 'rows.inputs.user']),
+            'isAdmin' => auth()->user()->isAdmin(),
+        ]);
+    }
+
+    public function apiShow(Estimate $estimate): \Illuminate\Http\JsonResponse
+    {
+        return response()->json([
+            'estimate' => $estimate->load(['user', 'rows.inputs.user']),
+        ]);
+    }
+
+    public function update(UpdateEstimateRequest $request, Estimate $estimate): RedirectResponse
+    {
+        if ($estimate->status === 'finalized' && !$request->user()->isAdmin()) {
+            abort(403, 'Only admins can modify finalized estimates.');
+        }
+
+        // Only admins can finalize
+        if ($request->has('status') && $request->status === 'finalized' && !$request->user()->isAdmin()) {
+            abort(403, 'Only admins can finalize estimates.');
+        }
+
+        $estimate->update($request->validated());
+
+        return back();
+    }
+
+    public function destroy(Estimate $estimate): RedirectResponse
+    {
+        if ($estimate->status === 'finalized' && !auth()->user()->isAdmin()) {
+            abort(403, 'Only admins can delete finalized estimates.');
+        }
+
+        if ($estimate->user_id !== auth()->id() && !auth()->user()->isAdmin()) {
+            abort(403);
+        }
+
+        $estimate->delete();
+
+        return redirect()->route('estimates.index');
+    }
+}

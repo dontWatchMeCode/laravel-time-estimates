@@ -50,4 +50,14 @@ class User extends Authenticatable
     {
         return $this->email === config('estimates.admin_email');
     }
+
+    public function estimates(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Estimate::class);
+    }
+
+    public function inputs(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(EstimateInput::class);
+    }
 }
