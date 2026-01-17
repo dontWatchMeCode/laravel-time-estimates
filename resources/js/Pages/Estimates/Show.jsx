@@ -1,5 +1,5 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, useForm, usePage, Link } from '@inertiajs/react';
+import { Head, useForm, Link } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Textarea } from '@/components/ui/textarea';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { Pencil, Trash2 } from 'lucide-react';
 import axios from 'axios';
 import { cn } from '@/lib/utils';
@@ -215,8 +215,8 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead className="w-[300px]">Task</TableHead>
-                                    <TableHead>Your Input</TableHead>
+                                    <TableHead className="min-w-[200px]">Task</TableHead>
+                                    <TableHead className="w-[200px]">Your Input</TableHead>
                                     <TableHead>Team Mean</TableHead>
                                     <TableHead>Team Confidence</TableHead>
                                     <TableHead>Team</TableHead>
@@ -235,7 +235,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                                 ))}
                                 {estimate.rows.length === 0 && (
                                     <TableRow>
-                                        <TableCell colSpan={estimate.status === 'draft' ? 6 : 5} className="text-center py-12 text-gray-500">
+                                        <TableCell colSpan={estimate.status === 'draft' ? 6 : 5} className="text-center py-12 text-muted-foreground">
                                             No tasks added yet.
                                         </TableCell>
                                     </TableRow>
@@ -254,10 +254,10 @@ function RowItem({ row, estimateStatus, userId, stats }) {
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const userPrevInput = row.inputs.find(i => i.user_id === userId);
     
-    const { data, setData, post, patch, delete: destroy, processing } = useForm({
+    const { data, setData, patch, delete: destroy, processing } = useForm({
         estimate_row_id: row.id,
         hours: userPrevInput?.hours || '',
-        confidence: userPrevInput?.confidence || 4, // Default to 4/5
+        confidence: userPrevInput?.confidence || 4,
         title: row.title,
         description: row.description || '',
     });
@@ -266,7 +266,6 @@ function RowItem({ row, estimateStatus, userId, stats }) {
         const confidenceToSubmit = newConfidence !== undefined ? newConfidence : data.confidence;
         if (data.hours === '' || data.hours === null) return;
         
-        // We use post but Laravel's updateOrCreate will handle it
         axios.post(route('inputs.store'), {
             estimate_row_id: row.id,
             hours: data.hours,
@@ -299,25 +298,24 @@ function RowItem({ row, estimateStatus, userId, stats }) {
     const isHighRisk = stats.avgConfidence <= 2 && stats.count > 0;
 
     return (
-        <TableRow className={isHighRisk ? 'bg-destructive/10' : ''}>
+        <TableRow className={cn(isHighRisk && 'bg-destructive/5')}>
             <TableCell>
                 <div className="font-medium text-sm text-foreground">{row.title}</div>
-                <div className="text-[11px] text-muted-foreground whitespace-pre-wrap max-w-[250px]">{row.description}</div>
+                <div className="text-[11px] text-muted-foreground whitespace-pre-wrap max-w-[300px]">{row.description}</div>
             </TableCell>
             <TableCell>
                 {estimateStatus === 'draft' ? (
                     <div className="flex items-center gap-3">
                         <Input 
-                            className="w-20 h-8 text-sm hide-spinner" 
+                            className="w-16 h-8 text-sm hide-spinner" 
                             type="number" 
                             step="0.5"
-                            placeholder="Hours"
+                            placeholder="H"
                             value={data.hours}
                             onChange={e => setData('hours', e.target.value)}
                             onBlur={() => submitInput()}
                         />
                         <div className="flex flex-col gap-1">
-                            <span className="text-[9px] text-muted-foreground uppercase font-bold">Confidence</span>
                             <div className="flex gap-1">
                                 {[1, 2, 3, 4, 5].map((val) => (
                                     <button
@@ -360,7 +358,7 @@ function RowItem({ row, estimateStatus, userId, stats }) {
                 )}
             </TableCell>
             <TableCell>
-                <div className="font-bold text-sm">{stats.mean.toFixed(1)}h</div>
+                <div className="font-bold text-sm text-foreground">{stats.mean.toFixed(1)}h</div>
             </TableCell>
             <TableCell>
                 <div className="flex flex-col gap-1">
@@ -406,76 +404,12 @@ function RowItem({ row, estimateStatus, userId, stats }) {
                     </div>
                 </TooltipProvider>
             </TableCell>
-
-            <TableCell>
-                {estimateStatus === 'draft' ? (
-                    <div className="flex items-center gap-2">
-                        <Input 
-                            className="w-20 h-8 text-sm hide-spinner" 
-                            type="number" 
-                            step="0.5"
-                            placeholder="Hours"
-                            value={data.hours}
-                            onChange={e => setData('hours', e.target.value)}
-                            onBlur={submitInput}
-                        />
-                        <div className="flex flex-col">
-                            <span className="text-[9px] text-gray-400 uppercase font-bold">Conf: {data.confidence}%</span>
-                            <input 
-                                type="range" 
-                                min="1" 
-                                max="100" 
-                                className="w-20 h-1 accent-blue-600"
-                                value={data.confidence}
-                                onChange={e => setData('confidence', e.target.value)}
-                                onMouseUp={submitInput}
-                            />
-                        </div>
-                    </div>
-                ) : (
-                    <div className="text-sm font-medium">{userPrevInput ? `${parseFloat(userPrevInput.hours)}h (${userPrevInput.confidence}%)` : '-'}</div>
-                )}
-            </TableCell>
-            <TableCell>
-                <div className="font-bold text-sm">{stats.mean.toFixed(1)}h</div>
-            </TableCell>
-            <TableCell>
-                <Badge variant={isHighRisk ? 'destructive' : 'outline'} className="text-[10px]">
-                    {stats.count > 0 ? `${stats.avgConfidence.toFixed(0)}%` : 'N/A'}
-                </Badge>
-            </TableCell>
-            <TableCell>
-                <TooltipProvider>
-                    <div className="flex -space-x-1.5 overflow-hidden">
-                        {row.inputs.map(input => (
-                            <Tooltip key={input.id}>
-                                <TooltipTrigger asChild>
-                                    <div 
-                                        className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-secondary border-2 border-background text-[10px] font-bold text-secondary-foreground cursor-help"
-                                    >
-                                        {input.user.name.split(' ').map(n => n[0]).join('')}
-                                    </div>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    <p className="text-xs font-bold">{input.user.name}</p>
-                                    <p className="text-[10px]">{parseFloat(input.hours)}h at {input.confidence}% confidence</p>
-                                </TooltipContent>
-                            </Tooltip>
-                        ))}
-                        {row.inputs.length === 0 && <span className="text-gray-300 text-xs">-</span>}
-                    </div>
-                </TooltipProvider>
-            </TableCell>
             {estimateStatus === 'draft' && (
                 <TableCell className="text-right">
                     <div className="flex justify-end gap-1">
                         <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
                             <DialogTrigger asChild>
-                                <Button 
-                                    variant="ghost" 
-                                    size="sm" 
-                                    className="h-8 w-8 p-0"
-                                >
+                                <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
                                     <Pencil className="h-4 w-4" />
                                     <span className="sr-only">Edit</span>
                                 </Button>
