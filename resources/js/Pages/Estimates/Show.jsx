@@ -303,7 +303,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                                     />
                                 </div>
 
-                                {estimate.status === 'draft' && !estimate.is_blind && (
+                                {estimate.status === 'draft' && (isAdmin || !estimate.is_blind) && (
                                     <div 
                                         className="flex items-center gap-2 bg-secondary/50 px-3 py-1 rounded-full border border-border/50 cursor-pointer hover:bg-secondary/70 transition-colors select-none"
                                         onClick={() => setIsLocalBlind(!isLocalBlind)}
