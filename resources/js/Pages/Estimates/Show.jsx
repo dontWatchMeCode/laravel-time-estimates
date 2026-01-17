@@ -57,7 +57,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
 
     const stats = useMemo(() => {
         let totalMeanHours = 0;
-        const isBlind = (estimate.is_blind || isLocalBlind) && estimate.status === 'draft';
+        const isBlind = ((estimate.is_blind && !isAdmin) || isLocalBlind) && estimate.status === 'draft';
 
         const rowStats = estimate.rows.map(row => {
             const inputs = row.inputs || [];
