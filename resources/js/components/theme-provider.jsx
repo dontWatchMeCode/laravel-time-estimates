@@ -10,7 +10,7 @@ const ThemeProviderContext = createContext(initialState)
 export function ThemeProvider({
   children,
   defaultTheme = "system",
-  storageKey = "vite-ui-theme",
+  storageKey = "estimate-theme",
   ...props
 }) {
   const [theme, setTheme] = useState(
@@ -34,6 +34,7 @@ export function ThemeProvider({
 
     root.classList.add(theme)
   }, [theme])
+
 
   const value = {
     theme,
