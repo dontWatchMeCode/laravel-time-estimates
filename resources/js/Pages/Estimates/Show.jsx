@@ -11,7 +11,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { Textarea } from '@/components/ui/textarea';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, useMemo } from 'react';
-import { Pencil, Trash2 } from 'lucide-react';
+import { Pencil, Trash2, RotateCcw } from 'lucide-react';
 import axios from 'axios';
 import { cn } from '@/lib/utils';
 
@@ -185,7 +185,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                                                 <DialogDescription>Add a task to the estimate skeleton.</DialogDescription>
                                             </DialogHeader>
                                             <div className="grid gap-4 py-4">
-                                                <div className="grid gap-2">
+                                                <div className="grid gap-2 text-left">
                                                     <Label htmlFor="row-title">Task Title</Label>
                                                     <Input
                                                         id="row-title"
@@ -194,7 +194,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                                                         required
                                                     />
                                                 </div>
-                                                <div className="grid gap-2">
+                                                <div className="grid gap-2 text-left">
                                                     <Label htmlFor="row-desc">Description (Optional)</Label>
                                                     <Textarea
                                                         id="row-desc"
@@ -216,7 +216,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                             <TableHeader>
                                 <TableRow>
                                     <TableHead className="min-w-[200px]">Task</TableHead>
-                                    <TableHead className="w-[200px]">Your Input</TableHead>
+                                    <TableHead className="w-[220px]">Your Input</TableHead>
                                     <TableHead>Team Mean</TableHead>
                                     <TableHead>Team Confidence</TableHead>
                                     <TableHead>Team</TableHead>
@@ -275,6 +275,19 @@ function RowItem({ row, estimateStatus, userId, stats }) {
         });
     };
 
+    const handleRemoveEstimate = () => {
+        if (confirm('Remove your estimate for this task?')) {
+            axios.delete(route('inputs.destroy', row.id)).then(() => {
+                setData({
+                    ...data,
+                    hours: '',
+                    confidence: 4
+                });
+                queryClient.invalidateQueries(['estimate', row.estimate_id]);
+            });
+        }
+    };
+
     const handleUpdateRow = (e) => {
         e.preventDefault();
         patch(route('rows.update', row.id), {
@@ -305,9 +318,9 @@ function RowItem({ row, estimateStatus, userId, stats }) {
             </TableCell>
             <TableCell>
                 {estimateStatus === 'draft' ? (
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2">
                         <Input 
-                            className="w-16 h-8 text-sm hide-spinner" 
+                            className="w-14 h-8 text-sm hide-spinner p-1 text-center" 
                             type="number" 
                             step="0.5"
                             placeholder="H"
@@ -316,7 +329,7 @@ function RowItem({ row, estimateStatus, userId, stats }) {
                             onBlur={() => submitInput()}
                         />
                         <div className="flex flex-col gap-1">
-                            <div className="flex gap-1">
+                            <div className="flex gap-1 items-center">
                                 {[1, 2, 3, 4, 5].map((val) => (
                                     <button
                                         key={val}
@@ -333,6 +346,23 @@ function RowItem({ row, estimateStatus, userId, stats }) {
                                         )}
                                     />
                                 ))}
+                                {userPrevInput && (
+                                    <TooltipProvider>
+                                        <Tooltip>
+                                            <TooltipTrigger asChild>
+                                                <Button 
+                                                    variant="ghost" 
+                                                    size="sm" 
+                                                    className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive ms-1"
+                                                    onClick={handleRemoveEstimate}
+                                                >
+                                                    <RotateCcw className="h-3 w-3" />
+                                                </Button>
+                                            </TooltipTrigger>
+                                            <TooltipContent>Clear my estimate</TooltipContent>
+                                        </Tooltip>
+                                    </TooltipProvider>
+                                )}
                             </div>
                         </div>
                     </div>

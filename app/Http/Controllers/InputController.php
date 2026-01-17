@@ -24,4 +24,17 @@ class InputController extends Controller
 
         return back();
     }
+
+    public function destroy(EstimateRow $row): RedirectResponse
+    {
+        if ($row->estimate->status === 'finalized') {
+            abort(403, 'Cannot remove inputs from a finalized estimate.');
+        }
+
+        EstimateInput::where('estimate_row_id', $row->id)
+            ->where('user_id', auth()->id())
+            ->delete();
+
+        return back();
+    }
 }
