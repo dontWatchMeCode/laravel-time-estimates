@@ -135,6 +135,10 @@ export default function AuthenticatedLayout({ header, children }) {
                         ' sm:hidden'
                     }
                 >
+                    <div className="flex items-center justify-between px-4 py-2 border-b border-border">
+                        <span className="text-sm font-medium text-muted-foreground">Theme</span>
+                        <ModeToggle />
+                    </div>
                     <div className="space-y-1 pb-3 pt-2">
                         <ResponsiveNavLink
                             href={route('dashboard')}
