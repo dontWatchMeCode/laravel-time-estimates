@@ -12,7 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, useMemo } from 'react';
-import { Pencil, Trash2, RotateCcw, Settings } from 'lucide-react';
+import { Pencil, Trash2, RotateCcw, Settings, Eye, EyeOff } from 'lucide-react';
 import axios from 'axios';
 import { cn } from '@/lib/utils';
 
@@ -20,6 +20,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
     const queryClient = useQueryClient();
     const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
     const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
+    const [isLocalBlind, setIsLocalBlind] = useState(true);
 
     const { data: pollData } = useQuery({
         queryKey: ['estimate', initialEstimate.id],
@@ -55,7 +56,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
 
     const stats = useMemo(() => {
         let totalMeanHours = 0;
-        const isBlind = estimate.is_blind && estimate.status === 'draft';
+        const isBlind = (estimate.is_blind || isLocalBlind) && estimate.status === 'draft';
 
         const rowStats = estimate.rows.map(row => {
             const inputs = row.inputs || [];
@@ -266,12 +267,25 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                     <div className="bg-card overflow-hidden shadow-sm sm:rounded-lg p-6 border border-border">
                         <div className="flex justify-between items-center mb-6">
                             <h3 className="text-lg font-medium">Tasks & Calculations</h3>
-                            {estimate.status === 'draft' && (
-                                <Dialog open={isTaskModalOpen} onOpenChange={setIsTaskModalOpen}>
-                                    <DialogTrigger asChild>
-                                        <Button size="sm">Add Task</Button>
-                                    </DialogTrigger>
-                                    <DialogContent>
+                            <div className="flex items-center gap-2">
+                                {estimate.status === 'draft' && !estimate.is_blind && (
+                                    <div className="flex items-center gap-2 mr-4 bg-secondary/50 px-3 py-1 rounded-full border">
+                                        <span className="text-[10px] font-bold uppercase text-muted-foreground">
+                                            {isLocalBlind ? 'Incognito' : 'Public'}
+                                        </span>
+                                        <Switch
+                                            checked={!isLocalBlind}
+                                            onCheckedChange={(checked) => setIsLocalBlind(!checked)}
+                                        />
+                                        {isLocalBlind ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                                    </div>
+                                )}
+                                {estimate.status === 'draft' && (
+                                    <Dialog open={isTaskModalOpen} onOpenChange={setIsTaskModalOpen}>
+                                        <DialogTrigger asChild>
+                                            <Button size="sm">Add Task</Button>
+                                        </DialogTrigger>
+                                        <DialogContent>
                                         <form onSubmit={submitRow}>
                                             <DialogHeader>
                                                 <DialogTitle>Add New Task</DialogTitle>
@@ -301,11 +315,13 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                                             </DialogFooter>
                                         </form>
                                     </DialogContent>
-                                </Dialog>
-                            )}
+                                    </Dialog>
+                                )}
+                            </div>
                         </div>
 
                         <Table>
+
                             <TableHeader>
                                 <TableRow>
                                     <TableHead className="min-w-[200px]">Task</TableHead>
