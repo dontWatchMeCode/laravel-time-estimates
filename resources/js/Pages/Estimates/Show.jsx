@@ -20,8 +20,24 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
     const queryClient = useQueryClient();
     const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
     const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
-    const [isLocalBlind, setIsLocalBlind] = useState(true);
-    const [showSummary, setShowSummary] = useState(true);
+    
+    const [isLocalBlind, setIsLocalBlind] = useState(() => {
+        const saved = localStorage.getItem('isLocalBlind');
+        return saved !== null ? JSON.parse(saved) : true;
+    });
+    
+    const [showSummary, setShowSummary] = useState(() => {
+        const saved = localStorage.getItem('showSummary');
+        return saved !== null ? JSON.parse(saved) : true;
+    });
+
+    useEffect(() => {
+        localStorage.setItem('isLocalBlind', JSON.stringify(isLocalBlind));
+    }, [isLocalBlind]);
+
+    useEffect(() => {
+        localStorage.setItem('showSummary', JSON.stringify(showSummary));
+    }, [showSummary]);
 
     const { data: pollData } = useQuery({
         queryKey: ['estimate', initialEstimate.id],
@@ -95,7 +111,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
             totalCost,
             isBlind
         };
-    }, [estimate, auth.user.id, isLocalBlind]);
+    }, [estimate, auth.user.id, isLocalBlind, isAdmin]);
 
     const submitRow = (e) => {
         e.preventDefault();
