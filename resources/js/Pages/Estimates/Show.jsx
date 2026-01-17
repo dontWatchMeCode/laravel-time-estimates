@@ -1,5 +1,5 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, useForm, Link } from '@inertiajs/react';
+import { Head, useForm, Link, router } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -11,13 +11,14 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { Textarea } from '@/components/ui/textarea';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, useMemo } from 'react';
-import { Pencil, Trash2, RotateCcw } from 'lucide-react';
+import { Pencil, Trash2, RotateCcw, Settings } from 'lucide-react';
 import axios from 'axios';
 import { cn } from '@/lib/utils';
 
 export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
     const queryClient = useQueryClient();
     const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
+    const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
 
     const { data: pollData } = useQuery({
         queryKey: ['estimate', initialEstimate.id],
@@ -43,6 +44,11 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
 
     const undoFinalizeForm = useForm({
         status: 'draft',
+    });
+
+    const settingsForm = useForm({
+        hourly_rate: estimate.hourly_rate,
+        buffer_factor: estimate.buffer_factor,
     });
 
     const stats = useMemo(() => {
@@ -102,6 +108,16 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
         }
     };
 
+    const handleUpdateSettings = (e) => {
+        e.preventDefault();
+        settingsForm.patch(route('estimates.update', estimate.id), {
+            onSuccess: () => {
+                setIsSettingsModalOpen(false);
+                queryClient.invalidateQueries(['estimate', estimate.id]);
+            },
+        });
+    };
+
     return (
         <AuthenticatedLayout
             header={
@@ -117,17 +133,62 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                         </div>
                         <p className="text-sm text-muted-foreground">Client: {estimate.client_name}</p>
                     </div>
-                    {isAdmin && (
-                        estimate.status === 'draft' ? (
-                            <Button variant="outline" onClick={handleFinalize} disabled={finalizeForm.processing}>
-                                Finalize & Lock
-                            </Button>
-                        ) : (
-                            <Button variant="outline" onClick={handleUndoFinalize} disabled={undoFinalizeForm.processing}>
-                                Unlock Estimate
-                            </Button>
-                        )
-                    )}
+                    <div className="flex gap-2">
+                        {isAdmin && (
+                            <Dialog open={isSettingsModalOpen} onOpenChange={setIsSettingsModalOpen}>
+                                <DialogTrigger asChild>
+                                    <Button variant="outline" size="icon">
+                                        <Settings className="h-4 w-4" />
+                                    </Button>
+                                </DialogTrigger>
+                                <DialogContent>
+                                    <form onSubmit={handleUpdateSettings}>
+                                        <DialogHeader>
+                                            <DialogTitle>Estimate Settings</DialogTitle>
+                                            <DialogDescription>Overwrite hourly rate and buffer factor for this project.</DialogDescription>
+                                        </DialogHeader>
+                                        <div className="grid gap-4 py-4">
+                                            <div className="grid gap-2">
+                                                <Label htmlFor="hourly_rate">Hourly Rate ($)</Label>
+                                                <Input
+                                                    id="hourly_rate"
+                                                    type="number"
+                                                    value={settingsForm.data.hourly_rate}
+                                                    onChange={(e) => settingsForm.setData('hourly_rate', e.target.value)}
+                                                    required
+                                                />
+                                            </div>
+                                            <div className="grid gap-2">
+                                                <Label htmlFor="buffer_factor">Buffer Factor (e.g. 1.2)</Label>
+                                                <Input
+                                                    id="buffer_factor"
+                                                    type="number"
+                                                    step="0.05"
+                                                    value={settingsForm.data.buffer_factor}
+                                                    onChange={(e) => settingsForm.setData('buffer_factor', e.target.value)}
+                                                    required
+                                                />
+                                            </div>
+                                        </div>
+                                        <DialogFooter>
+                                            <Button type="submit" disabled={settingsForm.processing}>Save Settings</Button>
+                                        </DialogFooter>
+                                    </form>
+                                </DialogContent>
+                            </Dialog>
+                        )}
+                        {isAdmin && (
+                            estimate.status === 'draft' ? (
+                                <Button variant="outline" onClick={handleFinalize} disabled={finalizeForm.processing}>
+                                    Finalize & Lock
+                                </Button>
+                            ) : (
+                                <Button variant="outline" onClick={handleUndoFinalize} disabled={undoFinalizeForm.processing}>
+                                    Unlock Estimate
+                                </Button>
+                            )
+                        )}
+                    </div>
                 </div>
             }
         >
@@ -277,13 +338,16 @@ function RowItem({ row, estimateStatus, userId, stats }) {
 
     const handleRemoveEstimate = () => {
         if (confirm('Remove your estimate for this task?')) {
-            axios.delete(route('inputs.destroy', row.id)).then(() => {
-                setData({
-                    ...data,
-                    hours: '',
-                    confidence: 4
-                });
-                queryClient.invalidateQueries(['estimate', row.estimate_id]);
+            router.delete(route('inputs.destroy', row.id), {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setData({
+                        ...data,
+                        hours: '',
+                        confidence: 4
+                    });
+                    queryClient.invalidateQueries(['estimate', row.estimate_id]);
+                }
             });
         }
     };

@@ -24,7 +24,7 @@ Route::middleware('auth')->group(function () {
     Route::get('api/estimates/{estimate}', [EstimateController::class, 'apiShow'])->name('estimates.api.show');
     Route::resource('rows', RowController::class)->only(['store', 'update', 'destroy']);
     Route::post('inputs', [InputController::class, 'store'])->name('inputs.store');
-    Route::delete('inputs/{row}', [InputController::class, 'destroy'])->name('inputs.destroy');
+    Route::delete('inputs/{estimateRow}', [InputController::class, 'destroy'])->name('inputs.destroy');
 });
 
 require __DIR__.'/auth.php';

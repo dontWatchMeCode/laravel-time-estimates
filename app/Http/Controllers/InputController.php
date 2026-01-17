@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreInputRequest;
 use App\Models\EstimateInput;
 use App\Models\EstimateRow;
-use App\Http\Requests\StoreInputRequest;
 use Illuminate\Http\RedirectResponse;
 
 class InputController extends Controller
@@ -25,15 +25,19 @@ class InputController extends Controller
         return back();
     }
 
-    public function destroy(EstimateRow $row): RedirectResponse
+    public function destroy(EstimateRow $estimateRow): \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
     {
-        if ($row->estimate->status === 'finalized') {
+        if ($estimateRow->estimate->status === 'finalized') {
             abort(403, 'Cannot remove inputs from a finalized estimate.');
         }
 
-        EstimateInput::where('estimate_row_id', $row->id)
+        EstimateInput::where('estimate_row_id', $estimateRow->id)
             ->where('user_id', auth()->id())
             ->delete();
+
+        if (request()->wantsJson()) {
+            return response()->json(['success' => true]);
+        }
 
         return back();
     }
