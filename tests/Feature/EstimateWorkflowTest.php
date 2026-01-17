@@ -46,6 +46,20 @@ class EstimateWorkflowTest extends TestCase
         ]);
     }
 
+    public function test_member_can_update_row()
+    {
+        $user = User::factory()->create();
+        $estimate = Estimate::factory()->create(['user_id' => $user->id]);
+        $row = EstimateRow::factory()->create(['estimate_id' => $estimate->id, 'title' => 'Old Title']);
+
+        $response = $this->actingAs($user)->patch("/rows/{$row->id}", [
+            'title' => 'Updated Title',
+        ]);
+
+        $response->assertRedirect();
+        $this->assertEquals('Updated Title', $row->fresh()->title);
+    }
+
     public function test_member_can_submit_input()
     {
         $user = User::factory()->create();

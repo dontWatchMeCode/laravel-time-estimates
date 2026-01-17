@@ -11,6 +11,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { Textarea } from '@/components/ui/textarea';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, useMemo, useEffect } from 'react';
+import { Pencil, Trash2 } from 'lucide-react';
 import axios from 'axios';
 
 export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
@@ -249,12 +250,15 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
 
 function RowItem({ row, estimateStatus, userId, stats }) {
     const queryClient = useQueryClient();
+    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const userPrevInput = row.inputs.find(i => i.user_id === userId);
     
-    const { data, setData, post, delete: destroy } = useForm({
+    const { data, setData, post, patch, delete: destroy, processing } = useForm({
         estimate_row_id: row.id,
         hours: userPrevInput?.hours || '',
         confidence: userPrevInput?.confidence || 80,
+        title: row.title,
+        description: row.description || '',
     });
 
     const submitInput = () => {
@@ -263,6 +267,17 @@ function RowItem({ row, estimateStatus, userId, stats }) {
             preserveScroll: true,
             preserveState: true,
             onSuccess: () => queryClient.invalidateQueries(['estimate', row.estimate_id])
+        });
+    };
+
+    const handleUpdateRow = (e) => {
+        e.preventDefault();
+        patch(route('rows.update', row.id), {
+            preserveScroll: true,
+            onSuccess: () => {
+                setIsEditModalOpen(false);
+                queryClient.invalidateQueries(['estimate', row.estimate_id]);
+            }
         });
     };
 
@@ -344,14 +359,59 @@ function RowItem({ row, estimateStatus, userId, stats }) {
             </TableCell>
             {estimateStatus === 'draft' && (
                 <TableCell className="text-right">
-                    <Button 
-                        variant="ghost" 
-                        size="sm" 
-                        className="text-red-500 hover:text-red-700 h-8 px-2"
-                        onClick={handleDelete}
-                    >
-                        Remove
-                    </Button>
+                    <div className="flex justify-end gap-1">
+                        <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
+                            <DialogTrigger asChild>
+                                <Button 
+                                    variant="ghost" 
+                                    size="sm" 
+                                    className="h-8 w-8 p-0"
+                                >
+                                    <Pencil className="h-4 w-4" />
+                                    <span className="sr-only">Edit</span>
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <form onSubmit={handleUpdateRow}>
+                                    <DialogHeader>
+                                        <DialogTitle>Edit Task</DialogTitle>
+                                        <DialogDescription>Update the task details.</DialogDescription>
+                                    </DialogHeader>
+                                    <div className="grid gap-4 py-4">
+                                        <div className="grid gap-2 text-left">
+                                            <Label htmlFor={`edit-title-${row.id}`}>Task Title</Label>
+                                            <Input
+                                                id={`edit-title-${row.id}`}
+                                                value={data.title}
+                                                onChange={(e) => setData('title', e.target.value)}
+                                                required
+                                            />
+                                        </div>
+                                        <div className="grid gap-2 text-left">
+                                            <Label htmlFor={`edit-desc-${row.id}`}>Description (Optional)</Label>
+                                            <Textarea
+                                                id={`edit-desc-${row.id}`}
+                                                value={data.description}
+                                                onChange={(e) => setData('description', e.target.value)}
+                                            />
+                                        </div>
+                                    </div>
+                                    <DialogFooter>
+                                        <Button type="submit" disabled={processing}>Save Changes</Button>
+                                    </DialogFooter>
+                                </form>
+                            </DialogContent>
+                        </Dialog>
+                        <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            className="text-destructive hover:text-destructive h-8 w-8 p-0"
+                            onClick={handleDelete}
+                        >
+                            <Trash2 className="h-4 w-4" />
+                            <span className="sr-only">Remove</span>
+                        </Button>
+                    </div>
                 </TableCell>
             )}
         </TableRow>
