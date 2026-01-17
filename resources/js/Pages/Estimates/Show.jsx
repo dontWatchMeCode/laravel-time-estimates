@@ -468,7 +468,10 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
 
     return (
         <TableRow className={cn(isHighRisk && 'bg-destructive/5')}>
-            <TableCell>
+            <TableCell 
+                className={cn(estimateStatus === 'draft' && 'cursor-pointer hover:bg-secondary/20 transition-colors')}
+                onClick={() => estimateStatus === 'draft' && setIsEditModalOpen(true)}
+            >
                 <div className="font-medium text-sm text-foreground">{row.title}</div>
                 <div className="text-[11px] text-muted-foreground whitespace-pre-wrap max-w-[300px]">{row.description}</div>
             </TableCell>
