@@ -271,24 +271,32 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                         <div className="flex justify-between items-center mb-6">
                             <h3 className="text-lg font-medium">Tasks & Calculations</h3>
                             <div className="flex items-center gap-4">
-                                <div className="flex items-center gap-2 bg-secondary/30 px-3 py-1 rounded-full border border-border/50">
+                                <div 
+                                    className="flex items-center gap-2 bg-secondary/30 px-3 py-1 rounded-full border border-border/50 cursor-pointer hover:bg-secondary/50 transition-colors select-none"
+                                    onClick={() => setShowSummary(!showSummary)}
+                                >
                                     <span className="text-[10px] font-bold uppercase text-muted-foreground whitespace-nowrap">
                                         {showSummary ? 'Hide Summary' : 'Show Summary'}
                                     </span>
                                     <Switch
                                         checked={showSummary}
                                         onCheckedChange={setShowSummary}
+                                        onClick={(e) => e.stopPropagation()}
                                     />
                                 </div>
 
                                 {estimate.status === 'draft' && !estimate.is_blind && (
-                                    <div className="flex items-center gap-2 bg-secondary/50 px-3 py-1 rounded-full border border-border/50">
+                                    <div 
+                                        className="flex items-center gap-2 bg-secondary/50 px-3 py-1 rounded-full border border-border/50 cursor-pointer hover:bg-secondary/70 transition-colors select-none"
+                                        onClick={() => setIsLocalBlind(!isLocalBlind)}
+                                    >
                                         <span className="text-[10px] font-bold uppercase text-muted-foreground whitespace-nowrap">
                                             {isLocalBlind ? 'Only my estimate' : 'All estimates'}
                                         </span>
                                         <Switch
                                             checked={!isLocalBlind}
                                             onCheckedChange={(checked) => setIsLocalBlind(!checked)}
+                                            onClick={(e) => e.stopPropagation()}
                                         />
                                         {isLocalBlind ? <EyeOff className="h-3 w-3 text-muted-foreground" /> : <Eye className="h-3 w-3 text-primary" />}
                                     </div>
