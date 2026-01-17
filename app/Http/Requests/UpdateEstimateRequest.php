@@ -25,6 +25,7 @@ class UpdateEstimateRequest extends FormRequest
             'title' => ['sometimes', 'required', 'string', 'max:255'],
             'client_name' => ['sometimes', 'required', 'string', 'max:255'],
             'status' => ['sometimes', 'required', 'string', 'in:draft,finalized'],
+            'is_blind' => ['sometimes', 'required', 'boolean'],
             'buffer_factor' => ['sometimes', 'required', 'numeric', 'min:1'],
             'hourly_rate' => ['sometimes', 'required', 'numeric', 'min:0'],
         ];

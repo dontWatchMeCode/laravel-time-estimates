@@ -17,6 +17,7 @@ class Estimate extends Model
         'title',
         'client_name',
         'status',
+        'is_blind',
         'buffer_factor',
         'hourly_rate',
     ];
@@ -24,6 +25,7 @@ class Estimate extends Model
     protected function casts(): array
     {
         return [
+            'is_blind' => 'boolean',
             'buffer_factor' => 'float',
             'hourly_rate' => 'decimal:2',
         ];

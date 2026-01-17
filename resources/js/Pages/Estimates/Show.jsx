@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Textarea } from '@/components/ui/textarea';
+import { Switch } from '@/components/ui/switch';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, useMemo } from 'react';
 import { Pencil, Trash2, RotateCcw, Settings } from 'lucide-react';
@@ -49,16 +50,27 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
     const settingsForm = useForm({
         hourly_rate: estimate.hourly_rate,
         buffer_factor: estimate.buffer_factor,
+        is_blind: estimate.is_blind,
     });
 
     const stats = useMemo(() => {
         let totalMeanHours = 0;
+        const isBlind = estimate.is_blind && estimate.status === 'draft';
+
         const rowStats = estimate.rows.map(row => {
             const inputs = row.inputs || [];
             const count = inputs.length;
-            const sum = inputs.reduce((acc, input) => acc + parseFloat(input.hours), 0);
-            const mean = count > 0 ? sum / count : 0;
-            const avgConfidence = count > 0 ? inputs.reduce((acc, input) => acc + input.confidence, 0) / count : 0;
+            
+            // If blind, only calculate based on current user's input for the aggregate view
+            // to prevent leaking others' data.
+            const visibleInputs = isBlind 
+                ? inputs.filter(i => i.user_id === auth.user.id)
+                : inputs;
+
+            const vCount = visibleInputs.length;
+            const sum = visibleInputs.reduce((acc, input) => acc + parseFloat(input.hours), 0);
+            const mean = vCount > 0 ? sum / vCount : 0;
+            const avgConfidence = vCount > 0 ? visibleInputs.reduce((acc, input) => acc + input.confidence, 0) / vCount : 0;
             
             totalMeanHours += mean;
 
@@ -66,7 +78,8 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                 id: row.id,
                 mean,
                 avgConfidence,
-                count
+                count: vCount,
+                totalActualCount: count // Still need to know how many people estimated
             };
         });
 
@@ -77,9 +90,10 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
             rowStats,
             totalMeanHours,
             bufferedHours,
-            totalCost
+            totalCost,
+            isBlind
         };
-    }, [estimate]);
+    }, [estimate, auth.user.id]);
 
     const submitRow = (e) => {
         e.preventDefault();
@@ -169,6 +183,20 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                                                     required
                                                 />
                                             </div>
+                                            {estimate.status === 'draft' && (
+                                                <div className="flex items-center justify-between rounded-lg border p-3 shadow-sm">
+                                                    <div className="space-y-0.5">
+                                                        <Label>Blind Estimation</Label>
+                                                        <p className="text-[10px] text-muted-foreground">
+                                                            Hide everyone's input until finalized.
+                                                        </p>
+                                                    </div>
+                                                    <Switch
+                                                        checked={settingsForm.data.is_blind}
+                                                        onCheckedChange={(checked) => settingsForm.setData('is_blind', checked)}
+                                                    />
+                                                </div>
+                                            )}
                                         </div>
                                         <DialogFooter>
                                             <Button type="submit" disabled={settingsForm.processing}>Save Settings</Button>
@@ -199,7 +227,9 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                         <Card className="bg-card border-border">
                             <CardHeader className="pb-2">
-                                <CardTitle className="text-xs font-medium text-muted-foreground uppercase">Base Hours</CardTitle>
+                                <CardTitle className="text-xs font-medium text-muted-foreground uppercase">
+                                    {stats.isBlind ? 'My Mean Hours' : 'Base Hours'}
+                                </CardTitle>
                             </CardHeader>
                             <CardContent>
                                 <div className="text-2xl font-bold text-foreground">{stats.totalMeanHours.toFixed(1)}h</div>
@@ -223,7 +253,9 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                         </Card>
                         <Card className="bg-blue-50 dark:bg-blue-950 border-blue-200 dark:border-blue-800">
                             <CardHeader className="pb-2">
-                                <CardTitle className="text-xs font-medium text-blue-600 dark:text-blue-400 uppercase">Total Quote</CardTitle>
+                                <CardTitle className="text-xs font-medium text-blue-600 dark:text-blue-400 uppercase">
+                                    {stats.isBlind ? 'My Quote Estimate' : 'Total Quote'}
+                                </CardTitle>
                             </CardHeader>
                             <CardContent>
                                 <div className="text-2xl font-bold text-blue-700 dark:text-blue-300">${stats.totalCost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
@@ -292,6 +324,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                                         estimateStatus={estimate.status} 
                                         userId={auth.user.id}
                                         stats={stats.rowStats.find(s => s.id === row.id)}
+                                        isBlind={stats.isBlind}
                                     />
                                 ))}
                                 {estimate.rows.length === 0 && (
@@ -310,7 +343,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
     );
 }
 
-function RowItem({ row, estimateStatus, userId, stats }) {
+function RowItem({ row, estimateStatus, userId, stats, isBlind }) {
     const queryClient = useQueryClient();
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const userPrevInput = row.inputs.find(i => i.user_id === userId);
@@ -452,27 +485,43 @@ function RowItem({ row, estimateStatus, userId, stats }) {
                 )}
             </TableCell>
             <TableCell>
-                <div className="font-bold text-sm text-foreground">{stats.mean.toFixed(1)}h</div>
+                <div className="font-bold text-sm text-foreground">
+                    {isBlind ? (
+                        <span className="text-muted-foreground italic font-normal">Blind Mode</span>
+                    ) : (
+                        `${stats.mean.toFixed(1)}h`
+                    )}
+                </div>
             </TableCell>
             <TableCell>
                 <div className="flex flex-col gap-1">
-                    <div className="flex gap-0.5">
-                        {[1, 2, 3, 4, 5].map((val) => (
-                            <div 
-                                key={val}
-                                className={cn(
-                                    "w-2 h-2 rounded-full",
-                                    val <= Math.round(stats.avgConfidence) 
-                                        ? (isHighRisk ? "bg-destructive" : "bg-primary") 
-                                        : "bg-muted"
-                                )}
-                            />
-                        ))}
-                    </div>
-                    {stats.count > 0 && (
-                        <span className={cn("text-[9px] font-bold uppercase", isHighRisk ? "text-destructive" : "text-muted-foreground")}>
-                            {isHighRisk ? "High Risk" : "Stable"}
-                        </span>
+                    {isBlind ? (
+                        <div className="flex gap-0.5">
+                            {[1, 2, 3, 4, 5].map((val) => (
+                                <div key={val} className="w-2 h-2 rounded-full bg-muted" />
+                            ))}
+                        </div>
+                    ) : (
+                        <>
+                            <div className="flex gap-0.5">
+                                {[1, 2, 3, 4, 5].map((val) => (
+                                    <div 
+                                        key={val}
+                                        className={cn(
+                                            "w-2 h-2 rounded-full",
+                                            val <= Math.round(stats.avgConfidence) 
+                                                ? (isHighRisk ? "bg-destructive" : "bg-primary") 
+                                                : "bg-muted"
+                                        )}
+                                    />
+                                ))}
+                            </div>
+                            {stats.count > 0 && (
+                                <span className={cn("text-[9px] font-bold uppercase", isHighRisk ? "text-destructive" : "text-muted-foreground")}>
+                                    {isHighRisk ? "High Risk" : "Stable"}
+                                </span>
+                            )}
+                        </>
                     )}
                 </div>
             </TableCell>
@@ -490,7 +539,11 @@ function RowItem({ row, estimateStatus, userId, stats }) {
                                 </TooltipTrigger>
                                 <TooltipContent>
                                     <p className="text-xs font-bold">{input.user.name}</p>
-                                    <p className="text-[10px]">{parseFloat(input.hours)}h ({input.confidence}/5 confidence)</p>
+                                    {isBlind && input.user_id !== userId ? (
+                                        <p className="text-[10px] italic">Estimate hidden (Blind Mode)</p>
+                                    ) : (
+                                        <p className="text-[10px]">{parseFloat(input.hours)}h ({input.confidence}/5 confidence)</p>
+                                    )}
                                 </TooltipContent>
                             </Tooltip>
                         ))}
