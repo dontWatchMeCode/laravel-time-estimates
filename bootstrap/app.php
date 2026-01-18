@@ -17,8 +17,6 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\CheckActiveUser::class,
         ]);
 
-        //
+        $middleware->trustProxies(at: '*');
     })
-    ->withExceptions(function (Exceptions $exceptions): void {
-        //
-    })->create();
+    ->withExceptions(function (Exceptions $exceptions): void {    })->create();
