@@ -16,21 +16,23 @@ export default function Edit({ mustVerifyEmail, status }) {
             <Head title="Profile" />
 
             <div className="py-12">
-                <div className="mx-auto max-w-7xl space-y-6 sm:px-6 lg:px-8">
-                    <div className="w-full lg:max-w-3xl bg-card p-4 shadow border border-border sm:rounded-lg sm:p-8">
-                        <UpdateProfileInformationForm
-                            mustVerifyEmail={mustVerifyEmail}
-                            status={status}
-                            className="w-full"
-                        />
-                    </div>
+                <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div className="bg-card p-4 shadow border border-border sm:rounded-lg sm:p-8">
+                            <UpdateProfileInformationForm
+                                mustVerifyEmail={mustVerifyEmail}
+                                status={status}
+                                className="w-full"
+                            />
+                        </div>
 
-                    <div className="w-full lg:max-w-3xl bg-card p-4 shadow border border-border sm:rounded-lg sm:p-8">
-                        <UpdatePasswordForm className="w-full" />
-                    </div>
+                        <div className="bg-card p-4 shadow border border-border sm:rounded-lg sm:p-8">
+                            <UpdatePasswordForm className="w-full" />
+                        </div>
 
-                    <div className="w-full lg:max-w-3xl bg-card p-4 shadow border border-border sm:rounded-lg sm:p-8">
-                        <DeleteUserForm className="w-full" />
+                        <div className="bg-card p-4 shadow border border-border sm:rounded-lg sm:p-8">
+                            <DeleteUserForm className="w-full" />
+                        </div>
                     </div>
                 </div>
             </div>
