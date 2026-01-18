@@ -21,6 +21,8 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
+    Route::get('estimates/archived', [EstimateController::class, 'archived'])->name('estimates.archived');
+    Route::post('estimates/{id}/restore', [EstimateController::class, 'restore'])->name('estimates.restore');
     Route::resource('estimates', EstimateController::class);
     Route::get('api/estimates/{estimate}', [EstimateController::class, 'apiShow'])->name('estimates.api.show');
     Route::post('rows/reorder', [RowController::class, 'reorder'])->name('rows.reorder');

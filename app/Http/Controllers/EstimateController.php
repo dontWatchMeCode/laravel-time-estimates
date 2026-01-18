@@ -15,7 +15,30 @@ class EstimateController extends Controller
     {
         return Inertia::render('Estimates/Index', [
             'estimates' => Estimate::with('user')->latest()->get(),
+            'isAdmin' => auth()->user()->isAdmin(),
         ]);
+    }
+
+    public function archived(): Response
+    {
+        if (! auth()->user()->isAdmin()) {
+            abort(403);
+        }
+
+        return Inertia::render('Estimates/Archived', [
+            'estimates' => Estimate::onlyTrashed()->with('user')->latest()->get(),
+        ]);
+    }
+
+    public function restore(int $id): RedirectResponse
+    {
+        if (! auth()->user()->isAdmin()) {
+            abort(403);
+        }
+
+        Estimate::withTrashed()->findOrFail($id)->restore();
+
+        return back();
     }
 
     public function store(StoreEstimateRequest $request): RedirectResponse

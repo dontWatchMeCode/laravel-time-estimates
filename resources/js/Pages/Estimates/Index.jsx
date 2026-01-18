@@ -22,8 +22,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { useState } from 'react';
+import { Trash2, Archive } from 'lucide-react';
+import { router } from '@inertiajs/react';
 
-export default function Index({ auth, estimates }) {
+export default function Index({ auth, estimates, isAdmin }) {
     const [open, setOpen] = useState(false);
     const { data, setData, post, processing, errors, reset } = useForm({
         title: '',
@@ -40,13 +42,30 @@ export default function Index({ auth, estimates }) {
         });
     };
 
+    const deleteEstimate = (estimate) => {
+        if (confirm(`Are you sure you want to delete ${estimate.title}? It will be moved to the archive.`)) {
+            router.delete(route('estimates.destroy', estimate.id));
+        }
+    };
+
     return (
         <AuthenticatedLayout
             header={
                 <div className="flex justify-between items-center">
-                    <h2 className="text-xl font-semibold leading-tight text-foreground">
-                        Estimates
-                    </h2>
+                    <div className="flex items-center gap-4">
+                        <h2 className="text-xl font-semibold leading-tight text-foreground">
+                            Estimates
+                        </h2>
+                        {isAdmin && (
+                            <Link 
+                                href={route('estimates.archived')} 
+                                className="flex items-center text-sm text-muted-foreground hover:text-primary transition-colors"
+                            >
+                                <Archive className="w-4 h-4 mr-1" />
+                                Archive
+                            </Link>
+                        )}
+                    </div>
                     <Dialog open={open} onOpenChange={setOpen}>
                         <DialogTrigger asChild>
                             <Button>Create Estimate</Button>
@@ -132,9 +151,21 @@ export default function Index({ auth, estimates }) {
                                             </TableCell>
                                             <TableCell>{new Date(estimate.created_at).toLocaleDateString()}</TableCell>
                                             <TableCell className="text-right">
-                                                <Button variant="outline" size="sm" asChild>
-                                                    <Link href={route('estimates.show', estimate)}>View</Link>
-                                                </Button>
+                                                <div className="flex justify-end gap-2">
+                                                    <Button variant="outline" size="sm" asChild>
+                                                        <Link href={route('estimates.show', estimate)}>View</Link>
+                                                    </Button>
+                                                    {(isAdmin || estimate.user_id === auth.user.id) && (
+                                                        <Button 
+                                                            variant="ghost" 
+                                                            size="sm" 
+                                                            className="text-destructive hover:text-destructive"
+                                                            onClick={() => deleteEstimate(estimate)}
+                                                        >
+                                                            <Trash2 className="h-4 w-4" />
+                                                        </Button>
+                                                    )}
+                                                </div>
                                             </TableCell>
                                         </TableRow>
                                     ))
