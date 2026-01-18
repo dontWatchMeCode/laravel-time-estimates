@@ -4,7 +4,7 @@
 
 * **Simple Auth:** Driven by **Laravel Breeze**.
 * **Roles:**
-  * **Admin:** Defined via `.env` credentials (e.g., `ADMIN_EMAIL` / `ADMIN_PASSWORD`). Has the ability to create/delete estimates and set global rates.
+  * **Admin:** Defined via `.env` credentials (e.g., `ADMIN_EMAIL`). Has the ability to create/delete estimates and set global rates.
   * **Team Member:** Any registered user. Can contribute time/confidence data to existing estimates.
 * **Multi-tenancy:** Not required. Single-instance internal tool.
 
@@ -50,7 +50,6 @@
 ```text
 # Hardcoded Admin Credentials
 ADMIN_EMAIL=admin@company.com
-ADMIN_PASSWORD=change-me-locally
 
 # Default Project Constants
 DEFAULT_HOURLY_RATE=150
