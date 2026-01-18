@@ -23,7 +23,11 @@ class StoreInputRequest extends FormRequest
     {
         return [
             'estimate_row_id' => ['required', 'exists:estimate_rows,id'],
-            'hours' => ['required', 'numeric', 'min:0'],
+            'hours' => ['nullable', 'numeric', 'min:0'],
+            'hours_from' => ['nullable', 'numeric', 'min:0'],
+            'hours_to' => ['nullable', 'numeric', 'min:0'],
+            'unit' => ['required', 'string', 'in:hour,day'],
+            'is_range' => ['required', 'boolean'],
             'confidence' => ['required', 'integer', 'min:1', 'max:5'],
         ];
     }

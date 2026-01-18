@@ -12,7 +12,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, useMemo, useEffect } from 'react';
-import { Pencil, Trash2, RotateCcw, Settings, Eye, EyeOff, ArrowUp, ArrowDown } from 'lucide-react';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { Pencil, Trash2, RotateCcw, Settings, Eye, EyeOff, ArrowUp, ArrowDown, ChevronDown, ListRange, User } from 'lucide-react';
 import axios from 'axios';
 import { cn } from '@/lib/utils';
 
@@ -426,20 +428,31 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
     const { data, setData, patch, delete: destroy, processing } = useForm({
         estimate_row_id: row.id,
         hours: userPrevInput?.hours || '',
+        hours_from: userPrevInput?.hours_from || '',
+        hours_to: userPrevInput?.hours_to || '',
+        unit: userPrevInput?.unit || 'hour',
+        is_range: userPrevInput?.is_range || false,
         confidence: userPrevInput?.confidence || 4,
         title: row.title,
         description: row.description || '',
     });
 
-    const submitInput = (newConfidence) => {
-        const confidenceToSubmit = newConfidence !== undefined ? newConfidence : data.confidence;
-        if (data.hours === '' || data.hours === null) return;
-        
-        axios.post(route('inputs.store'), {
+    const submitInput = (updates = {}) => {
+        const payload = {
             estimate_row_id: row.id,
             hours: data.hours,
-            confidence: confidenceToSubmit
-        }).then(() => {
+            hours_from: data.hours_from,
+            hours_to: data.hours_to,
+            unit: data.unit,
+            is_range: data.is_range,
+            confidence: data.confidence,
+            ...updates
+        };
+
+        if (!payload.is_range && (payload.hours_from === '' || payload.hours_from === null)) return;
+        if (payload.is_range && (payload.hours_from === '' || payload.hours_to === '')) return;
+        
+        axios.post(route('inputs.store'), payload).then(() => {
             queryClient.invalidateQueries(['estimate', row.estimate_id]);
         });
     };
@@ -452,6 +465,8 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
                     setData({
                         ...data,
                         hours: '',
+                        hours_from: '',
+                        hours_to: '',
                         confidence: 4
                     });
                     queryClient.invalidateQueries(['estimate', row.estimate_id]);
@@ -493,69 +508,150 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
             </TableCell>
             <TableCell>
                 {estimateStatus === 'draft' ? (
-                    <div className="flex items-center gap-2">
-                        <Input 
-                            className="w-14 h-8 text-sm hide-spinner p-1 text-center" 
-                            type="number" 
-                            step="0.5"
-                            placeholder="H"
-                            value={data.hours}
-                            onChange={e => setData('hours', e.target.value)}
-                            onBlur={() => submitInput()}
-                        />
-                        <div className="flex flex-col gap-1">
-                            <div className="flex gap-1 items-center">
-                                {[1, 2, 3, 4, 5].map((val) => (
-                                    <button
-                                        key={val}
-                                        type="button"
-                                        onClick={() => {
-                                            setData('confidence', val);
-                                            submitInput(val);
-                                        }}
-                                        className={cn(
-                                            "w-2.5 h-2.5 rounded-full border transition-all",
-                                            val <= data.confidence
-                                                ? "bg-primary border-primary"
-                                                : "bg-transparent border-muted-foreground/40 hover:border-primary"
-                                        )}
+                    <div className="flex flex-col gap-2">
+                        <div className="flex items-center gap-2">
+                            {data.is_range ? (
+                                <div className="flex items-center gap-1">
+                                    <Input 
+                                        className="w-12 h-8 text-xs hide-spinner p-1 text-center" 
+                                        type="number" 
+                                        step="0.5"
+                                        placeholder="Min"
+                                        value={data.hours_from}
+                                        onChange={e => setData('hours_from', e.target.value)}
+                                        onBlur={() => submitInput()}
                                     />
-                                ))}
-                                {userPrevInput && (
-                                    <TooltipProvider>
-                                        <Tooltip>
-                                            <TooltipTrigger asChild>
-                                                <Button 
-                                                    variant="ghost" 
-                                                    size="sm" 
-                                                    className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive ms-1"
-                                                    onClick={handleRemoveEstimate}
-                                                >
-                                                    <RotateCcw className="h-3 w-3" />
-                                                </Button>
-                                            </TooltipTrigger>
-                                            <TooltipContent>Clear my estimate</TooltipContent>
-                                        </Tooltip>
-                                    </TooltipProvider>
-                                )}
-                            </div>
+                                    <span className="text-muted-foreground text-[10px]">-</span>
+                                    <Input 
+                                        className="w-12 h-8 text-xs hide-spinner p-1 text-center" 
+                                        type="number" 
+                                        step="0.5"
+                                        placeholder="Max"
+                                        value={data.hours_to}
+                                        onChange={e => setData('hours_to', e.target.value)}
+                                        onBlur={() => submitInput()}
+                                    />
+                                </div>
+                            ) : (
+                                <Input 
+                                    className="w-14 h-8 text-sm hide-spinner p-1 text-center" 
+                                    type="number" 
+                                    step="0.5"
+                                    placeholder={data.unit === 'hour' ? 'H' : 'D'}
+                                    value={data.hours_from}
+                                    onChange={e => setData('hours_from', e.target.value)}
+                                    onBlur={() => submitInput()}
+                                />
+                            )}
+                            
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <Button variant="ghost" size="sm" className="h-8 w-6 p-0">
+                                        <ChevronDown className="h-3 w-3" />
+                                    </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-48 p-3" align="start">
+                                    <div className="space-y-4">
+                                        <div className="space-y-2">
+                                            <Label className="text-[10px] uppercase font-bold text-muted-foreground">Unit</Label>
+                                            <ToggleGroup 
+                                                type="single" 
+                                                size="sm"
+                                                value={data.unit} 
+                                                onValueChange={(val) => {
+                                                    if (val) {
+                                                        setData('unit', val);
+                                                        submitInput({ unit: val });
+                                                    }
+                                                }}
+                                                className="justify-start"
+                                            >
+                                                <ToggleGroupItem value="hour" className="text-[10px] h-7 px-2">Hours</ToggleGroupItem>
+                                                <ToggleGroupItem value="day" className="text-[10px] h-7 px-2">Days</ToggleGroupItem>
+                                            </ToggleGroup>
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label className="text-[10px] uppercase font-bold text-muted-foreground">Mode</Label>
+                                            <ToggleGroup 
+                                                type="single" 
+                                                size="sm"
+                                                value={data.is_range ? 'range' : 'single'} 
+                                                onValueChange={(val) => {
+                                                    if (val) {
+                                                        const isRange = val === 'range';
+                                                        setData('is_range', isRange);
+                                                        submitInput({ is_range: isRange });
+                                                    }
+                                                }}
+                                                className="justify-start"
+                                            >
+                                                <ToggleGroupItem value="single" className="text-[10px] h-7 px-2">Single</ToggleGroupItem>
+                                                <ToggleGroupItem value="range" className="text-[10px] h-7 px-2">Range</ToggleGroupItem>
+                                            </ToggleGroup>
+                                        </div>
+                                    </div>
+                                </PopoverContent>
+                            </Popover>
+                        </div>
+
+                        <div className="flex items-center gap-1">
+                            {[1, 2, 3, 4, 5].map((val) => (
+                                <button
+                                    key={val}
+                                    type="button"
+                                    onClick={() => {
+                                        setData('confidence', val);
+                                        submitInput({ confidence: val });
+                                    }}
+                                    className={cn(
+                                        "w-2.5 h-2.5 rounded-full border transition-all",
+                                        val <= data.confidence
+                                            ? "bg-primary border-primary"
+                                            : "bg-transparent border-muted-foreground/40 hover:border-primary"
+                                    )}
+                                />
+                            ))}
+                            {userPrevInput && (
+                                <TooltipProvider>
+                                    <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <Button 
+                                                variant="ghost" 
+                                                size="sm" 
+                                                className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive ms-1"
+                                                onClick={handleRemoveEstimate}
+                                            >
+                                                <RotateCcw className="h-3 w-3" />
+                                            </Button>
+                                        </TooltipTrigger>
+                                        <TooltipContent>Clear my estimate</TooltipContent>
+                                    </Tooltip>
+                                </TooltipProvider>
+                            )}
                         </div>
                     </div>
                 ) : (
                     <div className="text-sm font-medium">
                         {userPrevInput ? (
-                            <div className="flex items-center gap-2">
-                                <span>{parseFloat(userPrevInput.hours)}h</span>
-                                <div className="flex gap-0.5">
-                                    {[1, 2, 3, 4, 5].map((val) => (
-                                        <div 
-                                            key={val}
-                                            className={cn(
-                                                "w-1.5 h-1.5 rounded-full",
-                                                val <= userPrevInput.confidence ? "bg-primary" : "bg-muted"
-                                            )}
-                                        />
-                                    ))}
+                            <div className="flex flex-col gap-1">
+                                <div className="flex items-center gap-2">
+                                    <span>
+                                        {userPrevInput.is_range 
+                                            ? `${parseFloat(userPrevInput.hours_from)}-${parseFloat(userPrevInput.hours_to)}${userPrevInput.unit === 'hour' ? 'h' : 'd'}`
+                                            : `${parseFloat(userPrevInput.hours_from)}${userPrevInput.unit === 'hour' ? 'h' : 'd'}`
+                                        }
+                                    </span>
+                                    <div className="flex gap-0.5">
+                                        {[1, 2, 3, 4, 5].map((val) => (
+                                            <div 
+                                                key={val}
+                                                className={cn(
+                                                    "w-1.5 h-1.5 rounded-full",
+                                                    val <= userPrevInput.confidence ? "bg-primary" : "bg-muted"
+                                                )}
+                                            />
+                                        ))}
+                                    </div>
                                 </div>
                             </div>
                         ) : '-'}
@@ -563,13 +659,7 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
                 )}
             </TableCell>
             <TableCell>
-                <div className="font-bold text-sm text-foreground">
-                    {isBlind ? (
-                        <span className="text-muted-foreground italic font-normal">Hidden</span>
-                    ) : (
-                        `${stats.mean.toFixed(1)}h`
-                    )}
-                </div>
+                <div className="font-bold text-sm text-foreground">{stats.mean.toFixed(1)}h</div>
             </TableCell>
             <TableCell>
                 <div className="flex flex-col gap-1">
@@ -620,7 +710,15 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
                                     {isBlind && input.user_id !== userId ? (
                                         <p className="text-[10px] italic text-muted-foreground">Hidden (Privacy mode active)</p>
                                     ) : (
-                                        <p className="text-[10px]">{parseFloat(input.hours)}h ({input.confidence}/5 confidence)</p>
+                                        <div className="text-[10px]">
+                                            <p>
+                                                {input.is_range 
+                                                    ? `${parseFloat(input.hours_from)}-${parseFloat(input.hours_to)}${input.unit === 'hour' ? 'h' : 'd'}`
+                                                    : `${parseFloat(input.hours_from)}${input.unit === 'hour' ? 'h' : 'd'}`
+                                                }
+                                            </p>
+                                            <p className="text-muted-foreground">({input.confidence}/5 confidence)</p>
+                                        </div>
                                     )}
                                 </TooltipContent>
                             </Tooltip>

@@ -17,9 +17,20 @@ class InputController extends Controller
             abort(403, 'Cannot add inputs to a finalized estimate.');
         }
 
+        $validated = $request->validated();
+        
+        // Calculate normalized hours for aggregate calculations
+        $from = $validated['hours_from'] ?? $validated['hours'] ?? 0;
+        $to = $validated['is_range'] ? ($validated['hours_to'] ?? $from) : $from;
+        
+        $meanInUnit = ($from + $to) / 2;
+        $normalizedHours = $validated['unit'] === 'day' ? $meanInUnit * 8 : $meanInUnit;
+
+        $validated['hours'] = $normalizedHours;
+
         EstimateInput::updateOrCreate(
             ['estimate_row_id' => $row->id, 'user_id' => $request->user()->id],
-            $request->validated()
+            $validated
         );
 
         return back();

@@ -15,6 +15,10 @@ class EstimateInput extends Model
         'estimate_row_id',
         'user_id',
         'hours',
+        'hours_from',
+        'hours_to',
+        'unit',
+        'is_range',
         'confidence',
     ];
 
@@ -22,6 +26,9 @@ class EstimateInput extends Model
     {
         return [
             'hours' => 'decimal:2',
+            'hours_from' => 'decimal:2',
+            'hours_to' => 'decimal:2',
+            'is_range' => 'boolean',
             'confidence' => 'integer',
         ];
     }

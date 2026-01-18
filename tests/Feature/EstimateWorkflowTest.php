@@ -68,7 +68,10 @@ class EstimateWorkflowTest extends TestCase
 
         $response = $this->actingAs($user)->post('/inputs', [
             'estimate_row_id' => $row->id,
-            'hours' => 5.5,
+            'hours_from' => 5,
+            'hours_to' => 10,
+            'unit' => 'hour',
+            'is_range' => true,
             'confidence' => 4,
         ]);
 
@@ -76,7 +79,10 @@ class EstimateWorkflowTest extends TestCase
         $this->assertDatabaseHas('estimate_inputs', [
             'estimate_row_id' => $row->id,
             'user_id' => $user->id,
-            'hours' => 5.5,
+            'hours' => 7.5, // (5 + 10) / 2
+            'hours_from' => 5,
+            'hours_to' => 10,
+            'is_range' => true,
         ]);
     }
 

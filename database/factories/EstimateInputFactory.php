@@ -16,10 +16,15 @@ class EstimateInputFactory extends Factory
      */
     public function definition(): array
     {
+        $hours = $this->faker->randomFloat(2, 1, 20);
         return [
             'estimate_row_id' => \App\Models\EstimateRow::factory(),
             'user_id' => \App\Models\User::factory(),
-            'hours' => $this->faker->randomFloat(2, 1, 20),
+            'hours' => $hours,
+            'hours_from' => $hours,
+            'hours_to' => $hours,
+            'unit' => 'hour',
+            'is_range' => false,
             'confidence' => $this->faker->numberBetween(1, 5),
         ];
     }
