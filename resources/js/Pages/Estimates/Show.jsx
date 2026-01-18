@@ -543,6 +543,10 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
                                     onBlur={() => submitInput()}
                                 />
                             )}
+
+                            <span className="text-[10px] font-bold text-muted-foreground uppercase w-3">
+                                {data.unit === 'hour' ? 'h' : 'd'}
+                            </span>
                             
                             <Popover>
                                 <PopoverTrigger asChild>
