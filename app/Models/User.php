@@ -22,6 +22,7 @@ class User extends Authenticatable
         'email',
         'password',
         'is_active',
+        'role',
     ];
 
     /**
@@ -44,12 +45,23 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'role' => 'string',
         ];
     }
 
     public function isAdmin(): bool
     {
-        return $this->email === config('estimates.admin_email');
+        return $this->role === 'admin' || $this->email === config('estimates.admin_email');
+    }
+
+    public function isManager(): bool
+    {
+        return $this->role === 'manager' || $this->email === config('estimates.manager_email');
+    }
+
+    public function isAdminOrManager(): bool
+    {
+        return $this->isAdmin() || $this->isManager();
     }
 
     public function estimates(): \Illuminate\Database\Eloquent\Relations\HasMany

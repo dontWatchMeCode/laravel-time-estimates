@@ -27,6 +27,8 @@ import { router } from '@inertiajs/react';
 
 export default function Index({ auth, estimates, isAdmin }) {
     const [open, setOpen] = useState(false);
+    const isAdminOrManager = isAdmin || auth.user.isManager;
+
     const { data, setData, post, processing, errors, reset } = useForm({
         title: '',
         client_name: '',
@@ -56,7 +58,7 @@ export default function Index({ auth, estimates, isAdmin }) {
                         <h2 className="text-xl font-semibold leading-tight text-foreground">
                             Estimates
                         </h2>
-                        {isAdmin && (
+                        {isAdminOrManager && (
                             <Link 
                                 href={route('estimates.archived')} 
                                 className="flex items-center text-sm text-muted-foreground hover:text-primary transition-colors"
@@ -155,7 +157,7 @@ export default function Index({ auth, estimates, isAdmin }) {
                                                     <Button variant="outline" size="sm" asChild>
                                                         <Link href={route('estimates.show', estimate)}>View</Link>
                                                     </Button>
-                                                    {(isAdmin || estimate.user_id === auth.user.id) && (
+                                                    {(isAdminOrManager || estimate.user_id === auth.user.id) && (
                                                         <Button 
                                                             variant="ghost" 
                                                             size="sm" 

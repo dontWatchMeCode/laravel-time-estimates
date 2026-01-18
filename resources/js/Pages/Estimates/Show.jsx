@@ -22,7 +22,8 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
     const queryClient = useQueryClient();
     const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
     const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
-    
+    const isAdminOrManager = isAdmin || auth.user.isManager;
+
     const [isLocalBlind, setIsLocalBlind] = useState(() => {
         const saved = localStorage.getItem('isLocalBlind');
         return saved !== null ? JSON.parse(saved) : true;
@@ -89,7 +90,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
 
     const stats = useMemo(() => {
         let totalMeanHours = 0;
-        const isBlind = ((estimate.is_blind && !isAdmin) || isLocalBlind) && estimate.status === 'draft';
+        const isBlind = ((estimate.is_blind && !isAdminOrManager) || isLocalBlind) && estimate.status === 'draft';
 
         const rowStats = estimate.rows.map(row => {
             const inputs = row.inputs || [];
@@ -125,7 +126,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
             totalCost,
             isBlind
         };
-    }, [estimate, auth.user.id, isLocalBlind, isAdmin]);
+    }, [estimate, auth.user.id, isLocalBlind, isAdminOrManager]);
 
     const submitRow = (e) => {
         e.preventDefault();
@@ -205,7 +206,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                         </div>
                     </div>
                     <div className="flex gap-2">
-                        {isAdmin && (
+                        {isAdminOrManager && (
                             <Dialog open={isSettingsModalOpen} onOpenChange={setIsSettingsModalOpen}>
                                 <DialogTrigger asChild>
                                     <Button variant="outline" size="icon">
@@ -260,7 +261,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                                             </div>
                                             {estimate.status === 'draft' && (
                                                 <div className="flex items-center justify-between rounded-lg border p-3 shadow-sm">
-                                                    <div className="space-y-0.5">
+                                                    <div className="space-y-0.3">
                                                         <Label>Enforce blind estimation</Label>
                                                         <p className="text-[10px] text-muted-foreground">
                                                             Hides all team data from everyone until finalized.
@@ -280,7 +281,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                                 </DialogContent>
                             </Dialog>
                         )}
-                        {isAdmin && (
+                        {isAdminOrManager && (
                             estimate.status === 'draft' ? (
                                 <Button variant="outline" onClick={handleFinalize} disabled={finalizeForm.processing}>
                                     Finalize & Lock
@@ -358,7 +359,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                                     />
                                 </div>
 
-                                {estimate.status === 'draft' && (isAdmin || !estimate.is_blind) && (
+                                {estimate.status === 'draft' && (isAdminOrManager || !estimate.is_blind) && (
                                     <div 
                                         className="flex items-center gap-2 bg-secondary/50 px-3 py-1 rounded-full border border-border/50 cursor-pointer hover:bg-secondary/70 transition-colors select-none"
                                         onClick={() => setIsLocalBlind(!isLocalBlind)}
@@ -427,17 +428,17 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                             </TableHeader>
                             <TableBody>
                                 {estimate.rows.map((row, index) => (
-                                    <RowItem 
-                                        key={row.id} 
-                                        row={row} 
-                                        estimateStatus={estimate.status} 
+                                    <RowItem
+                                        key={row.id}
+                                        row={row}
+                                        estimateStatus={estimate.status}
                                         userId={auth.user.id}
                                         stats={stats.rowStats.find(s => s.id === row.id)}
                                         isBlind={stats.isBlind}
                                         onReorder={handleReorder}
                                         isFirst={index === 0}
                                         isLast={index === estimate.rows.length - 1}
-                                        isAdmin={isAdmin}
+                                        isAdmin={isAdminOrManager}
                                     />
                                 ))}
                                 {estimate.rows.length === 0 && (

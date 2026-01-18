@@ -19,6 +19,14 @@ class DatabaseSeeder extends Seeder
             'name' => 'Admin User',
             'email' => config('estimates.admin_email'),
             'password' => bcrypt(config('estimates.admin_password')),
+            'role' => 'admin',
+        ]);
+
+        User::factory()->create([
+            'name' => 'Manager User',
+            'email' => config('estimates.manager_email'),
+            'password' => bcrypt(config('estimates.manager_password')),
+            'role' => 'manager',
         ]);
 
         User::factory()->create([

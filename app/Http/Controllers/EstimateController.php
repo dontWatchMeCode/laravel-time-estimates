@@ -15,13 +15,13 @@ class EstimateController extends Controller
     {
         return Inertia::render('Estimates/Index', [
             'estimates' => Estimate::with('user')->latest()->get(),
-            'isAdmin' => auth()->user()->isAdmin(),
+            'isAdmin' => auth()->user()->isAdminOrManager(),
         ]);
     }
 
     public function archived(): Response
     {
-        if (! auth()->user()->isAdmin()) {
+        if (! auth()->user()->isAdminOrManager()) {
             abort(403);
         }
 
@@ -32,7 +32,7 @@ class EstimateController extends Controller
 
     public function restore(int $id): RedirectResponse
     {
-        if (! auth()->user()->isAdmin()) {
+        if (! auth()->user()->isAdminOrManager()) {
             abort(403);
         }
 
@@ -57,7 +57,7 @@ class EstimateController extends Controller
     {
         return Inertia::render('Estimates/Show', [
             'estimate' => $estimate->load(['user', 'rows' => fn ($query) => $query->orderBy('order'), 'rows.inputs.user']),
-            'isAdmin' => auth()->user()->isAdmin(),
+            'isAdmin' => auth()->user()->isAdminOrManager(),
         ]);
     }
 
@@ -70,13 +70,13 @@ class EstimateController extends Controller
 
     public function update(UpdateEstimateRequest $request, Estimate $estimate): RedirectResponse
     {
-        if ($estimate->status === 'finalized' && ! $request->user()->isAdmin()) {
-            abort(403, 'Only admins can modify finalized estimates.');
+        if ($estimate->status === 'finalized' && ! $request->user()->isAdminOrManager()) {
+            abort(403, 'Only admins and managers can modify finalized estimates.');
         }
 
-        // Allow admins to change status (including undoing finalized)
-        if ($request->has('status') && ! $request->user()->isAdmin()) {
-            abort(403, 'Only admins can change estimate status.');
+        // Allow admins and managers to change status (including undoing finalized)
+        if ($request->has('status') && ! $request->user()->isAdminOrManager()) {
+            abort(403, 'Only admins and managers can change estimate status.');
         }
 
         $estimate->update($request->validated());
@@ -86,11 +86,11 @@ class EstimateController extends Controller
 
     public function destroy(Estimate $estimate): RedirectResponse
     {
-        if ($estimate->status === 'finalized' && ! auth()->user()->isAdmin()) {
-            abort(403, 'Only admins can delete finalized estimates.');
+        if ($estimate->status === 'finalized' && ! auth()->user()->isAdminOrManager()) {
+            abort(403, 'Only admins and managers can delete finalized estimates.');
         }
 
-        if ($estimate->user_id !== auth()->id() && ! auth()->user()->isAdmin()) {
+        if ($estimate->user_id !== auth()->id() && ! auth()->user()->isAdminOrManager()) {
             abort(403);
         }
 
