@@ -515,7 +515,7 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
                                     <Input 
                                         className="w-12 h-8 text-xs hide-spinner p-1 text-center" 
                                         type="number" 
-                                        step="0.5"
+                                        step="1"
                                         placeholder="Min"
                                         value={data.hours_from}
                                         onChange={e => setData('hours_from', e.target.value)}
@@ -525,7 +525,7 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
                                     <Input 
                                         className="w-12 h-8 text-xs hide-spinner p-1 text-center" 
                                         type="number" 
-                                        step="0.5"
+                                        step="1"
                                         placeholder="Max"
                                         value={data.hours_to}
                                         onChange={e => setData('hours_to', e.target.value)}
@@ -536,7 +536,7 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
                                 <Input 
                                     className="w-14 h-8 text-sm hide-spinner p-1 text-center" 
                                     type="number" 
-                                    step="0.5"
+                                    step="1"
                                     placeholder={data.unit === 'hour' ? 'H' : 'D'}
                                     value={data.hours_from}
                                     onChange={e => setData('hours_from', e.target.value)}
