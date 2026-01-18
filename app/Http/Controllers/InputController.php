@@ -18,11 +18,11 @@ class InputController extends Controller
         }
 
         $validated = $request->validated();
-        
+
         // Calculate normalized hours for aggregate calculations
         $from = $validated['hours_from'] ?? $validated['hours'] ?? 0;
         $to = $validated['is_range'] ? ($validated['hours_to'] ?? $from) : $from;
-        
+
         $meanInUnit = ($from + $to) / 2;
         $normalizedHours = $validated['unit'] === 'day' ? $meanInUnit * 8 : $meanInUnit;
 

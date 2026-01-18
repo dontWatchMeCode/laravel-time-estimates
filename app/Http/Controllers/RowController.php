@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Estimate;
-use App\Models\EstimateRow;
 use App\Http\Requests\StoreRowRequest;
 use App\Http\Requests\UpdateRowRequest;
+use App\Models\Estimate;
+use App\Models\EstimateRow;
 use Illuminate\Http\RedirectResponse;
 
 class RowController extends Controller

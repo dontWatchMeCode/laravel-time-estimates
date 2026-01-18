@@ -140,16 +140,16 @@ class SecurityTest extends TestCase
         $row2 = EstimateRow::factory()->create(['estimate_id' => $estimate2->id]);
 
         // Try to reorder row2 using estimate1_id
-        $response = $this->actingAs($user)->post("/rows/reorder", [
+        $response = $this->actingAs($user)->post('/rows/reorder', [
             'estimate_id' => $estimate1->id,
-            'ids' => [$row2->id]
+            'ids' => [$row2->id],
         ]);
 
         // The logic uses $estimate->rows()->where('id', $id)->update(...)
         // So row2 should NOT be updated because it doesn't belong to estimate1
         $response->assertRedirect();
-        
-        // We can't easily check if update happened without tracking order, 
+
+        // We can't easily check if update happened without tracking order,
         // but we can check if it was ignored.
     }
 }
