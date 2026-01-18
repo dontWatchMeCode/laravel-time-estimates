@@ -340,4 +340,179 @@ class EstimateWorkflowTest extends TestCase
         $response->assertRedirect();
         $this->assertNotNull($estimate->fresh()->deleted_at);
     }
+
+    public function test_user_with_role_admin_is_admin_regardless_of_email()
+    {
+        $user = User::factory()->create([
+            'email' => 'random@example.com',
+            'role' => 'admin',
+        ]);
+
+        $this->assertTrue($user->isAdmin());
+        $this->assertTrue($user->isAdminOrManager());
+    }
+
+    public function test_user_with_role_manager_is_manager_regardless_of_email()
+    {
+        $user = User::factory()->create([
+            'email' => 'random@example.com',
+            'role' => 'manager',
+        ]);
+
+        $this->assertTrue($user->isManager());
+        $this->assertTrue($user->isAdminOrManager());
+        $this->assertFalse($user->isAdmin());
+    }
+
+    public function test_user_without_role_column_has_member_default()
+    {
+        $user = User::factory()->create([
+            'email' => 'random@example.com',
+            'role' => 'member',
+        ]);
+
+        $this->assertFalse($user->isAdmin());
+        $this->assertFalse($user->isManager());
+        $this->assertFalse($user->isAdminOrManager());
+    }
+
+    public function test_manager_can_update_estimate_settings()
+    {
+        $managerEmail = config('estimates.manager_email');
+        $manager = User::factory()->create(['email' => $managerEmail, 'role' => 'manager']);
+
+        $estimate = Estimate::factory()->create([
+            'hourly_rate' => 100,
+            'buffer_factor' => 1.0,
+            'is_blind' => false,
+        ]);
+
+        $response = $this->actingAs($manager)->patch("/estimates/{$estimate->id}", [
+            'hourly_rate' => 200,
+            'buffer_factor' => 1.5,
+            'is_blind' => true,
+        ]);
+
+        $response->assertRedirect();
+        $this->assertEquals(200, $estimate->fresh()->hourly_rate);
+        $this->assertEquals(1.5, $estimate->fresh()->buffer_factor);
+        $this->assertTrue($estimate->fresh()->is_blind);
+    }
+
+    public function test_member_can_submit_input_during_blind_mode()
+    {
+        $user = User::factory()->create();
+        $estimate = Estimate::factory()->create(['is_blind' => true, 'status' => 'draft']);
+        $row = EstimateRow::factory()->create(['estimate_id' => $estimate->id]);
+
+        $response = $this->actingAs($user)->post('/inputs', [
+            'estimate_row_id' => $row->id,
+            'hours_from' => 5,
+            'unit' => 'hour',
+            'is_range' => false,
+            'confidence' => 4,
+        ]);
+
+        $response->assertRedirect();
+        $this->assertDatabaseHas('estimate_inputs', [
+            'estimate_row_id' => $row->id,
+            'user_id' => $user->id,
+        ]);
+    }
+
+    public function test_manager_can_edit_any_row_title()
+    {
+        $managerEmail = config('estimates.manager_email');
+        $manager = User::factory()->create(['email' => $managerEmail, 'role' => 'manager']);
+
+        $otherUser = User::factory()->create();
+        $estimate = Estimate::factory()->create(['user_id' => $otherUser->id]);
+        $row = EstimateRow::factory()->create(['estimate_id' => $estimate->id, 'title' => 'Original Title']);
+
+        $response = $this->actingAs($manager)->patch("/rows/{$row->id}", [
+            'title' => 'Manager Updated Title',
+        ]);
+
+        $response->assertRedirect();
+        $this->assertEquals('Manager Updated Title', $row->fresh()->title);
+    }
+
+    public function test_admin_can_delete_manager_user()
+    {
+        $adminEmail = config('estimates.admin_email');
+        $admin = User::factory()->create(['email' => $adminEmail, 'role' => 'admin']);
+
+        $manager = User::factory()->create(['role' => 'manager']);
+
+        $response = $this->actingAs($admin)->delete("/admin/users/{$manager->id}");
+        $response->assertRedirect();
+        $this->assertNull($manager->fresh());
+    }
+
+    public function test_admin_can_deactivate_manager_user()
+    {
+        $adminEmail = config('estimates.admin_email');
+        $admin = User::factory()->create(['email' => $adminEmail, 'role' => 'admin']);
+
+        $manager = User::factory()->create(['role' => 'manager', 'is_active' => true]);
+
+        $response = $this->actingAs($admin)->patch("/admin/users/{$manager->id}", [
+            'is_active' => false,
+        ]);
+
+        $response->assertRedirect();
+        $this->assertEquals(0, $manager->fresh()->is_active);
+    }
+
+    public function test_manager_cannot_deactivate_admin_user()
+    {
+        $managerEmail = config('estimates.manager_email');
+        $manager = User::factory()->create(['email' => $managerEmail, 'role' => 'manager']);
+
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+
+        $response = $this->actingAs($manager)->patch("/admin/users/{$admin->id}", [
+            'is_active' => false,
+        ]);
+        $response->assertStatus(403);
+        $this->assertEquals(1, $admin->fresh()->is_active);
+    }
+
+    public function test_manager_cannot_delete_admin_user()
+    {
+        $managerEmail = config('estimates.manager_email');
+        $manager = User::factory()->create(['email' => $managerEmail, 'role' => 'manager']);
+
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $response = $this->actingAs($manager)->delete("/admin/users/{$admin->id}");
+        $response->assertStatus(403);
+        $this->assertNotNull($admin->fresh());
+    }
+
+    public function test_admin_can_access_estimate_created_by_manager()
+    {
+        $adminEmail = config('estimates.admin_email');
+        $admin = User::factory()->create(['email' => $adminEmail, 'role' => 'admin']);
+
+        $managerEmail = config('estimates.manager_email');
+        $manager = User::factory()->create(['email' => $managerEmail, 'role' => 'manager']);
+
+        $estimate = Estimate::factory()->create(['user_id' => $manager->id]);
+
+        $response = $this->actingAs($admin)->get("/estimates/{$estimate->id}");
+        $response->assertOk();
+    }
+
+    public function test_manager_can_access_estimate_created_by_member()
+    {
+        $managerEmail = config('estimates.manager_email');
+        $manager = User::factory()->create(['email' => $managerEmail, 'role' => 'manager']);
+
+        $member = User::factory()->create();
+        $estimate = Estimate::factory()->create(['user_id' => $member->id]);
+
+        $response = $this->actingAs($manager)->get("/estimates/{$estimate->id}");
+        $response->assertOk();
+    }
 }
