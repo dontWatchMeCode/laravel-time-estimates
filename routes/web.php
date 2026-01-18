@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\EstimateController;
 use App\Http\Controllers\InputController;
 use App\Http\Controllers\ProfileController;
@@ -26,6 +27,10 @@ Route::middleware('auth')->group(function () {
     Route::resource('rows', RowController::class)->only(['store', 'update', 'destroy']);
     Route::post('inputs', [InputController::class, 'store'])->name('inputs.store');
     Route::delete('inputs/{estimateRow}', [InputController::class, 'destroy'])->name('inputs.destroy');
+
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::resource('users', UserController::class)->only(['index', 'store', 'update', 'destroy']);
+    });
 });
 
 require __DIR__.'/auth.php';

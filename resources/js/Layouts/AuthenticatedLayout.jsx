@@ -51,6 +51,14 @@ export default function AuthenticatedLayout({ header, children }) {
                                 >
                                     Estimates
                                 </NavLink>
+                                {user.isAdmin && (
+                                    <NavLink
+                                        href={route('admin.users.index')}
+                                        active={route().current('admin.users.*')}
+                                    >
+                                        Users
+                                    </NavLink>
+                                )}
                             </div>
                         </div>
 
@@ -166,6 +174,14 @@ export default function AuthenticatedLayout({ header, children }) {
                         >
                             Estimates
                         </ResponsiveNavLink>
+                        {user.isAdmin && (
+                            <ResponsiveNavLink
+                                href={route('admin.users.index')}
+                                active={route().current('admin.users.*')}
+                            >
+                                Users
+                            </ResponsiveNavLink>
+                        )}
                     </div>
 
                     <div className="border-t border-border pb-1 pt-4">
