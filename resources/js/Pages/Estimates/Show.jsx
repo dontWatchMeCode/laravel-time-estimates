@@ -22,12 +22,12 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
     const queryClient = useQueryClient();
     const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
     const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
-    
+
     const [isLocalBlind, setIsLocalBlind] = useState(() => {
         const saved = localStorage.getItem('isLocalBlind');
         return saved !== null ? JSON.parse(saved) : true;
     });
-    
+
     const [showSummary, setShowSummary] = useState(() => {
         const saved = localStorage.getItem('showSummary');
         return saved !== null ? JSON.parse(saved) : true;
@@ -80,10 +80,10 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
         const rowStats = estimate.rows.map(row => {
             const inputs = row.inputs || [];
             const count = inputs.length;
-            
+
             // If blind, only calculate based on current user's input for the aggregate view
             // to prevent leaking others' data.
-            const visibleInputs = isBlind 
+            const visibleInputs = isBlind
                 ? inputs.filter(i => i.user_id === auth.user.id)
                 : inputs;
 
@@ -91,7 +91,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
             const sum = visibleInputs.reduce((acc, input) => acc + parseFloat(input.hours), 0);
             const mean = vCount > 0 ? sum / vCount : 0;
             const avgConfidence = vCount > 0 ? visibleInputs.reduce((acc, input) => acc + input.confidence, 0) / vCount : 0;
-            
+
             totalMeanHours += mean;
 
             return {
@@ -307,7 +307,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                         <div className="flex justify-between items-center mb-6">
                             <h3 className="text-lg font-medium">Tasks & Calculations</h3>
                             <div className="flex items-center gap-4">
-                                <div 
+                                <div
                                     className="flex items-center gap-2 bg-secondary/30 px-3 py-1 rounded-full border border-border/50 cursor-pointer hover:bg-secondary/50 transition-colors select-none"
                                     onClick={() => setShowSummary(!showSummary)}
                                 >
@@ -322,7 +322,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                                 </div>
 
                                 {estimate.status === 'draft' && (isAdmin || !estimate.is_blind) && (
-                                    <div 
+                                    <div
                                         className="flex items-center gap-2 bg-secondary/50 px-3 py-1 rounded-full border border-border/50 cursor-pointer hover:bg-secondary/70 transition-colors select-none"
                                         onClick={() => setIsLocalBlind(!isLocalBlind)}
                                     >
@@ -391,11 +391,11 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                             </TableHeader>
                              <TableBody>
                                 {estimate.rows.map((row, index) => (
-                                    <RowItem 
+                                    <RowItem
 
-                                        key={row.id} 
-                                        row={row} 
-                                        estimateStatus={estimate.status} 
+                                        key={row.id}
+                                        row={row}
+                                        estimateStatus={estimate.status}
                                         userId={auth.user.id}
                                         stats={stats.rowStats.find(s => s.id === row.id)}
                                         isBlind={stats.isBlind}
@@ -424,7 +424,7 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
     const queryClient = useQueryClient();
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const userPrevInput = row.inputs.find(i => i.user_id === userId);
-    
+
     const { data, setData, patch, delete: destroy, processing } = useForm({
         estimate_row_id: row.id,
         hours: userPrevInput?.hours || '',
@@ -455,7 +455,7 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
 
         if (!payload.is_range && (payload.hours_from === '' || payload.hours_from === null)) return;
         if (payload.is_range && (payload.hours_from === '' || payload.hours_to === '')) return;
-        
+
         axios.post(route('inputs.store'), payload).then(() => {
             // Update local state to show rounded value
             setData(prev => ({
@@ -510,7 +510,7 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
 
     return (
         <TableRow className={cn(isHighRisk && 'bg-destructive/5')}>
-            <TableCell 
+            <TableCell
                 className={cn(estimateStatus === 'draft' && 'cursor-pointer hover:bg-secondary/20 transition-colors')}
                 onClick={() => estimateStatus === 'draft' && setIsEditModalOpen(true)}
             >
@@ -523,9 +523,9 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
                         <div className="flex items-center gap-2">
                             {data.is_range ? (
                                 <div className="flex items-center gap-1">
-                                    <Input 
-                                        className="w-12 h-8 text-xs hide-spinner p-1 text-center" 
-                                        type="number" 
+                                    <Input
+                                        className="w-12 h-8 text-xs hide-spinner p-1 text-center"
+                                        type="number"
                                         step="0.1"
                                         placeholder="Min"
                                         value={data.hours_from}
@@ -533,9 +533,9 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
                                         onBlur={() => submitInput()}
                                     />
                                     <span className="text-muted-foreground text-[10px]">-</span>
-                                    <Input 
-                                        className="w-12 h-8 text-xs hide-spinner p-1 text-center" 
-                                        type="number" 
+                                    <Input
+                                        className="w-12 h-8 text-xs hide-spinner p-1 text-center"
+                                        type="number"
                                         step="0.1"
                                         placeholder="Max"
                                         value={data.hours_to}
@@ -544,9 +544,9 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
                                     />
                                 </div>
                             ) : (
-                                <Input 
-                                    className="w-14 h-8 text-sm hide-spinner p-1 text-center" 
-                                    type="number" 
+                                <Input
+                                    className="w-14 h-8 text-sm hide-spinner p-1 text-center"
+                                    type="number"
                                     step="0.1"
                                     placeholder={data.unit === 'hour' ? 'H' : 'D'}
                                     value={data.hours_from}
@@ -555,10 +555,10 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
                                 />
                             )}
 
-                            <span className="text-[10px] font-bold text-muted-foreground uppercase w-3">
-                                {data.unit === 'hour' ? 'h' : 'd'}
+                            <span className="text-[10px] font-bold text-muted-foreground uppercase">
+                                {data.unit === 'hour' ? 'Hours' : 'Days'}
                             </span>
-                            
+
                             <Popover>
                                 <PopoverTrigger asChild>
                                     <Button variant="ghost" size="sm" className="h-8 w-6 p-0">
@@ -569,10 +569,10 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
                                     <div className="space-y-4">
                                         <div className="space-y-2">
                                             <Label className="text-[10px] uppercase font-bold text-muted-foreground">Unit</Label>
-                                            <ToggleGroup 
-                                                type="single" 
+                                            <ToggleGroup
+                                                type="single"
                                                 size="sm"
-                                                value={data.unit} 
+                                                value={data.unit}
                                                 onValueChange={(val) => {
                                                     if (val) {
                                                         setData('unit', val);
@@ -587,10 +587,10 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
                                         </div>
                                         <div className="space-y-2">
                                             <Label className="text-[10px] uppercase font-bold text-muted-foreground">Mode</Label>
-                                            <ToggleGroup 
-                                                type="single" 
+                                            <ToggleGroup
+                                                type="single"
                                                 size="sm"
-                                                value={data.is_range ? 'range' : 'single'} 
+                                                value={data.is_range ? 'range' : 'single'}
                                                 onValueChange={(val) => {
                                                     if (val) {
                                                         const isRange = val === 'range';
@@ -635,14 +635,14 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
                             <div className="flex flex-col gap-1">
                                 <div className="flex items-center gap-2">
                                     <span>
-                                        {userPrevInput.is_range 
+                                        {userPrevInput.is_range
                                             ? `${parseFloat(userPrevInput.hours_from).toFixed(1)}-${parseFloat(userPrevInput.hours_to).toFixed(1)}${userPrevInput.unit === 'hour' ? 'h' : 'd'}`
                                             : `${parseFloat(userPrevInput.hours_from).toFixed(1)}${userPrevInput.unit === 'hour' ? 'h' : 'd'}`
                                         }
                                     </span>
                                     <div className="flex gap-0.5">
                                         {[1, 2, 3, 4, 5].map((val) => (
-                                            <div 
+                                            <div
                                                 key={val}
                                                 className={cn(
                                                     "w-1.5 h-1.5 rounded-full",
@@ -672,12 +672,12 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
                         <>
                             <div className="flex gap-0.5">
                                 {[1, 2, 3, 4, 5].map((val) => (
-                                    <div 
+                                    <div
                                         key={val}
                                         className={cn(
                                             "w-2 h-2 rounded-full",
-                                            val <= Math.round(stats.avgConfidence) 
-                                                ? (isHighRisk ? "bg-destructive" : "bg-primary") 
+                                            val <= Math.round(stats.avgConfidence)
+                                                ? (isHighRisk ? "bg-destructive" : "bg-primary")
                                                 : "bg-muted"
                                         )}
                                     />
@@ -698,7 +698,7 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
                         {row.inputs.map(input => (
                             <Tooltip key={input.id}>
                                 <TooltipTrigger asChild>
-                                    <div 
+                                    <div
                                         className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-secondary border-2 border-background text-[10px] font-bold text-secondary-foreground cursor-help"
                                     >
                                         {input.user.name.split(' ').map(n => n[0]).join('')}
@@ -711,7 +711,7 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
                                     ) : (
                                         <div className="text-[10px]">
                                             <p>
-                                                {input.is_range 
+                                                {input.is_range
                                                     ? `${parseFloat(input.hours_from).toFixed(1)}-${parseFloat(input.hours_to).toFixed(1)}${input.unit === 'hour' ? 'h' : 'd'}`
                                                     : `${parseFloat(input.hours_from).toFixed(1)}${input.unit === 'hour' ? 'h' : 'd'}`
                                                 }
@@ -787,9 +787,9 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
                                 </form>
                             </DialogContent>
                         </Dialog>
-                        <Button 
-                            variant="ghost" 
-                            size="sm" 
+                        <Button
+                            variant="ghost"
+                            size="sm"
                             className="text-destructive hover:text-destructive h-8 w-8 p-0"
                             onClick={handleDelete}
                         >
@@ -800,9 +800,9 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
                             <TooltipProvider>
                                 <Tooltip>
                                     <TooltipTrigger asChild>
-                                        <Button 
-                                            variant="ghost" 
-                                            size="sm" 
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
                                             className="text-muted-foreground hover:text-destructive h-8 w-8 p-0"
                                             onClick={handleRemoveEstimate}
                                         >
