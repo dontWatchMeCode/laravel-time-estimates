@@ -449,10 +449,21 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
             ...updates
         };
 
+        // Normalize decimals to 1 place
+        if (payload.hours_from) payload.hours_from = Math.round(parseFloat(payload.hours_from) * 10) / 10;
+        if (payload.hours_to) payload.hours_to = Math.round(parseFloat(payload.hours_to) * 10) / 10;
+
         if (!payload.is_range && (payload.hours_from === '' || payload.hours_from === null)) return;
         if (payload.is_range && (payload.hours_from === '' || payload.hours_to === '')) return;
         
         axios.post(route('inputs.store'), payload).then(() => {
+            // Update local state to show rounded value
+            setData(prev => ({
+                ...prev,
+                hours_from: payload.hours_from,
+                hours_to: payload.hours_to,
+                ...updates
+            }));
             queryClient.invalidateQueries(['estimate', row.estimate_id]);
         });
     };
