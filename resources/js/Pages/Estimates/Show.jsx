@@ -41,6 +41,18 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
         localStorage.setItem('showSummary', JSON.stringify(showSummary));
     }, [showSummary]);
 
+    useEffect(() => {
+        if (isSettingsModalOpen) {
+            settingsForm.setData({
+                title: estimate.title,
+                client_name: estimate.client_name,
+                hourly_rate: estimate.hourly_rate,
+                buffer_factor: estimate.buffer_factor,
+                is_blind: estimate.is_blind,
+            });
+        }
+    }, [isSettingsModalOpen]);
+
     const { data: pollData } = useQuery({
         queryKey: ['estimate', initialEstimate.id],
         queryFn: async () => {
@@ -68,6 +80,8 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
     });
 
     const settingsForm = useForm({
+        title: estimate.title,
+        client_name: estimate.client_name,
         hourly_rate: estimate.hourly_rate,
         buffer_factor: estimate.buffer_factor,
         is_blind: estimate.is_blind,
@@ -194,9 +208,27 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                                     <form onSubmit={handleUpdateSettings}>
                                         <DialogHeader>
                                             <DialogTitle>Estimate Settings</DialogTitle>
-                                            <DialogDescription>Overwrite hourly rate and buffer factor for this project.</DialogDescription>
+                                            <DialogDescription>Update project details and constants.</DialogDescription>
                                         </DialogHeader>
                                         <div className="grid gap-4 py-4">
+                                            <div className="grid gap-2">
+                                                <Label htmlFor="title">Project Title</Label>
+                                                <Input
+                                                    id="title"
+                                                    value={settingsForm.data.title}
+                                                    onChange={(e) => settingsForm.setData('title', e.target.value)}
+                                                    required
+                                                />
+                                            </div>
+                                            <div className="grid gap-2">
+                                                <Label htmlFor="client_name">Client Name</Label>
+                                                <Input
+                                                    id="client_name"
+                                                    value={settingsForm.data.client_name}
+                                                    onChange={(e) => settingsForm.setData('client_name', e.target.value)}
+                                                    required
+                                                />
+                                            </div>
                                             <div className="grid gap-2">
                                                 <Label htmlFor="hourly_rate">Hourly Rate ($)</Label>
                                                 <Input
