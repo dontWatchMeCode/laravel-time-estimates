@@ -613,28 +613,12 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
                                             ? "bg-primary border-primary"
                                             : "bg-transparent border-muted-foreground/40 hover:border-primary"
                                     )}
-                                />
-                            ))}
-                            {userPrevInput && (
-                                <TooltipProvider>
-                                    <Tooltip>
-                                        <TooltipTrigger asChild>
-                                            <Button 
-                                                variant="ghost" 
-                                                size="sm" 
-                                                className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive ms-1"
-                                                onClick={handleRemoveEstimate}
-                                            >
-                                                <RotateCcw className="h-3 w-3" />
-                                            </Button>
-                                        </TooltipTrigger>
-                                        <TooltipContent>Clear my estimate</TooltipContent>
-                                    </Tooltip>
-                                </TooltipProvider>
-                            )}
+                                    />
+                                ))}
+                            </div>
                         </div>
-                    </div>
                 ) : (
+
                     <div className="text-sm font-medium">
                         {userPrevInput ? (
                             <div className="flex flex-col gap-1">
@@ -801,6 +785,24 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
                             <Trash2 className="h-4 w-4" />
                             <span className="sr-only">Remove</span>
                         </Button>
+                        {userPrevInput && (
+                            <TooltipProvider>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button 
+                                            variant="ghost" 
+                                            size="sm" 
+                                            className="text-muted-foreground hover:text-destructive h-8 w-8 p-0"
+                                            onClick={handleRemoveEstimate}
+                                        >
+                                            <RotateCcw className="h-4 w-4" />
+                                            <span className="sr-only">Clear my estimate</span>
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>Clear my estimate</TooltipContent>
+                                </Tooltip>
+                            </TooltipProvider>
+                        )}
                     </div>
                 </TableCell>
             )}
