@@ -14,7 +14,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, useMemo, useEffect } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { Pencil, Trash2, RotateCcw, Settings, Eye, EyeOff, ArrowUp, ArrowDown, ChevronDown } from 'lucide-react';
+import { Pencil, Trash2, RotateCcw, Settings, Eye, EyeOff, ArrowUp, ArrowDown, ChevronDown, ArrowLeft } from 'lucide-react';
 import axios from 'axios';
 import { cn } from '@/lib/utils';
 
@@ -185,16 +185,24 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
         <AuthenticatedLayout
             header={
                 <div className="flex justify-between items-center">
-                    <div>
-                        <div className="flex items-center gap-2">
-                            <h2 className="text-xl font-semibold leading-tight text-foreground">
-                                {estimate.title}
-                            </h2>
-                            <Badge variant={estimate.status === 'finalized' ? 'default' : 'secondary'}>
-                                {estimate.status.toUpperCase()}
-                            </Badge>
+                    <div className="flex items-center gap-4">
+                        <Link 
+                            href={route('estimates.index')}
+                            className="p-2 hover:bg-secondary rounded-full transition-colors"
+                        >
+                            <ArrowLeft className="w-5 h-5 text-foreground" />
+                        </Link>
+                        <div>
+                            <div className="flex items-center gap-2">
+                                <h2 className="text-xl font-semibold leading-tight text-foreground">
+                                    {estimate.title}
+                                </h2>
+                                <Badge variant={estimate.status === 'finalized' ? 'default' : 'secondary'}>
+                                    {estimate.status.toUpperCase()}
+                                </Badge>
+                            </div>
+                            <p className="text-sm text-muted-foreground">Client: {estimate.client_name}</p>
                         </div>
-                        <p className="text-sm text-muted-foreground">Client: {estimate.client_name}</p>
                     </div>
                     <div className="flex gap-2">
                         {isAdmin && (
