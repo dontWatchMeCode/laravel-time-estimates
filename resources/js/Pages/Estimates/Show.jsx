@@ -22,6 +22,8 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
     const queryClient = useQueryClient();
     const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
     const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
+    const [isFinalizeModalOpen, setIsFinalizeModalOpen] = useState(false);
+    const [isUndoFinalizeModalOpen, setIsUndoFinalizeModalOpen] = useState(false);
     const isAdminOrManager = isAdmin || auth.user.isManager;
 
     const [isLocalBlind, setIsLocalBlind] = useState(() => {
@@ -140,19 +142,25 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
     };
 
     const handleFinalize = () => {
-        if (confirm('Are you sure you want to finalize this estimate? It will be locked for all members.')) {
-            finalizeForm.patch(route('estimates.update', estimate.id), {
-                onSuccess: () => queryClient.invalidateQueries(['estimate', estimate.id])
-            });
-        }
+        setIsFinalizeModalOpen(true);
+    };
+
+    const confirmFinalize = () => {
+        setIsFinalizeModalOpen(false);
+        finalizeForm.patch(route('estimates.update', estimate.id), {
+            onSuccess: () => queryClient.invalidateQueries(['estimate', estimate.id])
+        });
     };
 
     const handleUndoFinalize = () => {
-        if (confirm('Are you sure you want to unlock this estimate? It will be editable again.')) {
-            undoFinalizeForm.patch(route('estimates.update', estimate.id), {
-                onSuccess: () => queryClient.invalidateQueries(['estimate', estimate.id])
-            });
-        }
+        setIsUndoFinalizeModalOpen(true);
+    };
+
+    const confirmUndoFinalize = () => {
+        setIsUndoFinalizeModalOpen(false);
+        undoFinalizeForm.patch(route('estimates.update', estimate.id), {
+            onSuccess: () => queryClient.invalidateQueries(['estimate', estimate.id])
+        });
     };
 
     const handleUpdateSettings = (e) => {
@@ -282,6 +290,34 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                                 </DialogContent>
                             </Dialog>
                         )}
+                        <Dialog open={isFinalizeModalOpen} onOpenChange={setIsFinalizeModalOpen}>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle>Finalize Estimate</DialogTitle>
+                                    <DialogDescription>
+                                        Are you sure you want to finalize this estimate? It will be locked for all members and no further changes can be made.
+                                    </DialogDescription>
+                                </DialogHeader>
+                                <DialogFooter>
+                                    <Button variant="outline" onClick={() => setIsFinalizeModalOpen(false)}>Cancel</Button>
+                                    <Button onClick={confirmFinalize} disabled={finalizeForm.processing}>Finalize & Lock</Button>
+                                </DialogFooter>
+                            </DialogContent>
+                        </Dialog>
+                        <Dialog open={isUndoFinalizeModalOpen} onOpenChange={setIsUndoFinalizeModalOpen}>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle>Unlock Estimate</DialogTitle>
+                                    <DialogDescription>
+                                        Are you sure you want to unlock this estimate? It will become editable again for all members.
+                                    </DialogDescription>
+                                </DialogHeader>
+                                <DialogFooter>
+                                    <Button variant="outline" onClick={() => setIsUndoFinalizeModalOpen(false)}>Cancel</Button>
+                                    <Button onClick={confirmUndoFinalize} disabled={undoFinalizeForm.processing}>Unlock</Button>
+                                </DialogFooter>
+                            </DialogContent>
+                        </Dialog>
                         {isAdminOrManager && (
                             estimate.status === 'draft' ? (
                                 <Button variant="outline" onClick={handleFinalize} disabled={finalizeForm.processing}>
