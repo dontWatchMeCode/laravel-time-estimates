@@ -56,7 +56,7 @@ class EstimateController extends Controller
     public function show(Estimate $estimate): Response
     {
         return Inertia::render('Estimates/Show', [
-            'estimate' => $estimate->load(['user', 'rows' => fn ($query) => $query->orderBy('order'), 'rows.inputs.user']),
+            'estimate' => $this->loadEstimateData($estimate),
             'isAdmin' => auth()->user()->isAdminOrManager(),
         ]);
     }
@@ -64,22 +64,59 @@ class EstimateController extends Controller
     public function apiShow(Estimate $estimate): \Illuminate\Http\JsonResponse
     {
         return response()->json([
-            'estimate' => $estimate->load(['user', 'rows' => fn ($query) => $query->orderBy('order'), 'rows.inputs.user']),
+            'estimate' => $this->loadEstimateData($estimate),
         ]);
+    }
+
+    protected function loadEstimateData(Estimate $estimate): Estimate
+    {
+        $estimate->load(['user', 'rows' => fn ($query) => $query->orderBy('order'), 'rows.inputs.user']);
+
+        if ($estimate->is_blind && $estimate->status === 'draft' && ! auth()->user()->isAdminOrManager()) {
+            $estimate->rows->each(function ($row) {
+                $row->inputs->each(function ($input) {
+                    if ($input->user_id !== auth()->id()) {
+                        $input->makeHidden(['hours', 'hours_from', 'hours_to', 'confidence', 'unit', 'is_range']);
+                        // We set them to null or empty to be sure, although makeHidden should be enough for serialization
+                        $input->hours = null;
+                        $input->hours_from = null;
+                        $input->hours_to = null;
+                        $input->confidence = 0;
+                    }
+                });
+            });
+        }
+
+        return $estimate;
     }
 
     public function update(UpdateEstimateRequest $request, Estimate $estimate): RedirectResponse
     {
-        if ($estimate->status === 'finalized' && ! $request->user()->isAdminOrManager()) {
+        $user = auth()->user();
+        $isAM = $user->isAdminOrManager();
+
+        if ($estimate->status === 'finalized' && ! $isAM) {
             abort(403, 'Only admins and managers can modify finalized estimates.');
         }
 
-        // Allow admins and managers to change status (including undoing finalized)
-        if ($request->has('status') && ! $request->user()->isAdminOrManager()) {
+        // Only owner or Admin/Manager can update general details
+        if ($estimate->user_id !== $user->id && ! $isAM) {
+            abort(403);
+        }
+
+        $validated = $request->validated();
+
+        // Restrict sensitive settings to Admin/Manager
+        if (! $isAM) {
+            unset($validated['hourly_rate'], $validated['buffer_factor'], $validated['is_blind'], $validated['status']);
+        }
+
+        // Double check status change permission
+        if ($request->has('status') && ! $isAM) {
             abort(403, 'Only admins and managers can change estimate status.');
         }
 
-        $estimate->update($request->validated());
+        $estimate->update($validated);
 
         return back();
     }

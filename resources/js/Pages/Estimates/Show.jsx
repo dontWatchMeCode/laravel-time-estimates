@@ -176,6 +176,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
         [rows[index], rows[newIndex]] = [rows[newIndex], rows[index]];
 
         axios.post(route('rows.reorder'), {
+            estimate_id: estimate.id,
             ids: rows.map(r => r.id)
         }).then(() => {
             queryClient.invalidateQueries(['estimate', estimate.id]);

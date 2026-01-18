@@ -18,6 +18,10 @@ class RowController extends Controller
             abort(403, 'Cannot add rows to a finalized estimate.');
         }
 
+        if ($estimate->user_id !== auth()->id() && ! auth()->user()->isAdminOrManager()) {
+            abort(403, 'Unauthorized to add tasks to this estimate.');
+        }
+
         $estimate->rows()->create($request->validated());
 
         return back();
@@ -29,6 +33,10 @@ class RowController extends Controller
             abort(403, 'Cannot update rows of a finalized estimate.');
         }
 
+        if ($row->estimate->user_id !== auth()->id() && ! auth()->user()->isAdminOrManager()) {
+            abort(403, 'Unauthorized to update tasks in this estimate.');
+        }
+
         $row->update($request->validated());
 
         return back();
@@ -37,13 +45,39 @@ class RowController extends Controller
     public function reorder(\Illuminate\Http\Request $request): RedirectResponse
     {
         $request->validate([
+            'estimate_id' => ['required', 'exists:estimates,id'],
             'ids' => ['required', 'array'],
             'ids.*' => ['required', 'exists:estimate_rows,id'],
         ]);
 
-        foreach ($request->ids as $index => $id) {
-            EstimateRow::where('id', $id)->update(['order' => $index]);
+        $estimate = Estimate::findOrFail($request->estimate_id);
+
+        if ($estimate->status === 'finalized' && ! auth()->user()->isAdminOrManager()) {
+            abort(403, 'Cannot reorder rows of a finalized estimate.');
         }
+
+        if ($estimate->user_id !== auth()->id() && ! auth()->user()->isAdminOrManager()) {
+            abort(403, 'Unauthorized to reorder tasks in this estimate.');
+        }
+
+        foreach ($request->ids as $index => $id) {
+            $estimate->rows()->where('id', $id)->update(['order' => $index]);
+        }
+
+        return back();
+    }
+
+    public function destroy(EstimateRow $row): RedirectResponse
+    {
+        if ($row->estimate->status === 'finalized' && ! auth()->user()->isAdminOrManager()) {
+            abort(403, 'Cannot delete rows of a finalized estimate.');
+        }
+
+        if ($row->estimate->user_id !== auth()->id() && ! auth()->user()->isAdminOrManager()) {
+            abort(403, 'Unauthorized to delete tasks from this estimate.');
+        }
+
+        $row->delete();
 
         return back();
     }

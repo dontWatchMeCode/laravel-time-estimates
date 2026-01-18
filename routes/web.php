@@ -24,7 +24,9 @@ Route::middleware('auth')->group(function () {
     Route::get('estimates/archived', [EstimateController::class, 'archived'])->name('estimates.archived');
     Route::post('estimates/{id}/restore', [EstimateController::class, 'restore'])->name('estimates.restore');
     Route::resource('estimates', EstimateController::class);
-    Route::get('api/estimates/{estimate}', [EstimateController::class, 'apiShow'])->name('estimates.api.show');
+    Route::get('api/estimates/{estimate}', [EstimateController::class, 'apiShow'])
+        ->middleware('throttle:polling')
+        ->name('estimates.api.show');
     Route::post('rows/reorder', [RowController::class, 'reorder'])->name('rows.reorder');
     Route::resource('rows', RowController::class)->only(['store', 'update', 'destroy']);
     Route::post('inputs', [InputController::class, 'store'])->name('inputs.store');
