@@ -22,8 +22,15 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { useState } from 'react';
-import { Trash2, UserPlus } from 'lucide-react';
+import { Trash2, UserPlus, Shield, Users } from 'lucide-react';
 
 export default function Index({ auth, users }) {
     const [open, setOpen] = useState(false);
@@ -32,6 +39,7 @@ export default function Index({ auth, users }) {
         email: '',
         password: '',
         password_confirmation: '',
+        role: 'member',
     });
 
     const submit = (e) => {
@@ -50,9 +58,37 @@ export default function Index({ auth, users }) {
         });
     };
 
+    const changeRole = (user, newRole) => {
+        router.patch(route('admin.users.update', user.id), {
+            role: newRole,
+        });
+    };
+
     const deleteUser = (user) => {
         if (confirm(`Are you sure you want to delete ${user.name}?`)) {
             router.delete(route('admin.users.destroy', user.id));
+        }
+    };
+
+    const getRoleBadgeVariant = (role) => {
+        switch (role) {
+            case 'admin':
+                return 'default';
+            case 'manager':
+                return 'outline';
+            default:
+                return 'secondary';
+        }
+    };
+
+    const getRoleIcon = (role) => {
+        switch (role) {
+            case 'admin':
+                return <Shield className="h-3 w-3 mr-1" />;
+            case 'manager':
+                return <Users className="h-3 w-3 mr-1" />;
+            default:
+                return null;
         }
     };
 
@@ -121,6 +157,20 @@ export default function Index({ auth, users }) {
                                             required
                                         />
                                     </div>
+                                    <div className="grid gap-2 text-left">
+                                        <Label htmlFor="role">Role</Label>
+                                        <Select value={data.role} onValueChange={(val) => setData('role', val)}>
+                                            <SelectTrigger>
+                                                <SelectValue placeholder="Select role" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="member">Member</SelectItem>
+                                                <SelectItem value="manager">Manager</SelectItem>
+                                                <SelectItem value="admin">Admin</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                        {errors.role && <div className="text-destructive text-xs">{errors.role}</div>}
+                                    </div>
                                 </div>
                                 <DialogFooter>
                                     <Button type="submit" disabled={processing}>
@@ -143,6 +193,7 @@ export default function Index({ auth, users }) {
                                 <TableRow>
                                     <TableHead>Name</TableHead>
                                     <TableHead>Email</TableHead>
+                                    <TableHead>Role</TableHead>
                                     <TableHead>Status</TableHead>
                                     <TableHead className="text-right">Actions</TableHead>
                                 </TableRow>
@@ -158,9 +209,28 @@ export default function Index({ auth, users }) {
                                         </TableCell>
                                         <TableCell className="text-muted-foreground">{user.email}</TableCell>
                                         <TableCell>
+                                            <Select
+                                                value={user.role}
+                                                onValueChange={(newRole) => changeRole(user, newRole)}
+                                                disabled={user.email === auth.user.email}
+                                            >
+                                                <SelectTrigger className="w-[120px] h-8">
+                                                    <div className="flex items-center">
+                                                        {getRoleIcon(user.role)}
+                                                        <SelectValue />
+                                                    </div>
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="member">Member</SelectItem>
+                                                    <SelectItem value="manager">Manager</SelectItem>
+                                                    <SelectItem value="admin">Admin</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </TableCell>
+                                        <TableCell>
                                             <div className="flex items-center gap-2">
-                                                <Switch 
-                                                    checked={user.is_active} 
+                                                <Switch
+                                                    checked={user.is_active}
                                                     onCheckedChange={() => toggleStatus(user)}
                                                     disabled={user.email === auth.user.email}
                                                 />
@@ -170,9 +240,9 @@ export default function Index({ auth, users }) {
                                             </div>
                                         </TableCell>
                                         <TableCell className="text-right">
-                                            <Button 
-                                                variant="ghost" 
-                                                size="sm" 
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
                                                 className="text-destructive hover:text-destructive"
                                                 onClick={() => deleteUser(user)}
                                                 disabled={user.email === auth.user.email}

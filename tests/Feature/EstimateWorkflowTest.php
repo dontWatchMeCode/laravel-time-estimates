@@ -515,4 +515,125 @@ class EstimateWorkflowTest extends TestCase
         $response = $this->actingAs($manager)->get("/estimates/{$estimate->id}");
         $response->assertOk();
     }
+
+    public function test_admin_can_promote_member_to_manager()
+    {
+        $adminEmail = config('estimates.admin_email');
+        $admin = User::factory()->create(['email' => $adminEmail, 'role' => 'admin']);
+
+        $member = User::factory()->create(['role' => 'member']);
+
+        $response = $this->actingAs($admin)->patch("/admin/users/{$member->id}", [
+            'role' => 'manager',
+        ]);
+
+        $response->assertRedirect();
+        $this->assertEquals('manager', $member->fresh()->role);
+    }
+
+    public function test_admin_can_demote_manager_to_member()
+    {
+        $adminEmail = config('estimates.admin_email');
+        $admin = User::factory()->create(['email' => $adminEmail, 'role' => 'admin']);
+
+        $manager = User::factory()->create(['role' => 'manager']);
+
+        $response = $this->actingAs($admin)->patch("/admin/users/{$manager->id}", [
+            'role' => 'member',
+        ]);
+
+        $response->assertRedirect();
+        $this->assertEquals('member', $manager->fresh()->role);
+    }
+
+    public function test_admin_can_create_user_with_manager_role()
+    {
+        $adminEmail = config('estimates.admin_email');
+        $admin = User::factory()->create(['email' => $adminEmail, 'role' => 'admin']);
+
+        $response = $this->actingAs($admin)->post('/admin/users', [
+            'name' => 'New Manager',
+            'email' => 'newmanager@example.com',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+            'role' => 'manager',
+        ]);
+
+        $response->assertRedirect();
+        $this->assertDatabaseHas('users', [
+            'email' => 'newmanager@example.com',
+            'role' => 'manager',
+        ]);
+    }
+
+    public function test_admin_cannot_demote_last_admin()
+    {
+        $adminEmail = config('estimates.admin_email');
+        $admin = User::factory()->create(['email' => $adminEmail, 'role' => 'admin']);
+
+        $response = $this->actingAs($admin)->patch("/admin/users/{$admin->id}", [
+            'role' => 'member',
+        ]);
+
+        $response->assertSessionHasErrors(['role']);
+        $this->assertEquals('admin', $admin->fresh()->role);
+    }
+
+    public function test_manager_cannot_change_user_roles()
+    {
+        $managerEmail = config('estimates.manager_email');
+        $manager = User::factory()->create(['email' => $managerEmail, 'role' => 'manager']);
+
+        $member = User::factory()->create(['role' => 'member']);
+
+        $response = $this->actingAs($manager)->patch("/admin/users/{$member->id}", [
+            'role' => 'admin',
+        ]);
+
+        $response->assertStatus(403);
+        $this->assertEquals('member', $member->fresh()->role);
+    }
+
+    public function test_member_cannot_change_user_roles()
+    {
+        $member = User::factory()->create(['role' => 'member']);
+
+        $otherMember = User::factory()->create(['role' => 'member']);
+
+        $response = $this->actingAs($member)->patch("/admin/users/{$otherMember->id}", [
+            'role' => 'manager',
+        ]);
+
+        $response->assertStatus(403);
+    }
+
+    public function test_admin_can_promote_member_to_admin()
+    {
+        $adminEmail = config('estimates.admin_email');
+        $admin = User::factory()->create(['email' => $adminEmail, 'role' => 'admin']);
+
+        $member = User::factory()->create(['role' => 'member']);
+
+        $response = $this->actingAs($admin)->patch("/admin/users/{$member->id}", [
+            'role' => 'admin',
+        ]);
+
+        $response->assertRedirect();
+        $this->assertEquals('admin', $member->fresh()->role);
+    }
+
+    public function test_admin_can_demote_admin_to_manager()
+    {
+        $adminEmail = config('estimates.admin_email');
+        $admin = User::factory()->create(['email' => $adminEmail, 'role' => 'admin']);
+
+        $otherAdmin = User::factory()->create(['role' => 'admin']);
+
+        $response = $this->actingAs($admin)->patch("/admin/users/{$otherAdmin->id}", [
+            'role' => 'manager',
+        ]);
+
+        $response->assertRedirect();
+        $this->assertEquals('manager', $otherAdmin->fresh()->role);
+    }
 }

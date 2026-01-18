@@ -15,7 +15,7 @@ class UserController extends Controller
 {
     public function index(): Response
     {
-        if (!auth()->user()->isAdmin()) {
+        if (! auth()->user()->isAdmin()) {
             abort(403);
         }
 
@@ -26,7 +26,7 @@ class UserController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        if (!auth()->user()->isAdmin()) {
+        if (! auth()->user()->isAdmin()) {
             abort(403);
         }
 
@@ -34,6 +34,7 @@ class UserController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'role' => 'required|in:member,manager,admin',
         ]);
 
         User::create([
@@ -41,6 +42,7 @@ class UserController extends Controller
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'is_active' => true,
+            'role' => $request->role,
         ]);
 
         return back();
@@ -48,23 +50,28 @@ class UserController extends Controller
 
     public function update(Request $request, User $user): RedirectResponse
     {
-        if (!auth()->user()->isAdmin()) {
+        if (! auth()->user()->isAdmin()) {
             abort(403);
         }
 
         // Prevent admin from deactivating themselves
-        if ($user->isAdmin() && $request->has('is_active') && !$request->is_active) {
+        if ($user->isAdmin() && $request->has('is_active') && ! $request->is_active) {
             return back()->withErrors(['is_active' => 'You cannot deactivate the admin user.']);
         }
 
-        $user->update($request->only('is_active'));
+        // Prevent demoting the last admin
+        if ($request->role === 'member' && $user->isAdmin() && User::where('role', 'admin')->count() <= 1) {
+            return back()->withErrors(['role' => 'Cannot demote the last admin user.']);
+        }
+
+        $user->update($request->only(['is_active', 'role']));
 
         return back();
     }
 
     public function destroy(User $user): RedirectResponse
     {
-        if (!auth()->user()->isAdmin()) {
+        if (! auth()->user()->isAdmin()) {
             abort(403);
         }
 
