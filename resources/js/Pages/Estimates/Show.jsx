@@ -515,7 +515,7 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
                                     <Input 
                                         className="w-12 h-8 text-xs hide-spinner p-1 text-center" 
                                         type="number" 
-                                        step="1"
+                                        step="0.1"
                                         placeholder="Min"
                                         value={data.hours_from}
                                         onChange={e => setData('hours_from', e.target.value)}
@@ -525,7 +525,7 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
                                     <Input 
                                         className="w-12 h-8 text-xs hide-spinner p-1 text-center" 
                                         type="number" 
-                                        step="1"
+                                        step="0.1"
                                         placeholder="Max"
                                         value={data.hours_to}
                                         onChange={e => setData('hours_to', e.target.value)}
@@ -536,7 +536,7 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
                                 <Input 
                                     className="w-14 h-8 text-sm hide-spinner p-1 text-center" 
                                     type="number" 
-                                    step="1"
+                                    step="0.1"
                                     placeholder={data.unit === 'hour' ? 'H' : 'D'}
                                     value={data.hours_from}
                                     onChange={e => setData('hours_from', e.target.value)}
@@ -625,8 +625,8 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
                                 <div className="flex items-center gap-2">
                                     <span>
                                         {userPrevInput.is_range 
-                                            ? `${parseFloat(userPrevInput.hours_from)}-${parseFloat(userPrevInput.hours_to)}${userPrevInput.unit === 'hour' ? 'h' : 'd'}`
-                                            : `${parseFloat(userPrevInput.hours_from)}${userPrevInput.unit === 'hour' ? 'h' : 'd'}`
+                                            ? `${parseFloat(userPrevInput.hours_from).toFixed(1)}-${parseFloat(userPrevInput.hours_to).toFixed(1)}${userPrevInput.unit === 'hour' ? 'h' : 'd'}`
+                                            : `${parseFloat(userPrevInput.hours_from).toFixed(1)}${userPrevInput.unit === 'hour' ? 'h' : 'd'}`
                                         }
                                     </span>
                                     <div className="flex gap-0.5">
@@ -701,8 +701,8 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
                                         <div className="text-[10px]">
                                             <p>
                                                 {input.is_range 
-                                                    ? `${parseFloat(input.hours_from)}-${parseFloat(input.hours_to)}${input.unit === 'hour' ? 'h' : 'd'}`
-                                                    : `${parseFloat(input.hours_from)}${input.unit === 'hour' ? 'h' : 'd'}`
+                                                    ? `${parseFloat(input.hours_from).toFixed(1)}-${parseFloat(input.hours_to).toFixed(1)}${input.unit === 'hour' ? 'h' : 'd'}`
+                                                    : `${parseFloat(input.hours_from).toFixed(1)}${input.unit === 'hour' ? 'h' : 'd'}`
                                                 }
                                             </p>
                                             <p className="text-muted-foreground">({input.confidence}/5 confidence)</p>
