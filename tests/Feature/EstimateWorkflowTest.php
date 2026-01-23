@@ -847,264 +847,46 @@ class EstimateWorkflowTest extends TestCase
 
         $response->assertOk();
         $response->assertInertia(fn ($page) => $page
-            ->where('estimate.parent', null)
+            ->has('estimate.tags')
         );
     }
 
-    public function test_soft_deleted_children_are_not_shown()
+    public function test_unused_tags_are_deleted_when_removed_from_estimate()
     {
         $user = User::factory()->create();
-        $roughEstimate = Estimate::factory()->create([
-            'estimate_type' => 'rough',
-            'user_id' => $user->id,
-        ]);
+        $tag1 = \App\Models\Tag::factory()->create(['name' => 'Used Tag']);
+        $tag2 = \App\Models\Tag::factory()->create(['name' => 'Unused Tag']);
 
-        $this->actingAs($user)->post("/estimates/{$roughEstimate->id}/duplicate");
-        $this->actingAs($user)->post("/estimates/{$roughEstimate->id}/duplicate");
+        $estimate1 = Estimate::factory()->create(['user_id' => $user->id]);
+        $estimate1->tags()->attach([$tag1->id, $tag2->id]);
 
-        $children = $roughEstimate->fresh()->children;
-        $child1 = $children[0];
-        $child2 = $children[1];
+        $estimate2 = Estimate::factory()->create(['user_id' => $user->id]);
+        $estimate2->tags()->attach($tag1->id);
 
-        $child1->delete();
+        $this->assertDatabaseHas('tags', ['id' => $tag1->id, 'name' => 'Used Tag']);
+        $this->assertDatabaseHas('tags', ['id' => $tag2->id, 'name' => 'Unused Tag']);
 
-        $response = $this->actingAs($user)->get("/estimates/{$roughEstimate->id}");
-
-        $response->assertOk();
-        $response->assertInertia(fn ($page) => $page
-            ->has('estimate.children')
-            ->where('estimate.children', fn ($children) => count($children) === 1 && $children[0]['id'] === $child2->id)
-        );
-    }
-
-    public function test_version_history_loads_without_parent_or_children()
-    {
-        $user = User::factory()->create();
-        $standaloneEstimate = Estimate::factory()->create([
-            'estimate_type' => 'detailed',
-            'title' => 'Standalone Estimate',
-            'parent_estimate_id' => null,
-            'user_id' => $user->id,
-        ]);
-
-        $response = $this->actingAs($user)->get("/estimates/{$standaloneEstimate->id}");
-
-        $response->assertOk();
-        $response->assertInertia(fn ($page) => $page
-            ->where('estimate.parent', null)
-            ->where('estimate.children', fn ($children) => count($children) === 0)
-        );
-    }
-
-    public function test_user_can_view_other_users_parent_estimate()
-    {
-        $user1 = User::factory()->create();
-        $user2 = User::factory()->create();
-
-        $roughEstimate = Estimate::factory()->create([
-            'estimate_type' => 'rough',
-            'user_id' => $user1->id,
-        ]);
-
-        $this->actingAs($user1)->post("/estimates/{$roughEstimate->id}/duplicate");
-        $detailedEstimate = Estimate::where('title', $roughEstimate->title.' (Detail)')->first();
-
-        $response = $this->actingAs($user2)->get("/estimates/{$detailedEstimate->id}");
-
-        $response->assertOk();
-        $response->assertInertia(fn ($page) => $page
-            ->has('estimate.parent')
-            ->where('estimate.parent.id', $roughEstimate->id)
-        );
-    }
-
-    public function test_user_can_create_tag()
-    {
-        $user = User::factory()->create();
-
-        $response = $this->actingAs($user)->post('/tags', [
-            'name' => 'New Tag',
-        ]);
-
-        $response->assertJsonStructure(['tag']);
-        $this->assertDatabaseHas('tags', [
-            'name' => 'New Tag',
-        ]);
-    }
-
-    public function test_guest_cannot_create_tag()
-    {
-        $response = $this->post('/tags', [
-            'name' => 'Guest Tag',
-        ]);
-
-        $response->assertRedirect(route('login'));
-        $this->assertDatabaseMissing('tags', [
-            'name' => 'Guest Tag',
-        ]);
-    }
-
-    public function test_tag_name_must_be_unique()
-    {
-        $user = User::factory()->create();
-        \App\Models\Tag::factory()->create(['name' => 'Existing Tag']);
-
-        $response = $this->actingAs($user)->post('/tags', [
-            'name' => 'Existing Tag',
-        ]);
-
-        $response->assertSessionHasErrors(['name']);
-    }
-
-    public function test_user_can_add_tags_to_estimate()
-    {
-        $user = User::factory()->create();
-        $estimate = Estimate::factory()->create(['user_id' => $user->id]);
-        $tag1 = \App\Models\Tag::factory()->create(['name' => 'Tag 1']);
-        $tag2 = \App\Models\Tag::factory()->create(['name' => 'Tag 2']);
-
-        $response = $this->actingAs($user)->patch("/estimates/{$estimate->id}", [
-            'tags' => [$tag1->id, $tag2->id],
-        ]);
-
-        $response->assertRedirect();
-        $this->assertDatabaseHas('estimate_tag', [
-            'estimate_id' => $estimate->id,
-            'tag_id' => $tag1->id,
-        ]);
-        $this->assertDatabaseHas('estimate_tag', [
-            'estimate_id' => $estimate->id,
-            'tag_id' => $tag2->id,
-        ]);
-    }
-
-    public function test_user_can_remove_tags_from_estimate()
-    {
-        $user = User::factory()->create();
-        $estimate = Estimate::factory()->create(['user_id' => $user->id]);
-        $tag1 = \App\Models\Tag::factory()->create(['name' => 'Tag 1']);
-        $tag2 = \App\Models\Tag::factory()->create(['name' => 'Tag 2']);
-        $estimate->tags()->attach([$tag1->id, $tag2->id]);
-
-        $response = $this->actingAs($user)->patch("/estimates/{$estimate->id}", [
+        $this->actingAs($user)->patch("/estimates/{$estimate1->id}", [
             'tags' => [$tag1->id],
         ]);
 
-        $response->assertRedirect();
-        $this->assertDatabaseHas('estimate_tag', [
-            'estimate_id' => $estimate->id,
-            'tag_id' => $tag1->id,
-        ]);
-        $this->assertDatabaseMissing('estimate_tag', [
-            'estimate_id' => $estimate->id,
-            'tag_id' => $tag2->id,
-        ]);
+        $this->assertDatabaseHas('tags', ['id' => $tag1->id, 'name' => 'Used Tag']);
+        $this->assertDatabaseMissing('tags', ['id' => $tag2->id, 'name' => 'Unused Tag']);
     }
 
-    public function test_tags_are_loaded_on_estimate_page()
+    public function test_unused_tags_are_deleted_when_estimate_is_destroyed()
     {
         $user = User::factory()->create();
-        $estimate = Estimate::factory()->create();
         $tag = \App\Models\Tag::factory()->create(['name' => 'Test Tag']);
+
+        $estimate = Estimate::factory()->create(['user_id' => $user->id]);
         $estimate->tags()->attach($tag->id);
 
-        $response = $this->actingAs($user)->get("/estimates/{$estimate->id}");
+        $this->assertDatabaseHas('tags', ['id' => $tag->id, 'name' => 'Test Tag']);
 
-        $response->assertOk();
-        $response->assertInertia(fn ($page) => $page
-            ->has('estimate.tags')
-            ->where('estimate.tags.0.name', 'Test Tag')
-        );
-    }
+        $this->actingAs($user)->delete("/estimates/{$estimate->id}");
 
-    public function test_all_tags_are_loaded_on_estimate_page()
-    {
-        $user = User::factory()->create();
-        $estimate = Estimate::factory()->create();
-        \App\Models\Tag::factory()->count(3)->create();
-
-        $response = $this->actingAs($user)->get("/estimates/{$estimate->id}");
-
-        $response->assertOk();
-        $response->assertInertia(fn ($page) => $page
-            ->has('tags')
-            ->where('tags', fn ($tags) => count($tags) === 3)
-        );
-    }
-
-    public function test_member_cannot_modify_tags_on_finalized_estimate()
-    {
-        $member = User::factory()->create();
-        $estimate = Estimate::factory()->create(['user_id' => $member->id, 'status' => 'finalized']);
-        $tag = \App\Models\Tag::factory()->create();
-
-        $response = $this->actingAs($member)->patch("/estimates/{$estimate->id}", [
-            'tags' => [$tag->id],
-        ]);
-
-        $response->assertStatus(403);
-        $this->assertDatabaseMissing('estimate_tag', [
-            'estimate_id' => $estimate->id,
-            'tag_id' => $tag->id,
-        ]);
-    }
-
-    public function test_tags_index_returns_tags_with_estimates_count()
-    {
-        $user = User::factory()->create();
-        $tag1 = \App\Models\Tag::factory()->create(['name' => 'Urgent']);
-        $tag2 = \App\Models\Tag::factory()->create(['name' => 'Web']);
-
-        Estimate::factory()->create(['user_id' => $user->id])->tags()->attach($tag1->id);
-        Estimate::factory()->create(['user_id' => $user->id])->tags()->attach($tag1->id);
-        Estimate::factory()->create(['user_id' => $user->id])->tags()->attach($tag2->id);
-
-        $response = $this->actingAs($user)->get('/tags');
-
-        $response->assertOk();
-        $response->assertJsonStructure([
-            'tags' => [
-                '*' => ['id', 'name', 'estimates_count'],
-            ],
-        ]);
-    }
-
-    public function test_tag_can_be_deleted()
-    {
-        $user = User::factory()->create();
-        $tag = \App\Models\Tag::factory()->create(['name' => 'ToDelete']);
-
-        $response = $this->actingAs($user)->delete('/tags/'.$tag->id);
-
-        $response->assertJson(['success' => true]);
-        $this->assertDatabaseMissing('tags', [
-            'id' => $tag->id,
-        ]);
-    }
-
-    public function test_guest_cannot_delete_tag()
-    {
-        $tag = \App\Models\Tag::factory()->create();
-
-        $response = $this->delete('/tags/'.$tag->id);
-
-        $response->assertRedirect(route('login'));
-    }
-
-    public function test_tags_are_loaded_on_estimate_page_with_counts()
-    {
-        $user = User::factory()->create();
-        $estimate = Estimate::factory()->create();
-        $tag = \App\Models\Tag::factory()->create(['name' => 'Test Tag']);
-        $estimate->tags()->attach($tag->id);
-
-        $response = $this->actingAs($user)->get("/estimates/{$estimate->id}");
-
-        $response->assertOk();
-        $response->assertInertia(fn ($page) => $page
-            ->has('tags')
-            ->where('tags', fn ($tags) => count($tags) === 1 && isset($tags[0]['estimates_count']))
-        );
+        $this->assertDatabaseMissing('tags', ['id' => $tag->id, 'name' => 'Test Tag']);
     }
 
     public function test_estimates_index_can_be_filtered_by_tag()

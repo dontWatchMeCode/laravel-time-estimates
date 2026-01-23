@@ -151,9 +151,16 @@ class EstimateController extends Controller
 
         if (array_key_exists('tags', $validated)) {
             $estimate->tags()->sync($validated['tags']);
+
+            $this->cleanupUnusedTags();
         }
 
         return back();
+    }
+
+    protected function cleanupUnusedTags(): void
+    {
+        \App\Models\Tag::whereDoesntHave('estimates')->delete();
     }
 
     public function destroy(Estimate $estimate): RedirectResponse
@@ -167,6 +174,8 @@ class EstimateController extends Controller
         }
 
         $estimate->delete();
+
+        $this->cleanupUnusedTags();
 
         return redirect()->route('estimates.index');
     }
