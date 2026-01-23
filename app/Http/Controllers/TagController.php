@@ -8,6 +8,17 @@ use Illuminate\Http\Request;
 
 class TagController extends Controller
 {
+    public function index(): JsonResponse
+    {
+        $tags = Tag::withCount('estimates')
+            ->orderBy('name')
+            ->get();
+
+        return response()->json([
+            'tags' => $tags,
+        ]);
+    }
+
     public function store(Request $request): JsonResponse
     {
         $request->validate([
@@ -21,6 +32,15 @@ class TagController extends Controller
 
         return response()->json([
             'tag' => $tag,
+        ]);
+    }
+
+    public function destroy(Tag $tag): JsonResponse
+    {
+        $tag->delete();
+
+        return response()->json([
+            'success' => true,
         ]);
     }
 }

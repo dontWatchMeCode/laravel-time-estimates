@@ -325,50 +325,85 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: a
                                             )}
                                             <div className="grid gap-3">
                                                 <Label>Tags</Label>
-                                                <div className="flex flex-wrap gap-2">
-                                                    {availableTags?.map(tag => (
-                                                        <Badge
-                                                            key={tag.id}
-                                                            variant={settingsForm.data.tags.includes(tag.id) ? 'default' : 'outline'}
-                                                            className="cursor-pointer transition-colors hover:bg-primary/80"
-                                                            onClick={() => {
-                                                                const currentTags = settingsForm.data.tags || [];
-                                                                if (currentTags.includes(tag.id)) {
-                                                                    settingsForm.setData('tags', currentTags.filter(id => id !== tag.id));
-                                                                } else {
-                                                                    settingsForm.setData('tags', [...currentTags, tag.id]);
+                                                <div className="space-y-2">
+                                                    <div className="flex flex-wrap gap-2 min-h-[38px] p-2 border rounded-md bg-background">
+                                                        {settingsForm.data.tags?.map(tagId => {
+                                                            const tag = availableTags?.find(t => t.id === tagId);
+                                                            if (!tag) return null;
+                                                            return (
+                                                                <Badge
+                                                                    key={tag.id}
+                                                                    variant="default"
+                                                                    className="flex items-center gap-1"
+                                                                >
+                                                                    {tag.name}
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => {
+                                                                            const currentTags = settingsForm.data.tags || [];
+                                                                            settingsForm.setData('tags', currentTags.filter(id => id !== tag.id));
+                                                                        }}
+                                                                        className="hover:bg-primary/80 rounded-full p-0.5"
+                                                                    >
+                                                                        <X className="h-3 w-3" />
+                                                                    </button>
+                                                                </Badge>
+                                                            );
+                                                        })}
+                                                        <input
+                                                            type="text"
+                                                            placeholder="Search or create tag..."
+                                                            className="flex-1 min-w-[150px] border-0 outline-none bg-transparent text-sm"
+                                                            value={settingsForm.data.new_tag_name || ''}
+                                                            onChange={(e) => settingsForm.setData('new_tag_name', e.target.value)}
+                                                            onKeyPress={(e) => {
+                                                                if (e.key === 'Enter' && settingsForm.data.new_tag_name?.trim()) {
+                                                                    e.preventDefault();
+                                                                    handleAddNewTag(settingsForm.data.new_tag_name.trim());
                                                                 }
                                                             }}
-                                                        >
-                                                            {settingsForm.data.tags.includes(tag.id) && <X className="h-3 w-3 mr-1" />}
-                                                            {tag.name}
-                                                        </Badge>
-                                                    ))}
-                                                </div>
-                                                {settingsForm.data.tags && settingsForm.data.tags.length === 0 && (
-                                                    <p className="text-xs text-muted-foreground">No tags selected</p>
-                                                )}
-                                                <div className="flex gap-2">
-                                                    <Input
-                                                        placeholder="Create new tag..."
-                                                        value={settingsForm.data.new_tag_name || ''}
-                                                        onChange={(e) => settingsForm.setData('new_tag_name', e.target.value)}
-                                                        onKeyPress={(e) => {
-                                                            if (e.key === 'Enter' && settingsForm.data.new_tag_name?.trim()) {
-                                                                e.preventDefault();
-                                                                handleAddNewTag(settingsForm.data.new_tag_name.trim());
-                                                            }
-                                                        }}
-                                                    />
-                                                    <Button
-                                                        type="button"
-                                                        variant="outline"
-                                                        size="icon"
-                                                        onClick={() => settingsForm.data.new_tag_name?.trim() && handleAddNewTag(settingsForm.data.new_tag_name.trim())}
-                                                        disabled={!settingsForm.data.new_tag_name?.trim()}
-                                                    >
-                                                        <Plus className="h-4 w-4" />
-                                                    </Button>
+                                                        />
+                                                    </div>
+                                                    {(settingsForm.data.new_tag_name || availableTags?.length > 0) && (
+                                                        <div className="max-h-[200px] overflow-y-auto border rounded-md bg-background">
+                                                            {settingsForm.data.new_tag_name && (
+                                                                <button
+                                                                    type="button"
+                                                                    className="w-full text-left px-3 py-2 text-sm hover:bg-muted transition-colors"
+                                                                    onClick={() => handleAddNewTag(settingsForm.data.new_tag_name.trim())}
+                                                                >
+                                                                    Create "{settingsForm.data.new_tag_name}"
+                                                                </button>
+                                                            )}
+                                                            {!settingsForm.data.new_tag_name && (
+                                                                availableTags?.map(tag => (
+                                                                    <button
+                                                                        type="button"
+                                                                        key={tag.id}
+                                                                        className={`w-full text-left px-3 py-2 text-sm hover:bg-muted transition-colors ${
+                                                                            settingsForm.data.tags?.includes(tag.id) ? 'opacity-50' : ''
+                                                                        }`}
+                                                                        onClick={() => {
+                                                                            const currentTags = settingsForm.data.tags || [];
+                                                                            if (currentTags.includes(tag.id)) {
+                                                                                settingsForm.setData('tags', currentTags.filter(id => id !== tag.id));
+                                                                            } else {
+                                                                                settingsForm.setData('tags', [...currentTags, tag.id]);
+                                                                            }
+                                                                            settingsForm.setData('new_tag_name', '');
+                                                                        }}
+                                                                    >
+                                                                        {tag.name}
+                                                                        {tag.estimates_count > 0 && (
+                                                                            <span className="text-xs text-muted-foreground ml-2">
+                                                                                ({tag.estimates_count})
+                                                                            </span>
+                                                                        )}
+                                                                    </button>
+                                                                ))
+                                                            )}
+                                                        </div>
+                                                    )}
                                                 </div>
                                             </div>
                                         </div>

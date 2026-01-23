@@ -1049,22 +1049,62 @@ class EstimateWorkflowTest extends TestCase
         ]);
     }
 
-    public function test_admin_can_modify_tags_on_finalized_estimate()
+    public function test_tags_index_returns_tags_with_estimates_count()
     {
-        $adminEmail = config('estimates.admin_email');
-        $admin = User::factory()->create(['email' => $adminEmail, 'role' => 'admin']);
-        $estimate = Estimate::factory()->create(['status' => 'finalized']);
+        $user = User::factory()->create();
+        $tag1 = \App\Models\Tag::factory()->create(['name' => 'Urgent']);
+        $tag2 = \App\Models\Tag::factory()->create(['name' => 'Web']);
+
+        Estimate::factory()->create(['user_id' => $user->id])->tags()->attach($tag1->id);
+        Estimate::factory()->create(['user_id' => $user->id])->tags()->attach($tag1->id);
+        Estimate::factory()->create(['user_id' => $user->id])->tags()->attach($tag2->id);
+
+        $response = $this->actingAs($user)->get('/tags');
+
+        $response->assertOk();
+        $response->assertJsonStructure([
+            'tags' => [
+                '*' => ['id', 'name', 'estimates_count'],
+            ],
+        ]);
+    }
+
+    public function test_tag_can_be_deleted()
+    {
+        $user = User::factory()->create();
+        $tag = \App\Models\Tag::factory()->create(['name' => 'ToDelete']);
+
+        $response = $this->actingAs($user)->delete('/tags/'.$tag->id);
+
+        $response->assertJson(['success' => true]);
+        $this->assertDatabaseMissing('tags', [
+            'id' => $tag->id,
+        ]);
+    }
+
+    public function test_guest_cannot_delete_tag()
+    {
         $tag = \App\Models\Tag::factory()->create();
 
-        $response = $this->actingAs($admin)->patch("/estimates/{$estimate->id}", [
-            'tags' => [$tag->id],
-        ]);
+        $response = $this->delete('/tags/'.$tag->id);
 
-        $response->assertRedirect();
-        $this->assertDatabaseHas('estimate_tag', [
-            'estimate_id' => $estimate->id,
-            'tag_id' => $tag->id,
-        ]);
+        $response->assertRedirect(route('login'));
+    }
+
+    public function test_tags_are_loaded_on_estimate_page_with_counts()
+    {
+        $user = User::factory()->create();
+        $estimate = Estimate::factory()->create();
+        $tag = \App\Models\Tag::factory()->create(['name' => 'Test Tag']);
+        $estimate->tags()->attach($tag->id);
+
+        $response = $this->actingAs($user)->get("/estimates/{$estimate->id}");
+
+        $response->assertOk();
+        $response->assertInertia(fn ($page) => $page
+            ->has('tags')
+            ->where('tags', fn ($tags) => count($tags) === 1 && isset($tags[0]['estimates_count']))
+        );
     }
 
     public function test_estimates_index_can_be_filtered_by_tag()

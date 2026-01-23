@@ -289,6 +289,15 @@ Choose one to start:
   - **Location:** `Estimates/Index.jsx` - Header section
   - Update estimates query when tag selected
   - Clear button to remove filter
+- [x] Add tag management UI (add/remove on estimates)
+  - **Location:** `Estimates/Show.jsx` - Settings modal
+  - Display existing tags in header with badges
+  - Autocomplete input for tag selection
+  - Show selected tags as removable badges
+  - Display tag usage count in dropdown
+  - Create new tags inline via search input
+  - Delete unused tags via DELETE endpoint
+  - Save via PATCH `/estimates/{id}` with `tags: [1, 2, 3]`
 - [ ] **TODO:** Add tag cloud/list in sidebar for quick filtering
   - Show popular tags with count
   - Click tag to filter
