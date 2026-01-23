@@ -147,7 +147,13 @@ export default function Index({ auth, estimates, projectTypes, tags, isAdmin, fi
                         <Select
                             value={filters?.tag_id}
                             onValueChange={(val) => {
-                                router.get(route('estimates.index'), { ...filters, tag_id: val || null }, { preserveState: true });
+                                const newFilters = { ...filters };
+                                if (val) {
+                                    newFilters.tag_id = val;
+                                } else {
+                                    delete newFilters.tag_id;
+                                }
+                                router.get(route('estimates.index'), newFilters, { preserveState: true });
                             }}
                         >
                             <SelectTrigger className="w-[200px]">
@@ -163,7 +169,11 @@ export default function Index({ auth, estimates, projectTypes, tags, isAdmin, fi
                         </Select>
                         {filters?.tag_id && (
                             <button
-                                onClick={() => router.get(route('estimates.index'), { ...filters, tag_id: null }, { preserveState: true })}
+                                onClick={() => {
+                                    const newFilters = { ...filters };
+                                    delete newFilters.tag_id;
+                                    router.get(route('estimates.index'), newFilters, { preserveState: true });
+                                }}
                                 className="text-muted-foreground hover:text-foreground transition-colors"
                             >
                                 <X className="w-4 h-4" />
@@ -175,7 +185,13 @@ export default function Index({ auth, estimates, projectTypes, tags, isAdmin, fi
                         <Select
                             value={filters?.project_type_id}
                             onValueChange={(val) => {
-                                router.get(route('estimates.index'), { ...filters, project_type_id: val || null }, { preserveState: true });
+                                const newFilters = { ...filters };
+                                if (val) {
+                                    newFilters.project_type_id = val;
+                                } else {
+                                    delete newFilters.project_type_id;
+                                }
+                                router.get(route('estimates.index'), newFilters, { preserveState: true });
                             }}
                         >
                             <SelectTrigger className="w-[200px]">
@@ -191,7 +207,11 @@ export default function Index({ auth, estimates, projectTypes, tags, isAdmin, fi
                         </Select>
                         {filters?.project_type_id && (
                             <button
-                                onClick={() => router.get(route('estimates.index'), { ...filters, project_type_id: null }, { preserveState: true })}
+                                onClick={() => {
+                                    const newFilters = { ...filters };
+                                    delete newFilters.project_type_id;
+                                    router.get(route('estimates.index'), newFilters, { preserveState: true });
+                                }}
                                 className="text-muted-foreground hover:text-foreground transition-colors"
                             >
                                 <X className="w-4 h-4" />

@@ -17,11 +17,11 @@ class EstimateController extends Controller
     {
         $query = Estimate::with(['user', 'projectType', 'tags']);
 
-        if ($request->has('tag_id')) {
+        if ($request->filled('tag_id')) {
             $query->whereHas('tags', fn ($q) => $q->where('tags.id', $request->input('tag_id')));
         }
 
-        if ($request->has('project_type_id')) {
+        if ($request->filled('project_type_id')) {
             $query->where('project_type_id', $request->input('project_type_id'));
         }
 

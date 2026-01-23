@@ -1151,4 +1151,49 @@ class EstimateWorkflowTest extends TestCase
             ->where('estimates', fn ($estimates) => count($estimates) === 2)
         );
     }
+
+    public function test_clearing_tag_filter_returns_all_estimates()
+    {
+        $user = User::factory()->create();
+        $tag = \App\Models\Tag::factory()->create(['name' => 'Test']);
+
+        $estimate1 = Estimate::factory()->create(['user_id' => $user->id]);
+        $estimate1->tags()->attach($tag->id);
+
+        $estimate2 = Estimate::factory()->create(['user_id' => $user->id]);
+
+        $response = $this->actingAs($user)->get('/estimates?tag_id='.$tag->id);
+        $response->assertOk();
+        $response->assertInertia(fn ($page) => $page
+            ->where('estimates', fn ($estimates) => count($estimates) === 1)
+        );
+
+        $response = $this->actingAs($user)->get('/estimates');
+        $response->assertOk();
+        $response->assertInertia(fn ($page) => $page
+            ->where('estimates', fn ($estimates) => count($estimates) === 2)
+        );
+    }
+
+    public function test_clearing_project_type_filter_returns_all_estimates()
+    {
+        $user = User::factory()->create();
+        $type1 = \App\Models\ProjectType::factory()->create(['name' => 'Website']);
+        $type2 = \App\Models\ProjectType::factory()->create(['name' => 'Mobile']);
+
+        $estimate1 = Estimate::factory()->create(['user_id' => $user->id, 'project_type_id' => $type1->id]);
+        $estimate2 = Estimate::factory()->create(['user_id' => $user->id, 'project_type_id' => $type2->id]);
+
+        $response = $this->actingAs($user)->get('/estimates?project_type_id='.$type1->id);
+        $response->assertOk();
+        $response->assertInertia(fn ($page) => $page
+            ->where('estimates', fn ($estimates) => count($estimates) === 1)
+        );
+
+        $response = $this->actingAs($user)->get('/estimates');
+        $response->assertOk();
+        $response->assertInertia(fn ($page) => $page
+            ->where('estimates', fn ($estimates) => count($estimates) === 2)
+        );
+    }
 }
