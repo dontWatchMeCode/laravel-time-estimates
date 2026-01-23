@@ -411,8 +411,9 @@ EstimateInput
 - [x] Phase 1: All core tests passing (82/82)
 - [x] Phase 2: Duplicate/convert functionality tests (8 tests)
 - [x] Phase 2: Version history tests (5 tests)
-- [x] Phase 2: Tag management tests (8 tests)
+- [x] Phase 2: Tag management tests (11 tests)
 - [x] Phase 2: Tag filtering tests (5 tests)
+- [x] Phase 2: Tag deletion authorization tests (3 tests)
 - [ ] Phase 2: Search functionality tests
 - [ ] Phase 2: Import functionality tests
 - [ ] Phase 3: Assignment relationship tests
