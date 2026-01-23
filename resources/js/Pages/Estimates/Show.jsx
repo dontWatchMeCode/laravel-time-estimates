@@ -351,10 +351,10 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: a
                                                 <div className="flex gap-2">
                                                     <Input
                                                         placeholder="Create new tag..."
-                                                        value={settingsForm.data.new_tag_name}
+                                                        value={settingsForm.data.new_tag_name || ''}
                                                         onChange={(e) => settingsForm.setData('new_tag_name', e.target.value)}
                                                         onKeyPress={(e) => {
-                                                            if (e.key === 'Enter' && settingsForm.data.new_tag_name.trim()) {
+                                                            if (e.key === 'Enter' && settingsForm.data.new_tag_name?.trim()) {
                                                                 e.preventDefault();
                                                                 handleAddNewTag(settingsForm.data.new_tag_name.trim());
                                                             }
@@ -364,8 +364,8 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: a
                                                         type="button"
                                                         variant="outline"
                                                         size="icon"
-                                                        onClick={() => settingsForm.data.new_tag_name.trim() && handleAddNewTag(settingsForm.data.new_tag_name.trim())}
-                                                        disabled={!settingsForm.data.new_tag_name.trim()}
+                                                        onClick={() => settingsForm.data.new_tag_name?.trim() && handleAddNewTag(settingsForm.data.new_tag_name.trim())}
+                                                        disabled={!settingsForm.data.new_tag_name?.trim()}
                                                     >
                                                         <Plus className="h-4 w-4" />
                                                     </Button>
