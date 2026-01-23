@@ -1018,4 +1018,43 @@ class EstimateWorkflowTest extends TestCase
             ->where('estimates', fn ($estimates) => count($estimates) === 2)
         );
     }
+
+
+
+    public function test_cannot_delete_tag_that_is_in_use()
+    {
+        $adminEmail = config('estimates.admin_email');
+        $admin = User::factory()->create(['email' => $adminEmail, 'role' => 'admin']);
+        $tag = \App\Models\Tag::factory()->create(['name' => 'In Use']);
+        $estimate = Estimate::factory()->create();
+        $estimate->tags()->attach($tag->id);
+
+        $response = $this->actingAs($admin)->delete('/tags/'.$tag->id);
+
+        $response->assertStatus(400);
+        $this->assertDatabaseHas('tags', ['id' => $tag->id]);
+    }
+
+    public function test_admin_can_delete_unused_tag()
+    {
+        $adminEmail = config('estimates.admin_email');
+        $admin = User::factory()->create(['email' => $adminEmail, 'role' => 'admin']);
+        $tag = \App\Models\Tag::factory()->create(['name' => 'Unused']);
+
+        $response = $this->actingAs($admin)->delete('/tags/'.$tag->id);
+
+        $response->assertJson(['success' => true]);
+        $this->assertDatabaseMissing('tags', ['id' => $tag->id]);
+    }
+
+    public function test_manager_can_delete_unused_tag()
+    {
+        $manager = User::factory()->create(['role' => 'manager']);
+        $tag = \App\Models\Tag::factory()->create(['name' => 'Unused']);
+
+        $response = $this->actingAs($manager)->delete('/tags/'.$tag->id);
+
+        $response->assertJson(['success' => true]);
+        $this->assertDatabaseMissing('tags', ['id' => $tag->id]);
+    }
 }

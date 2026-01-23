@@ -35,8 +35,16 @@ class TagController extends Controller
         ]);
     }
 
-    public function destroy(Tag $tag): JsonResponse
+    public function destroy(Request $request, Tag $tag): JsonResponse
     {
+        if (! auth()->user()->isAdminOrManager()) {
+            abort(403, 'Only admins and managers can delete tags.');
+        }
+
+        if ($tag->estimates()->exists()) {
+            abort(400, 'Cannot delete a tag that is in use by estimates.');
+        }
+
         $tag->delete();
 
         return response()->json([
