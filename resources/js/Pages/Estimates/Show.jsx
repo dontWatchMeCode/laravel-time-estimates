@@ -18,12 +18,13 @@ import { Pencil, Trash2, RotateCcw, Settings, Eye, EyeOff, ArrowUp, ArrowDown, C
 import axios from 'axios';
 import { cn } from '@/lib/utils';
 
-export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: availableTags }) {
+export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: initialAvailableTags }) {
     const queryClient = useQueryClient();
     const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
     const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
     const [isFinalizeModalOpen, setIsFinalizeModalOpen] = useState(false);
     const [isUndoFinalizeModalOpen, setIsUndoFinalizeModalOpen] = useState(false);
+    const [availableTags, setAvailableTags] = useState(initialAvailableTags);
     const isAdminOrManager = isAdmin || auth.user.isManager;
 
     const [isLocalBlind, setIsLocalBlind] = useState(() => {
@@ -210,6 +211,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: a
             const newTag = response.data.tag;
             settingsForm.setData('new_tag_name', '');
             settingsForm.setData('tags', [...(settingsForm.data.tags || []), newTag.id]);
+            setAvailableTags([...availableTags, newTag]);
             queryClient.invalidateQueries(['estimate', estimate.id]);
         } catch (error) {
             if (error.response?.status === 422) {
