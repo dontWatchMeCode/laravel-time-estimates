@@ -12,11 +12,6 @@ class InputController extends Controller
     public function store(StoreInputRequest $request): RedirectResponse
     {
         $row = EstimateRow::findOrFail($request->estimate_row_id);
-
-        if ($row->estimate->status === 'finalized') {
-            abort(403, 'Cannot add inputs to a finalized estimate.');
-        }
-
         $validated = $request->validated();
 
         // Calculate normalized hours for aggregate calculations

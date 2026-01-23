@@ -2,16 +2,30 @@
 
 namespace App\Http\Requests;
 
+use App\Models\EstimateRow;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreInputRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
+     *
+     * All authenticated users can contribute to draft estimates (collaborative estimation).
+     * Only finalized estimates are protected from new inputs.
      */
     public function authorize(): bool
     {
-        return true;
+        $rowId = $this->input('estimate_row_id');
+        if (! $rowId) {
+            return false;
+        }
+
+        $row = EstimateRow::find($rowId);
+        if (! $row) {
+            return false;
+        }
+
+        return $row->estimate->status !== 'finalized';
     }
 
     /**

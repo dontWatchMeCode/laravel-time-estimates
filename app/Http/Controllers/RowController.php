@@ -47,10 +47,18 @@ class RowController extends Controller
         $request->validate([
             'estimate_id' => ['required', 'exists:estimates,id'],
             'ids' => ['required', 'array'],
-            'ids.*' => ['required', 'exists:estimate_rows,id'],
+            'ids.*' => ['required', 'integer'],
         ]);
 
         $estimate = Estimate::findOrFail($request->estimate_id);
+
+        // Verify all row IDs belong to this estimate
+        $estimateRowIds = $estimate->rows()->pluck('id')->toArray();
+        $requestedIds = $request->ids;
+
+        if (array_diff($requestedIds, $estimateRowIds) !== [] || array_diff($estimateRowIds, $requestedIds) !== []) {
+            abort(422, 'Row IDs must match exactly the rows belonging to this estimate.');
+        }
 
         if ($estimate->status === 'finalized' && ! auth()->user()->isAdminOrManager()) {
             abort(403, 'Cannot reorder rows of a finalized estimate.');
@@ -60,7 +68,7 @@ class RowController extends Controller
             abort(403, 'Unauthorized to reorder tasks in this estimate.');
         }
 
-        foreach ($request->ids as $index => $id) {
+        foreach ($requestedIds as $index => $id) {
             $estimate->rows()->where('id', $id)->update(['order' => $index]);
         }
 

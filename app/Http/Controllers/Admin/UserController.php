@@ -37,13 +37,14 @@ class UserController extends Controller
             'role' => 'required|in:member,manager,admin',
         ]);
 
-        User::create([
+        $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'is_active' => true,
-            'role' => $request->role,
         ]);
+        $user->role = $request->role;
+        $user->save();
 
         return back();
     }
@@ -54,17 +55,35 @@ class UserController extends Controller
             abort(403);
         }
 
+        $request->validate([
+            'is_active' => ['sometimes', 'boolean'],
+            'role' => ['sometimes', 'string', 'in:member,manager,admin'],
+        ]);
+
         // Prevent admin from deactivating themselves
-        if ($user->isAdmin() && $request->has('is_active') && ! $request->is_active) {
-            return back()->withErrors(['is_active' => 'You cannot deactivate the admin user.']);
+        if ($user->id === auth()->id() && $request->has('is_active') && ! $request->boolean('is_active')) {
+            return back()->withErrors(['is_active' => 'You cannot deactivate yourself.']);
         }
 
-        // Prevent demoting the last admin
-        if ($request->role === 'member' && $user->isAdmin() && User::where('role', 'admin')->count() <= 1) {
-            return back()->withErrors(['role' => 'Cannot demote the last admin user.']);
+        // Prevent demoting the last admin (check both role-based and email-based admins)
+        if ($request->has('role') && $request->role !== 'admin' && $user->isAdmin()) {
+            $adminCount = User::where('role', 'admin')->count();
+            $hasEmailAdmin = User::where('email', config('estimates.admin_email'))
+                ->where('id', '!=', $user->id)
+                ->exists();
+
+            if ($adminCount <= 1 && ! $hasEmailAdmin) {
+                return back()->withErrors(['role' => 'Cannot demote the last admin user.']);
+            }
         }
 
-        $user->update($request->only(['is_active', 'role']));
+        if ($request->has('is_active')) {
+            $user->is_active = $request->boolean('is_active');
+        }
+        if ($request->has('role')) {
+            $user->role = $request->role;
+        }
+        $user->save();
 
         return back();
     }
@@ -76,8 +95,20 @@ class UserController extends Controller
         }
 
         // Prevent admin from deleting themselves
+        if ($user->id === auth()->id()) {
+            abort(403, 'You cannot delete yourself.');
+        }
+
+        // Prevent deleting the last admin
         if ($user->isAdmin()) {
-            abort(403, 'You cannot delete the admin user.');
+            $adminCount = User::where('role', 'admin')->count();
+            $hasOtherEmailAdmin = User::where('email', config('estimates.admin_email'))
+                ->where('id', '!=', $user->id)
+                ->exists();
+
+            if ($adminCount <= 1 && ! $hasOtherEmailAdmin) {
+                abort(403, 'Cannot delete the last admin user.');
+            }
         }
 
         $user->delete();
