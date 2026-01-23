@@ -133,8 +133,8 @@ class EstimateController extends Controller
 
         $estimate->update($validated);
 
-        if ($request->has('tags')) {
-            $estimate->tags()->sync($request->input('tags'));
+        if (array_key_exists('tags', $validated)) {
+            $estimate->tags()->sync($validated['tags']);
         }
 
         return back();

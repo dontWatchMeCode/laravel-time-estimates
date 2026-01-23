@@ -210,7 +210,11 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: a
             settingsForm.setData('tags', [...(settingsForm.data.tags || []), newTag.id]);
             queryClient.invalidateQueries(['estimate', estimate.id]);
         } catch (error) {
-            console.error('Failed to create tag:', error);
+            if (error.response?.status === 422) {
+                alert('Tag name already exists');
+            } else {
+                alert('Failed to create tag. Please try again.');
+            }
         }
     };
 
