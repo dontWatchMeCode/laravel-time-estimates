@@ -297,6 +297,8 @@ Choose one to start:
   - Display tag usage count in dropdown
   - Create new tags inline via search input
   - Delete unused tags via DELETE endpoint
+  - Automatic cleanup of unused tags when removed from estimates
+  - Automatic cleanup of unused tags when estimates are deleted
   - Save via PATCH `/estimates/{id}` with `tags: [1, 2, 3]`
 - [ ] **TODO:** Add tag cloud/list in sidebar for quick filtering
   - Show popular tags with count

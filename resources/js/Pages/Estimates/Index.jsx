@@ -142,6 +142,7 @@ export default function Index({ auth, estimates, projectTypes, tags, isAdmin, fi
                         </DialogContent>
                     </Dialog>
                 </div>
+                {tags && tags.length > 0 && (
                     <div className="flex items-center gap-2">
                         <Filter className="w-4 h-4 text-muted-foreground" />
                         <Select
@@ -180,7 +181,8 @@ export default function Index({ auth, estimates, projectTypes, tags, isAdmin, fi
                             </button>
                         )}
                     </div>
-                    <div className="flex items-center gap-2">
+                )}
+                <div className="flex items-center gap-2">
                         <span className="text-sm text-muted-foreground">Project:</span>
                         <Select
                             value={filters?.project_type_id}
