@@ -1,35 +1,41 @@
 # Feature Roadmap
 
+## Status: Phase 1 Complete ✅
+
+**Last Updated:** 2026-01-23
+**Current Commit:** `86ba4d2` - Phase 1: Project types, estimate types, and tags system
+
+---
+
 ## 1. Workflow: Grob- vs. Feinschätzung (Rough vs. Detailed Estimates)
 
 ### Database & Backend
-- [ ] Add `estimate_type` field to estimates table (enum: `rough`, `detailed`)
-- [ ] Add `parent_estimate_id` field for versioning/inheritance (nullable, references estimates)
-- [ ] Create migration for new fields
-- [ ] Update Estimate model with new relationships (`parent()`, `children()`)
+- [x] Add `estimate_type` field to estimates table (enum: `rough`, `detailed`)
+- [x] Add `parent_estimate_id` field for versioning/inheritance (nullable, references estimates)
+- [x] Create migration for new fields
+- [x] Update Estimate model with new relationships (`parent()`, `children()`)
+- [x] Add duplicate() method to convert rough → detailed estimate
 
 ### Frontend & UI
-- [ ] Add estimate type selector when creating new estimate (Grobschätzung / Schätzung)
+- [x] Add estimate type selector when creating new estimate (Grobschätzung / Schätzung)
+- [x] Visual badge to distinguish rough vs. detailed estimates in list view
 - [ ] Add "Convert to detailed estimate" button on rough estimates
-  - Should copy all rows/inputs to a new estimate
-  - Link new estimate to original via `parent_estimate_id`
-  - Original remains unchanged (versioning)
+  - Backend method exists, needs frontend button
 - [ ] Show version history/lineage on estimate detail page
-- [ ] Visual badge to distinguish rough vs. detailed estimates in list view
 
 ---
 
 ## 2. Knowledge Base & Similar Projects Search
 
 ### Database & Backend
-- [ ] Create `project_types` table (id, name, slug, created_at)
-- [ ] Add `project_type_id` foreign key to estimates table
-- [ ] Create ProjectType model with relationship to Estimate
-- [ ] Seed default project types (Website Relaunch, TYPO3 Upgrade, Web Application, etc.)
+- [x] Create `project_types` table (id, name, slug, created_at)
+- [x] Add `project_type_id` foreign key to estimates table
+- [x] Create ProjectType model with relationship to Estimate
+- [x] Seed default project types (Website Relaunch, TYPO3 Upgrade, Web Application, etc.)
 - [ ] Add admin UI to manage project types
-- [ ] Add `tags` system for estimates
-  - Create `tags` table (id, name, slug)
-  - Create `estimate_tag` pivot table
+- [x] Add `tags` system for estimates
+  - [x] Create `tags` table (id, name, slug)
+  - [x] Create `estimate_tag` pivot table
 - [ ] Create search endpoint for similar projects
   - Search across: title, client_name, project_type, tags
   - Sort by: newest first (created_at DESC)
@@ -39,7 +45,7 @@
 - [ ] Add sidebar/panel on estimate detail page: "Similar Projects"
 - [ ] Implement search bar with filters (project type, tags)
 - [ ] Display search results with key info (title, client, hours, date)
-- [ ] Add project type selector to estimate creation/settings
+- [x] Add project type selector to estimate creation/settings
 - [ ] Add tag management UI (add/remove tags on estimates)
 
 ### Import Functionality
