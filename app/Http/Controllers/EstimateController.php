@@ -7,17 +7,33 @@ use App\Http\Requests\UpdateEstimateRequest;
 use App\Models\Estimate;
 use App\Models\ProjectType;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class EstimateController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        $query = Estimate::with(['user', 'projectType', 'tags']);
+
+        if ($request->has('tag_id')) {
+            $query->whereHas('tags', fn ($q) => $q->where('tags.id', $request->input('tag_id')));
+        }
+
+        if ($request->has('project_type_id')) {
+            $query->where('project_type_id', $request->input('project_type_id'));
+        }
+
         return Inertia::render('Estimates/Index', [
-            'estimates' => Estimate::with(['user', 'projectType', 'tags'])->latest()->get(),
+            'estimates' => $query->latest()->get(),
             'projectTypes' => ProjectType::orderBy('name')->get(),
+            'tags' => \App\Models\Tag::orderBy('name')->get(),
             'isAdmin' => auth()->user()->isAdminOrManager(),
+            'filters' => [
+                'tag_id' => $request->input('tag_id'),
+                'project_type_id' => $request->input('project_type_id'),
+            ],
         ]);
     }
 

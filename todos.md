@@ -5,12 +5,12 @@
 | Phase | Status | Progress | Commit |
 |-------|--------|----------|--------|
 | **Phase 1: Core Workflow** | ✅ Complete | 100% | `86ba4d2` |
-| **Phase 2: Knowledge Base** | 🔄 In Progress | 65% | - |
+| **Phase 2: Knowledge Base** | 🔄 In Progress | 70% | - |
 | **Phase 3: Collaboration** | ⏳ Pending | 0% | - |
 | **Phase 4: Polish** | ⏳ Pending | 0% | - |
 
 **Last Updated:** 2026-01-23
-**Tests Status:** 105 passing ✅
+**Tests Status:** 110 passing ✅
 
 ---
 
@@ -21,7 +21,7 @@ Choose one to start:
 1. **Similar Projects Search** (2-3 hours) - Full search + filter + display functionality
 2. **Admin Project Type CRUD** (1 hour) - Manage project types from admin panel
 3. **Similar Projects Import** (1-2 hours) - Import rows from similar estimates
-4. **Tag Filter on Index** (30 min) - Filter estimates by tags on index page
+4. **Tag Cloud in Index Sidebar** (30 min) - Show popular tags with counts
 
 ---
 
@@ -284,10 +284,11 @@ Choose one to start:
 
 ### Tagging System UI
 - [x] Backend tags system exists
-- [ ] **TODO:** Add tag filter on estimates index page
-  - Multi-select dropdown: "Filter by tags"
+- [x] Add tag filter on estimates index page
+  - Dropdown: "Filter by tag"
   - **Location:** `Estimates/Index.jsx` - Header section
-  - Update estimates query when tags selected
+  - Update estimates query when tag selected
+  - Clear button to remove filter
 - [ ] **TODO:** Add tag cloud/list in sidebar for quick filtering
   - Show popular tags with count
   - Click tag to filter
@@ -400,6 +401,7 @@ EstimateInput
 - [x] Phase 2: Duplicate/convert functionality tests (8 tests)
 - [x] Phase 2: Version history tests (6 tests)
 - [x] Phase 2: Tag management tests (9 tests)
+- [x] Phase 2: Tag filtering tests (5 tests)
 - [ ] Phase 2: Search functionality tests
 - [ ] Phase 2: Import functionality tests
 - [ ] Phase 3: Assignment relationship tests

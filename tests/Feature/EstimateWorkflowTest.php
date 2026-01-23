@@ -1066,4 +1066,89 @@ class EstimateWorkflowTest extends TestCase
             'tag_id' => $tag->id,
         ]);
     }
+
+    public function test_estimates_index_can_be_filtered_by_tag()
+    {
+        $user = User::factory()->create();
+        $tag1 = \App\Models\Tag::factory()->create(['name' => 'Urgent']);
+        $tag2 = \App\Models\Tag::factory()->create(['name' => 'Web']);
+
+        $estimate1 = Estimate::factory()->create(['user_id' => $user->id]);
+        $estimate1->tags()->attach($tag1->id);
+
+        $estimate2 = Estimate::factory()->create(['user_id' => $user->id]);
+        $estimate2->tags()->attach($tag2->id);
+
+        $response = $this->actingAs($user)->get('/estimates?tag_id='.$tag1->id);
+
+        $response->assertOk();
+        $response->assertInertia(fn ($page) => $page
+            ->has('estimates')
+            ->where('estimates', fn ($estimates) => count($estimates) === 1 && $estimates[0]['id'] === $estimate1->id)
+        );
+    }
+
+    public function test_estimates_index_can_be_filtered_by_project_type()
+    {
+        $user = User::factory()->create();
+        $type1 = \App\Models\ProjectType::factory()->create(['name' => 'Website']);
+        $type2 = \App\Models\ProjectType::factory()->create(['name' => 'Mobile']);
+
+        $estimate1 = Estimate::factory()->create(['user_id' => $user->id, 'project_type_id' => $type1->id]);
+        $estimate2 = Estimate::factory()->create(['user_id' => $user->id, 'project_type_id' => $type2->id]);
+
+        $response = $this->actingAs($user)->get('/estimates?project_type_id='.$type1->id);
+
+        $response->assertOk();
+        $response->assertInertia(fn ($page) => $page
+            ->has('estimates')
+            ->where('estimates', fn ($estimates) => count($estimates) === 1 && $estimates[0]['id'] === $estimate1->id)
+        );
+    }
+
+    public function test_estimates_index_loads_all_filters()
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->get('/estimates');
+
+        $response->assertOk();
+        $response->assertInertia(fn ($page) => $page
+            ->has('filters')
+        );
+    }
+
+    public function test_estimates_index_shows_tags_in_table()
+    {
+        $user = User::factory()->create();
+        $tag = \App\Models\Tag::factory()->create(['name' => 'Test Tag']);
+        $estimate = Estimate::factory()->create(['user_id' => $user->id]);
+        $estimate->tags()->attach($tag->id);
+
+        $response = $this->actingAs($user)->get('/estimates');
+
+        $response->assertOk();
+        $response->assertInertia(fn ($page) => $page
+            ->has('estimates')
+            ->where('estimates', fn ($estimates) => count($estimates) === 1 && isset($estimates[0]['tags']))
+        );
+    }
+
+    public function test_filtering_without_tag_returns_all_estimates()
+    {
+        $user = User::factory()->create();
+        $tag = \App\Models\Tag::factory()->create(['name' => 'Test']);
+
+        $estimate1 = Estimate::factory()->create(['user_id' => $user->id]);
+        $estimate1->tags()->attach($tag->id);
+
+        $estimate2 = Estimate::factory()->create(['user_id' => $user->id]);
+
+        $response = $this->actingAs($user)->get('/estimates');
+
+        $response->assertOk();
+        $response->assertInertia(fn ($page) => $page
+            ->where('estimates', fn ($estimates) => count($estimates) === 2)
+        );
+    }
 }

@@ -23,10 +23,10 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useState } from 'react';
-import { Trash2, Archive } from 'lucide-react';
+import { Trash2, Archive, Filter, X } from 'lucide-react';
 import { router } from '@inertiajs/react';
 
-export default function Index({ auth, estimates, projectTypes, isAdmin }) {
+export default function Index({ auth, estimates, projectTypes, tags, isAdmin, filters }) {
     const [open, setOpen] = useState(false);
     const isAdminOrManager = isAdmin || auth.user.isManager;
 
@@ -56,22 +56,23 @@ export default function Index({ auth, estimates, projectTypes, isAdmin }) {
     return (
         <AuthenticatedLayout
             header={
-                <div className="flex justify-between items-center">
-                    <div className="flex items-center gap-4">
-                        <h2 className="text-xl font-semibold leading-tight text-foreground">
-                            Estimates
-                        </h2>
-                        {isAdminOrManager && (
-                            <Link 
-                                href={route('estimates.archived')} 
-                                className="flex items-center text-sm text-muted-foreground hover:text-primary transition-colors"
-                            >
-                                <Archive className="w-4 h-4 mr-1" />
-                                Archive
-                            </Link>
-                        )}
-                    </div>
-                    <Dialog open={open} onOpenChange={setOpen}>
+                <div className="flex flex-col gap-4">
+                    <div className="flex justify-between items-center">
+                        <div className="flex items-center gap-4">
+                            <h2 className="text-xl font-semibold leading-tight text-foreground">
+                                Estimates
+                            </h2>
+                            {isAdminOrManager && (
+                                <Link
+                                    href={route('estimates.archived')}
+                                    className="flex items-center text-sm text-muted-foreground hover:text-primary transition-colors"
+                                >
+                                    <Archive className="w-4 h-4 mr-1" />
+                                    Archive
+                                </Link>
+                            )}
+                        </div>
+                        <Dialog open={open} onOpenChange={setOpen}>
                         <DialogTrigger asChild>
                             <Button>Create Estimate</Button>
                         </DialogTrigger>
@@ -141,6 +142,65 @@ export default function Index({ auth, estimates, projectTypes, isAdmin }) {
                         </DialogContent>
                     </Dialog>
                 </div>
+                <div className="flex items-center gap-2">
+                    <Filter className="w-4 h-4 text-muted-foreground" />
+                        <Select
+                            value={filters?.tag_id || ''}
+                            onValueChange={(val) => {
+                                router.get(route('estimates.index'), { ...filters, tag_id: val || null }, { preserveState: true });
+                            }}
+                        >
+                            <SelectTrigger className="w-[200px]">
+                                <SelectValue placeholder="Filter by tag..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="">All Tags</SelectItem>
+                                {tags?.map((tag) => (
+                                    <SelectItem key={tag.id} value={String(tag.id)}>
+                                        {tag.name}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        {filters?.tag_id && (
+                            <button
+                                onClick={() => router.get(route('estimates.index'), { ...filters, tag_id: null }, { preserveState: true })}
+                                className="text-muted-foreground hover:text-foreground transition-colors"
+                            >
+                                <X className="w-4 h-4" />
+                            </button>
+                        )}
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <span className="text-sm text-muted-foreground">Project:</span>
+                        <Select
+                            value={filters?.project_type_id || ''}
+                            onValueChange={(val) => {
+                                router.get(route('estimates.index'), { ...filters, project_type_id: val || null }, { preserveState: true });
+                            }}
+                        >
+                            <SelectTrigger className="w-[200px]">
+                                <SelectValue placeholder="All types..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="">All Types</SelectItem>
+                                {projectTypes?.map((type) => (
+                                    <SelectItem key={type.id} value={String(type.id)}>
+                                        {type.name}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        {filters?.project_type_id && (
+                            <button
+                                onClick={() => router.get(route('estimates.index'), { ...filters, project_type_id: null }, { preserveState: true })}
+                                className="text-muted-foreground hover:text-foreground transition-colors"
+                            >
+                                <X className="w-4 h-4" />
+                            </button>
+                        )}
+                    </div>
+                </div>
             }
         >
             <Head title="Estimates" />
@@ -155,6 +215,7 @@ export default function Index({ auth, estimates, projectTypes, isAdmin }) {
                                     <TableHead>Client</TableHead>
                                     <TableHead>Type</TableHead>
                                     <TableHead>Project</TableHead>
+                                    <TableHead>Tags</TableHead>
                                     <TableHead>Status</TableHead>
                                     <TableHead>Created At</TableHead>
                                     <TableHead className="text-right">Actions</TableHead>
@@ -163,7 +224,7 @@ export default function Index({ auth, estimates, projectTypes, isAdmin }) {
                             <TableBody>
                                 {estimates.length === 0 ? (
                                     <TableRow>
-                                        <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
+                                        <TableCell colSpan={9} className="text-center py-8 text-muted-foreground">
                                             No estimates found. Create your first one!
                                         </TableCell>
                                     </TableRow>
@@ -183,6 +244,16 @@ export default function Index({ auth, estimates, projectTypes, isAdmin }) {
                                             </TableCell>
                                             <TableCell className="text-muted-foreground">
                                                 {estimate.project_type?.name || '-'}
+                                            </TableCell>
+                                            <TableCell>
+                                                <div className="flex gap-1 flex-wrap">
+                                                    {estimate.tags?.map((tag) => (
+                                                        <Badge key={tag.id} variant="outline" className="text-[10px]">
+                                                            {tag.name}
+                                                        </Badge>
+                                                    ))}
+                                                    {(!estimate.tags || estimate.tags.length === 0) && <span className="text-muted-foreground text-xs">-</span>}
+                                                </div>
                                             </TableCell>
                                             <TableCell>
                                                 <Badge variant={estimate.status === 'finalized' ? 'default' : 'secondary'}>
