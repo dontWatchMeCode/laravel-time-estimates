@@ -5,12 +5,12 @@
 | Phase | Status | Progress | Commit |
 |-------|--------|----------|--------|
 | **Phase 1: Core Workflow** | ✅ Complete | 100% | `86ba4d2` |
-| **Phase 2: Knowledge Base** | 🔄 In Progress | 70% | - |
+| **Phase 2: Knowledge Base** | 🔄 In Progress | 80% | - |
 | **Phase 3: Collaboration** | ⏳ Pending | 0% | - |
 | **Phase 4: Polish** | ⏳ Pending | 0% | - |
 
-**Last Updated:** 2026-01-23
-**Tests Status:** 110 passing ✅
+**Last Updated:** 2026-01-24
+**Tests Status:** 102 passing ✅
 
 ---
 
@@ -21,7 +21,7 @@ Choose one to start:
 1. **Similar Projects Search** (2-3 hours) - Full search + filter + display functionality
 2. **Admin Project Type CRUD** (1 hour) - Manage project types from admin panel
 3. **Similar Projects Import** (1-2 hours) - Import rows from similar estimates
-4. **Tag Cloud in Index Sidebar** (30 min) - Show popular tags with counts
+4. **Client Autocomplete** (30 min) - Autocomplete client names from existing values
 
 ---
 
@@ -289,6 +289,7 @@ Choose one to start:
   - **Location:** `Estimates/Index.jsx` - Header section
   - Update estimates query when tag selected
   - Clear button to remove filter
+  - Filter only shown when tags are available
 - [x] Add tag management UI (add/remove on estimates)
   - **Location:** `Estimates/Show.jsx` - Settings modal
   - Display existing tags in header with badges
@@ -300,7 +301,6 @@ Choose one to start:
   - Automatic cleanup of unused tags when removed from estimates
   - Automatic cleanup of unused tags when estimates are deleted
   - Save via PATCH `/estimates/{id}` with `tags: [1, 2, 3]`
-- [ ] **TODO:** Add tag cloud/list in sidebar for quick filtering
   - Show popular tags with count
   - Click tag to filter
 - [ ] **TODO:** Seed suggested tags
@@ -410,8 +410,8 @@ EstimateInput
 
 - [x] Phase 1: All core tests passing (82/82)
 - [x] Phase 2: Duplicate/convert functionality tests (8 tests)
-- [x] Phase 2: Version history tests (6 tests)
-- [x] Phase 2: Tag management tests (9 tests)
+- [x] Phase 2: Version history tests (5 tests)
+- [x] Phase 2: Tag management tests (8 tests)
 - [x] Phase 2: Tag filtering tests (5 tests)
 - [ ] Phase 2: Search functionality tests
 - [ ] Phase 2: Import functionality tests
