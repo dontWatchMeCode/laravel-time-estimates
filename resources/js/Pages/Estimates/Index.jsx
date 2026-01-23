@@ -142,10 +142,10 @@ export default function Index({ auth, estimates, projectTypes, tags, isAdmin, fi
                         </DialogContent>
                     </Dialog>
                 </div>
-                <div className="flex items-center gap-2">
-                    <Filter className="w-4 h-4 text-muted-foreground" />
+                    <div className="flex items-center gap-2">
+                        <Filter className="w-4 h-4 text-muted-foreground" />
                         <Select
-                            value={filters?.tag_id || ''}
+                            value={filters?.tag_id}
                             onValueChange={(val) => {
                                 router.get(route('estimates.index'), { ...filters, tag_id: val || null }, { preserveState: true });
                             }}
@@ -154,7 +154,6 @@ export default function Index({ auth, estimates, projectTypes, tags, isAdmin, fi
                                 <SelectValue placeholder="Filter by tag..." />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="">All Tags</SelectItem>
                                 {tags?.map((tag) => (
                                     <SelectItem key={tag.id} value={String(tag.id)}>
                                         {tag.name}
@@ -174,7 +173,7 @@ export default function Index({ auth, estimates, projectTypes, tags, isAdmin, fi
                     <div className="flex items-center gap-2">
                         <span className="text-sm text-muted-foreground">Project:</span>
                         <Select
-                            value={filters?.project_type_id || ''}
+                            value={filters?.project_type_id}
                             onValueChange={(val) => {
                                 router.get(route('estimates.index'), { ...filters, project_type_id: val || null }, { preserveState: true });
                             }}
@@ -183,7 +182,6 @@ export default function Index({ auth, estimates, projectTypes, tags, isAdmin, fi
                                 <SelectValue placeholder="All types..." />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="">All Types</SelectItem>
                                 {projectTypes?.map((type) => (
                                     <SelectItem key={type.id} value={String(type.id)}>
                                         {type.name}
