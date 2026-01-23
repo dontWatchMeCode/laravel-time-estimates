@@ -24,6 +24,8 @@ class StoreEstimateRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:255'],
             'client_name' => ['required', 'string', 'max:255'],
+            'estimate_type' => ['sometimes', 'string', 'in:rough,detailed'],
+            'project_type_id' => ['nullable', 'exists:project_types,id'],
         ];
     }
 }

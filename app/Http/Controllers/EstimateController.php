@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreEstimateRequest;
 use App\Http\Requests\UpdateEstimateRequest;
 use App\Models\Estimate;
+use App\Models\ProjectType;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -14,7 +15,8 @@ class EstimateController extends Controller
     public function index(): Response
     {
         return Inertia::render('Estimates/Index', [
-            'estimates' => Estimate::with('user')->latest()->get(),
+            'estimates' => Estimate::with(['user', 'projectType', 'tags'])->latest()->get(),
+            'projectTypes' => ProjectType::orderBy('name')->get(),
             'isAdmin' => auth()->user()->isAdminOrManager(),
         ]);
     }
@@ -43,9 +45,12 @@ class EstimateController extends Controller
 
     public function store(StoreEstimateRequest $request): RedirectResponse
     {
+        $validated = $request->validated();
+
         $estimate = $request->user()->estimates()->create([
-            ...$request->validated(),
+            ...$validated,
             'status' => 'draft',
+            'estimate_type' => $validated['estimate_type'] ?? 'detailed',
             'buffer_factor' => config('estimates.default_buffer'),
             'hourly_rate' => config('estimates.default_hourly_rate'),
         ]);
@@ -57,6 +62,7 @@ class EstimateController extends Controller
     {
         return Inertia::render('Estimates/Show', [
             'estimate' => $this->loadEstimateData($estimate),
+            'projectTypes' => ProjectType::orderBy('name')->get(),
             'isAdmin' => auth()->user()->isAdminOrManager(),
         ]);
     }
@@ -70,7 +76,15 @@ class EstimateController extends Controller
 
     protected function loadEstimateData(Estimate $estimate): Estimate
     {
-        $estimate->load(['user', 'rows' => fn ($query) => $query->orderBy('order'), 'rows.inputs.user']);
+        $estimate->load([
+            'user',
+            'projectType',
+            'tags',
+            'parent',
+            'children',
+            'rows' => fn ($query) => $query->orderBy('order'),
+            'rows.inputs.user',
+        ]);
 
         if ($estimate->is_blind && $estimate->status === 'draft' && ! auth()->user()->isAdminOrManager()) {
             $estimate->rows->each(function ($row) {
@@ -134,5 +148,35 @@ class EstimateController extends Controller
         $estimate->delete();
 
         return redirect()->route('estimates.index');
+    }
+
+    public function duplicate(Estimate $estimate): RedirectResponse
+    {
+        $newEstimate = $estimate->replicate(['status', 'deleted_at']);
+        $newEstimate->status = 'draft';
+        $newEstimate->estimate_type = 'detailed';
+        $newEstimate->parent_estimate_id = $estimate->id;
+        $newEstimate->title = $estimate->title.' (Detail)';
+        $newEstimate->user_id = auth()->id();
+        $newEstimate->save();
+
+        // Copy all rows
+        foreach ($estimate->rows as $row) {
+            $newRow = $row->replicate();
+            $newRow->estimate_id = $newEstimate->id;
+            $newRow->save();
+
+            // Copy all inputs for this row
+            foreach ($row->inputs as $input) {
+                $newInput = $input->replicate();
+                $newInput->estimate_row_id = $newRow->id;
+                $newInput->save();
+            }
+        }
+
+        // Copy tags
+        $newEstimate->tags()->sync($estimate->tags->pluck('id'));
+
+        return redirect()->route('estimates.show', $newEstimate);
     }
 }

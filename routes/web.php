@@ -23,6 +23,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('estimates/archived', [EstimateController::class, 'archived'])->name('estimates.archived');
     Route::post('estimates/{id}/restore', [EstimateController::class, 'restore'])->name('estimates.restore');
+    Route::post('estimates/{estimate}/duplicate', [EstimateController::class, 'duplicate'])->name('estimates.duplicate');
     Route::resource('estimates', EstimateController::class);
     Route::get('api/estimates/{estimate}', [EstimateController::class, 'apiShow'])
         ->middleware('throttle:polling')

@@ -21,17 +21,20 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useState } from 'react';
 import { Trash2, Archive } from 'lucide-react';
 import { router } from '@inertiajs/react';
 
-export default function Index({ auth, estimates, isAdmin }) {
+export default function Index({ auth, estimates, projectTypes, isAdmin }) {
     const [open, setOpen] = useState(false);
     const isAdminOrManager = isAdmin || auth.user.isManager;
 
     const { data, setData, post, processing, errors, reset } = useForm({
         title: '',
         client_name: '',
+        estimate_type: 'detailed',
+        project_type_id: '',
     });
 
     const submit = (e) => {
@@ -101,6 +104,33 @@ export default function Index({ auth, estimates, isAdmin }) {
                                         />
                                         {errors.client_name && <div className="text-red-500 text-sm">{errors.client_name}</div>}
                                     </div>
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div className="grid gap-2">
+                                            <Label>Estimate Type</Label>
+                                            <Select value={data.estimate_type} onValueChange={(val) => setData('estimate_type', val)}>
+                                                <SelectTrigger>
+                                                    <SelectValue />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="rough">Rough Estimate</SelectItem>
+                                                    <SelectItem value="detailed">Detailed Estimate</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                        <div className="grid gap-2">
+                                            <Label>Project Type</Label>
+                                            <Select value={data.project_type_id} onValueChange={(val) => setData('project_type_id', val)}>
+                                                <SelectTrigger>
+                                                    <SelectValue placeholder="Select type..." />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    {projectTypes?.map((type) => (
+                                                        <SelectItem key={type.id} value={String(type.id)}>{type.name}</SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                    </div>
                                 </div>
                                 <DialogFooter>
                                     <Button type="submit" disabled={processing}>
@@ -123,7 +153,8 @@ export default function Index({ auth, estimates, isAdmin }) {
                                 <TableRow>
                                     <TableHead>Title</TableHead>
                                     <TableHead>Client</TableHead>
-                                    <TableHead>Created By</TableHead>
+                                    <TableHead>Type</TableHead>
+                                    <TableHead>Project</TableHead>
                                     <TableHead>Status</TableHead>
                                     <TableHead>Created At</TableHead>
                                     <TableHead className="text-right">Actions</TableHead>
@@ -132,7 +163,7 @@ export default function Index({ auth, estimates, isAdmin }) {
                             <TableBody>
                                 {estimates.length === 0 ? (
                                     <TableRow>
-                                        <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                                        <TableCell colSpan={8} className="text-center py-8 text-muted-foreground">
                                             No estimates found. Create your first one!
                                         </TableCell>
                                     </TableRow>
@@ -145,7 +176,14 @@ export default function Index({ auth, estimates, isAdmin }) {
                                                 </Link>
                                             </TableCell>
                                             <TableCell>{estimate.client_name}</TableCell>
-                                            <TableCell>{estimate.user.name}</TableCell>
+                                            <TableCell>
+                                                <Badge variant={estimate.estimate_type === 'rough' ? 'outline' : 'secondary'}>
+                                                    {estimate.estimate_type === 'rough' ? 'Rough' : 'Detailed'}
+                                                </Badge>
+                                            </TableCell>
+                                            <TableCell className="text-muted-foreground">
+                                                {estimate.project_type?.name || '-'}
+                                            </TableCell>
                                             <TableCell>
                                                 <Badge variant={estimate.status === 'finalized' ? 'default' : 'secondary'}>
                                                     {estimate.status.toUpperCase()}
