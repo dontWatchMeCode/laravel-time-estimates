@@ -52,6 +52,8 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: a
                 hourly_rate: estimate.hourly_rate,
                 buffer_factor: estimate.buffer_factor,
                 is_blind: estimate.is_blind,
+                tags: estimate.tags?.map(tag => tag.id) || [],
+                new_tag_name: '',
             });
         }
     }, [isSettingsModalOpen]);
