@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Models\Estimate;
+use App\Models\EstimateInput;
 use App\Models\EstimateRow;
+use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -635,5 +637,433 @@ class EstimateWorkflowTest extends TestCase
 
         $response->assertRedirect();
         $this->assertEquals('manager', $otherAdmin->fresh()->role);
+    }
+
+    public function test_any_authenticated_user_can_duplicate_rough_estimate()
+    {
+        $user = User::factory()->create();
+        $roughEstimate = Estimate::factory()->create(['estimate_type' => 'rough', 'title' => 'Rough Project']);
+        $row = EstimateRow::factory()->create(['estimate_id' => $roughEstimate->id, 'title' => 'Task 1']);
+        EstimateInput::factory()->create(['estimate_row_id' => $row->id, 'hours_from' => 5, 'hours_to' => 10]);
+
+        $response = $this->actingAs($user)->post("/estimates/{$roughEstimate->id}/duplicate");
+
+        $response->assertRedirect();
+        $this->assertDatabaseHas('estimates', [
+            'title' => 'Rough Project (Detail)',
+            'estimate_type' => 'detailed',
+            'user_id' => $user->id,
+            'parent_estimate_id' => $roughEstimate->id,
+            'status' => 'draft',
+        ]);
+    }
+
+    public function test_duplicate_copies_all_rows_and_inputs()
+    {
+        $user = User::factory()->create();
+        $roughEstimate = Estimate::factory()->create(['estimate_type' => 'rough']);
+        $row1 = EstimateRow::factory()->create(['estimate_id' => $roughEstimate->id, 'title' => 'Task 1']);
+        $row2 = EstimateRow::factory()->create(['estimate_id' => $roughEstimate->id, 'title' => 'Task 2']);
+
+        EstimateInput::factory()->create([
+            'estimate_row_id' => $row1->id,
+            'hours_from' => 5,
+            'hours_to' => 10,
+            'confidence' => 4,
+        ]);
+
+        EstimateInput::factory()->create([
+            'estimate_row_id' => $row2->id,
+            'hours_from' => 2,
+            'hours_to' => 4,
+            'confidence' => 3,
+        ]);
+
+        $this->actingAs($user)->post("/estimates/{$roughEstimate->id}/duplicate");
+
+        $newEstimate = Estimate::where('title', $roughEstimate->title.' (Detail)')->first();
+
+        $this->assertEquals(2, $newEstimate->rows->count());
+        $this->assertEquals('Task 1', $newEstimate->rows[0]->title);
+        $this->assertEquals('Task 2', $newEstimate->rows[1]->title);
+
+        $this->assertEquals(1, $newEstimate->rows[0]->inputs->count());
+        $this->assertEquals(5, $newEstimate->rows[0]->inputs[0]->hours_from);
+        $this->assertEquals(10, $newEstimate->rows[0]->inputs[0]->hours_to);
+        $this->assertEquals(4, $newEstimate->rows[0]->inputs[0]->confidence);
+
+        $this->assertEquals(1, $newEstimate->rows[1]->inputs->count());
+        $this->assertEquals(2, $newEstimate->rows[1]->inputs[0]->hours_from);
+        $this->assertEquals(4, $newEstimate->rows[1]->inputs[0]->hours_to);
+        $this->assertEquals(3, $newEstimate->rows[1]->inputs[0]->confidence);
+    }
+
+    public function test_duplicate_copies_tags()
+    {
+        $user = User::factory()->create();
+        $roughEstimate = Estimate::factory()->create(['estimate_type' => 'rough']);
+        $tag1 = Tag::factory()->create(['name' => 'Urgent']);
+        $tag2 = Tag::factory()->create(['name' => 'Web']);
+        $roughEstimate->tags()->attach([$tag1->id, $tag2->id]);
+
+        $this->actingAs($user)->post("/estimates/{$roughEstimate->id}/duplicate");
+
+        $newEstimate = Estimate::where('title', $roughEstimate->title.' (Detail)')->first();
+
+        $this->assertEquals(2, $newEstimate->tags->count());
+        $this->assertEquals('Urgent', $newEstimate->tags[0]->name);
+        $this->assertEquals('Web', $newEstimate->tags[1]->name);
+    }
+
+    public function test_duplicate_preserves_project_type()
+    {
+        $user = User::factory()->create();
+        $projectType = \App\Models\ProjectType::factory()->create(['name' => 'Website']);
+        $roughEstimate = Estimate::factory()->create([
+            'estimate_type' => 'rough',
+            'project_type_id' => $projectType->id,
+        ]);
+
+        $this->actingAs($user)->post("/estimates/{$roughEstimate->id}/duplicate");
+
+        $newEstimate = Estimate::where('title', $roughEstimate->title.' (Detail)')->first();
+
+        $this->assertEquals($projectType->id, $newEstimate->project_type_id);
+    }
+
+    public function test_duplicate_sets_correct_attributes()
+    {
+        $user = User::factory()->create();
+        $roughEstimate = Estimate::factory()->create([
+            'estimate_type' => 'rough',
+            'status' => 'draft',
+            'is_blind' => true,
+            'buffer_factor' => 1.5,
+            'hourly_rate' => 150,
+        ]);
+
+        $this->actingAs($user)->post("/estimates/{$roughEstimate->id}/duplicate");
+
+        $newEstimate = Estimate::where('title', $roughEstimate->title.' (Detail)')->first();
+
+        $this->assertEquals('detailed', $newEstimate->estimate_type);
+        $this->assertEquals('draft', $newEstimate->status);
+        $this->assertEquals($user->id, $newEstimate->user_id);
+        $this->assertEquals($roughEstimate->id, $newEstimate->parent_estimate_id);
+        $this->assertTrue($newEstimate->is_blind);
+        $this->assertEquals(1.5, $newEstimate->buffer_factor);
+        $this->assertEquals(150, $newEstimate->hourly_rate);
+    }
+
+    public function test_duplicate_only_works_for_rough_estimates()
+    {
+        $user = User::factory()->create();
+        $detailedEstimate = Estimate::factory()->create(['estimate_type' => 'detailed']);
+
+        $response = $this->actingAs($user)->post("/estimates/{$detailedEstimate->id}/duplicate");
+
+        $response->assertStatus(400);
+    }
+
+    public function test_guest_cannot_duplicate_estimate()
+    {
+        $roughEstimate = Estimate::factory()->create(['estimate_type' => 'rough']);
+
+        $response = $this->post("/estimates/{$roughEstimate->id}/duplicate");
+
+        $response->assertRedirect(route('login'));
+    }
+
+    public function test_duplicate_creates_new_estimates_for_different_users()
+    {
+        $user1 = User::factory()->create();
+        $user2 = User::factory()->create();
+        $roughEstimate = Estimate::factory()->create(['estimate_type' => 'rough']);
+
+        $this->actingAs($user1)->post("/estimates/{$roughEstimate->id}/duplicate");
+        $this->actingAs($user2)->post("/estimates/{$roughEstimate->id}/duplicate");
+
+        $this->assertEquals(1, Estimate::where('user_id', $user1->id)->where('estimate_type', 'detailed')->count());
+        $this->assertEquals(1, Estimate::where('user_id', $user2->id)->where('estimate_type', 'detailed')->count());
+    }
+
+    public function test_detailed_estimate_shows_parent_in_version_history()
+    {
+        $user = User::factory()->create();
+        $roughEstimate = Estimate::factory()->create([
+            'estimate_type' => 'rough',
+            'title' => 'Parent Rough Estimate',
+            'user_id' => $user->id,
+        ]);
+
+        $response = $this->actingAs($user)->post("/estimates/{$roughEstimate->id}/duplicate");
+        $detailedEstimate = Estimate::where('title', 'Parent Rough Estimate (Detail)')->first();
+
+        $response = $this->actingAs($user)->get("/estimates/{$detailedEstimate->id}");
+
+        $response->assertOk();
+        $response->assertInertia(fn ($page) => $page
+            ->has('estimate.parent')
+            ->where('estimate.parent.id', $roughEstimate->id)
+            ->where('estimate.parent.title', 'Parent Rough Estimate')
+        );
+    }
+
+    public function test_rough_estimate_shows_children_in_version_history()
+    {
+        $user = User::factory()->create();
+        $roughEstimate = Estimate::factory()->create([
+            'estimate_type' => 'rough',
+            'title' => 'Main Rough Estimate',
+            'user_id' => $user->id,
+        ]);
+
+        $this->actingAs($user)->post("/estimates/{$roughEstimate->id}/duplicate");
+        $this->actingAs($user)->post("/estimates/{$roughEstimate->id}/duplicate");
+
+        $response = $this->actingAs($user)->get("/estimates/{$roughEstimate->id}");
+
+        $response->assertOk();
+        $response->assertInertia(fn ($page) => $page
+            ->has('estimate.children')
+            ->where('estimate.children', fn ($children) => count($children) === 2)
+        );
+    }
+
+    public function test_soft_deleted_parent_is_not_shown()
+    {
+        $user = User::factory()->create();
+        $roughEstimate = Estimate::factory()->create([
+            'estimate_type' => 'rough',
+            'title' => 'Deleted Parent',
+        ]);
+
+        $this->actingAs($user)->post("/estimates/{$roughEstimate->id}/duplicate");
+        $detailedEstimate = Estimate::where('title', 'Deleted Parent (Detail)')->first();
+
+        $roughEstimate->delete();
+
+        $response = $this->actingAs($user)->get("/estimates/{$detailedEstimate->id}");
+
+        $response->assertOk();
+        $response->assertInertia(fn ($page) => $page
+            ->where('estimate.parent', null)
+        );
+    }
+
+    public function test_soft_deleted_children_are_not_shown()
+    {
+        $user = User::factory()->create();
+        $roughEstimate = Estimate::factory()->create([
+            'estimate_type' => 'rough',
+            'user_id' => $user->id,
+        ]);
+
+        $this->actingAs($user)->post("/estimates/{$roughEstimate->id}/duplicate");
+        $this->actingAs($user)->post("/estimates/{$roughEstimate->id}/duplicate");
+
+        $children = $roughEstimate->fresh()->children;
+        $child1 = $children[0];
+        $child2 = $children[1];
+
+        $child1->delete();
+
+        $response = $this->actingAs($user)->get("/estimates/{$roughEstimate->id}");
+
+        $response->assertOk();
+        $response->assertInertia(fn ($page) => $page
+            ->has('estimate.children')
+            ->where('estimate.children', fn ($children) => count($children) === 1 && $children[0]['id'] === $child2->id)
+        );
+    }
+
+    public function test_version_history_loads_without_parent_or_children()
+    {
+        $user = User::factory()->create();
+        $standaloneEstimate = Estimate::factory()->create([
+            'estimate_type' => 'detailed',
+            'title' => 'Standalone Estimate',
+            'parent_estimate_id' => null,
+            'user_id' => $user->id,
+        ]);
+
+        $response = $this->actingAs($user)->get("/estimates/{$standaloneEstimate->id}");
+
+        $response->assertOk();
+        $response->assertInertia(fn ($page) => $page
+            ->where('estimate.parent', null)
+            ->where('estimate.children', fn ($children) => count($children) === 0)
+        );
+    }
+
+    public function test_user_can_view_other_users_parent_estimate()
+    {
+        $user1 = User::factory()->create();
+        $user2 = User::factory()->create();
+
+        $roughEstimate = Estimate::factory()->create([
+            'estimate_type' => 'rough',
+            'user_id' => $user1->id,
+        ]);
+
+        $this->actingAs($user1)->post("/estimates/{$roughEstimate->id}/duplicate");
+        $detailedEstimate = Estimate::where('title', $roughEstimate->title.' (Detail)')->first();
+
+        $response = $this->actingAs($user2)->get("/estimates/{$detailedEstimate->id}");
+
+        $response->assertOk();
+        $response->assertInertia(fn ($page) => $page
+            ->has('estimate.parent')
+            ->where('estimate.parent.id', $roughEstimate->id)
+        );
+    }
+
+    public function test_user_can_create_tag()
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->post('/tags', [
+            'name' => 'New Tag',
+        ]);
+
+        $response->assertJsonStructure(['tag']);
+        $this->assertDatabaseHas('tags', [
+            'name' => 'New Tag',
+        ]);
+    }
+
+    public function test_guest_cannot_create_tag()
+    {
+        $response = $this->post('/tags', [
+            'name' => 'Guest Tag',
+        ]);
+
+        $response->assertRedirect(route('login'));
+        $this->assertDatabaseMissing('tags', [
+            'name' => 'Guest Tag',
+        ]);
+    }
+
+    public function test_tag_name_must_be_unique()
+    {
+        $user = User::factory()->create();
+        \App\Models\Tag::factory()->create(['name' => 'Existing Tag']);
+
+        $response = $this->actingAs($user)->post('/tags', [
+            'name' => 'Existing Tag',
+        ]);
+
+        $response->assertSessionHasErrors(['name']);
+    }
+
+    public function test_user_can_add_tags_to_estimate()
+    {
+        $user = User::factory()->create();
+        $estimate = Estimate::factory()->create(['user_id' => $user->id]);
+        $tag1 = \App\Models\Tag::factory()->create(['name' => 'Tag 1']);
+        $tag2 = \App\Models\Tag::factory()->create(['name' => 'Tag 2']);
+
+        $response = $this->actingAs($user)->patch("/estimates/{$estimate->id}", [
+            'tags' => [$tag1->id, $tag2->id],
+        ]);
+
+        $response->assertRedirect();
+        $this->assertDatabaseHas('estimate_tag', [
+            'estimate_id' => $estimate->id,
+            'tag_id' => $tag1->id,
+        ]);
+        $this->assertDatabaseHas('estimate_tag', [
+            'estimate_id' => $estimate->id,
+            'tag_id' => $tag2->id,
+        ]);
+    }
+
+    public function test_user_can_remove_tags_from_estimate()
+    {
+        $user = User::factory()->create();
+        $estimate = Estimate::factory()->create(['user_id' => $user->id]);
+        $tag1 = \App\Models\Tag::factory()->create(['name' => 'Tag 1']);
+        $tag2 = \App\Models\Tag::factory()->create(['name' => 'Tag 2']);
+        $estimate->tags()->attach([$tag1->id, $tag2->id]);
+
+        $response = $this->actingAs($user)->patch("/estimates/{$estimate->id}", [
+            'tags' => [$tag1->id],
+        ]);
+
+        $response->assertRedirect();
+        $this->assertDatabaseHas('estimate_tag', [
+            'estimate_id' => $estimate->id,
+            'tag_id' => $tag1->id,
+        ]);
+        $this->assertDatabaseMissing('estimate_tag', [
+            'estimate_id' => $estimate->id,
+            'tag_id' => $tag2->id,
+        ]);
+    }
+
+    public function test_tags_are_loaded_on_estimate_page()
+    {
+        $user = User::factory()->create();
+        $estimate = Estimate::factory()->create();
+        $tag = \App\Models\Tag::factory()->create(['name' => 'Test Tag']);
+        $estimate->tags()->attach($tag->id);
+
+        $response = $this->actingAs($user)->get("/estimates/{$estimate->id}");
+
+        $response->assertOk();
+        $response->assertInertia(fn ($page) => $page
+            ->has('estimate.tags')
+            ->where('estimate.tags.0.name', 'Test Tag')
+        );
+    }
+
+    public function test_all_tags_are_loaded_on_estimate_page()
+    {
+        $user = User::factory()->create();
+        $estimate = Estimate::factory()->create();
+        \App\Models\Tag::factory()->count(3)->create();
+
+        $response = $this->actingAs($user)->get("/estimates/{$estimate->id}");
+
+        $response->assertOk();
+        $response->assertInertia(fn ($page) => $page
+            ->has('tags')
+            ->where('tags', fn ($tags) => count($tags) === 3)
+        );
+    }
+
+    public function test_member_cannot_modify_tags_on_finalized_estimate()
+    {
+        $member = User::factory()->create();
+        $estimate = Estimate::factory()->create(['user_id' => $member->id, 'status' => 'finalized']);
+        $tag = \App\Models\Tag::factory()->create();
+
+        $response = $this->actingAs($member)->patch("/estimates/{$estimate->id}", [
+            'tags' => [$tag->id],
+        ]);
+
+        $response->assertStatus(403);
+        $this->assertDatabaseMissing('estimate_tag', [
+            'estimate_id' => $estimate->id,
+            'tag_id' => $tag->id,
+        ]);
+    }
+
+    public function test_admin_can_modify_tags_on_finalized_estimate()
+    {
+        $adminEmail = config('estimates.admin_email');
+        $admin = User::factory()->create(['email' => $adminEmail, 'role' => 'admin']);
+        $estimate = Estimate::factory()->create(['status' => 'finalized']);
+        $tag = \App\Models\Tag::factory()->create();
+
+        $response = $this->actingAs($admin)->patch("/estimates/{$estimate->id}", [
+            'tags' => [$tag->id],
+        ]);
+
+        $response->assertRedirect();
+        $this->assertDatabaseHas('estimate_tag', [
+            'estimate_id' => $estimate->id,
+            'tag_id' => $tag->id,
+        ]);
     }
 }

@@ -30,6 +30,8 @@ class UpdateEstimateRequest extends FormRequest
             'is_blind' => ['sometimes', 'required', 'boolean'],
             'buffer_factor' => ['sometimes', 'required', 'numeric', 'min:1'],
             'hourly_rate' => ['sometimes', 'required', 'numeric', 'min:0'],
+            'tags' => ['sometimes', 'array'],
+            'tags.*' => ['integer', 'exists:tags,id'],
         ];
     }
 }

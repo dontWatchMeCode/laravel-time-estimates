@@ -63,6 +63,7 @@ class EstimateController extends Controller
         return Inertia::render('Estimates/Show', [
             'estimate' => $this->loadEstimateData($estimate),
             'projectTypes' => ProjectType::orderBy('name')->get(),
+            'tags' => \App\Models\Tag::orderBy('name')->get(),
             'isAdmin' => auth()->user()->isAdminOrManager(),
         ]);
     }
@@ -80,8 +81,8 @@ class EstimateController extends Controller
             'user',
             'projectType',
             'tags',
-            'parent',
-            'children',
+            'parent' => fn ($query) => $query->withoutTrashed(),
+            'children' => fn ($query) => $query->withoutTrashed(),
             'rows' => fn ($query) => $query->orderBy('order'),
             'rows.inputs.user',
         ]);
@@ -132,6 +133,10 @@ class EstimateController extends Controller
 
         $estimate->update($validated);
 
+        if ($request->has('tags')) {
+            $estimate->tags()->sync($request->input('tags'));
+        }
+
         return back();
     }
 
@@ -152,6 +157,10 @@ class EstimateController extends Controller
 
     public function duplicate(Estimate $estimate): RedirectResponse
     {
+        if (! $estimate->isRough()) {
+            abort(400, 'Only rough estimates can be converted to detailed estimates.');
+        }
+
         $newEstimate = $estimate->replicate(['status', 'deleted_at']);
         $newEstimate->status = 'draft';
         $newEstimate->estimate_type = 'detailed';

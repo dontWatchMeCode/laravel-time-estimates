@@ -14,11 +14,11 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, useMemo, useEffect } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { Pencil, Trash2, RotateCcw, Settings, Eye, EyeOff, ArrowUp, ArrowDown, ChevronDown, ArrowLeft } from 'lucide-react';
+import { Pencil, Trash2, RotateCcw, Settings, Eye, EyeOff, ArrowUp, ArrowDown, ChevronDown, ArrowLeft, Copy, GitBranch, X, Plus, Tag as TagIcon } from 'lucide-react';
 import axios from 'axios';
 import { cn } from '@/lib/utils';
 
-export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
+export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: availableTags }) {
     const queryClient = useQueryClient();
     const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
     const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
@@ -88,6 +88,8 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
         hourly_rate: estimate.hourly_rate,
         buffer_factor: estimate.buffer_factor,
         is_blind: estimate.is_blind,
+        tags: estimate.tags?.map(tag => tag.id) || [],
+        new_tag_name: '',
     });
 
     const stats = useMemo(() => {
@@ -169,6 +171,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
             onSuccess: () => {
                 setIsSettingsModalOpen(false);
                 queryClient.invalidateQueries(['estimate', estimate.id]);
+                settingsForm.setData('new_tag_name', '');
             },
         });
     };
@@ -189,6 +192,26 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
         }).then(() => {
             queryClient.invalidateQueries(['estimate', estimate.id]);
         });
+    };
+
+    const handleConvertToDetailed = () => {
+        if (confirm('Convert this rough estimate to a detailed estimate? This will create a new detailed estimate with all tasks and inputs copied over.')) {
+            router.post(route('estimates.duplicate', estimate.id), {}, {
+                preserveScroll: true,
+            });
+        }
+    };
+
+    const handleAddNewTag = async (tagName) => {
+        try {
+            const response = await axios.post(route('tags.store'), { name: tagName });
+            const newTag = response.data.tag;
+            settingsForm.setData('new_tag_name', '');
+            settingsForm.setData('tags', [...(settingsForm.data.tags || []), newTag.id]);
+            queryClient.invalidateQueries(['estimate', estimate.id]);
+        } catch (error) {
+            console.error('Failed to create tag:', error);
+        }
     };
 
     return (
@@ -212,6 +235,18 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                                 </Badge>
                             </div>
                             <p className="text-sm text-muted-foreground">Client: {estimate.client_name}</p>
+                            {estimate.tags && estimate.tags.length > 0 && (
+                                <div className="flex items-center gap-2 flex-wrap mt-2">
+                                    <TagIcon className="h-3 w-3 text-muted-foreground" />
+                                    <div className="flex gap-1.5 flex-wrap">
+                                        {estimate.tags.map(tag => (
+                                            <Badge key={tag.id} variant="secondary" className="text-[10px]">
+                                                {tag.name}
+                                            </Badge>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
                         </div>
                     </div>
                     <div className="flex gap-2">
@@ -282,6 +317,54 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                                                     />
                                                 </div>
                                             )}
+                                            <div className="grid gap-3">
+                                                <Label>Tags</Label>
+                                                <div className="flex flex-wrap gap-2">
+                                                    {availableTags?.map(tag => (
+                                                        <Badge
+                                                            key={tag.id}
+                                                            variant={settingsForm.data.tags.includes(tag.id) ? 'default' : 'outline'}
+                                                            className="cursor-pointer transition-colors hover:bg-primary/80"
+                                                            onClick={() => {
+                                                                const currentTags = settingsForm.data.tags || [];
+                                                                if (currentTags.includes(tag.id)) {
+                                                                    settingsForm.setData('tags', currentTags.filter(id => id !== tag.id));
+                                                                } else {
+                                                                    settingsForm.setData('tags', [...currentTags, tag.id]);
+                                                                }
+                                                            }}
+                                                        >
+                                                            {settingsForm.data.tags.includes(tag.id) && <X className="h-3 w-3 mr-1" />}
+                                                            {tag.name}
+                                                        </Badge>
+                                                    ))}
+                                                </div>
+                                                {settingsForm.data.tags && settingsForm.data.tags.length === 0 && (
+                                                    <p className="text-xs text-muted-foreground">No tags selected</p>
+                                                )}
+                                                <div className="flex gap-2">
+                                                    <Input
+                                                        placeholder="Create new tag..."
+                                                        value={settingsForm.data.new_tag_name}
+                                                        onChange={(e) => settingsForm.setData('new_tag_name', e.target.value)}
+                                                        onKeyPress={(e) => {
+                                                            if (e.key === 'Enter' && settingsForm.data.new_tag_name.trim()) {
+                                                                e.preventDefault();
+                                                                handleAddNewTag(settingsForm.data.new_tag_name.trim());
+                                                            }
+                                                        }}
+                                                    />
+                                                    <Button
+                                                        type="button"
+                                                        variant="outline"
+                                                        size="icon"
+                                                        onClick={() => settingsForm.data.new_tag_name.trim() && handleAddNewTag(settingsForm.data.new_tag_name.trim())}
+                                                        disabled={!settingsForm.data.new_tag_name.trim()}
+                                                    >
+                                                        <Plus className="h-4 w-4" />
+                                                    </Button>
+                                                </div>
+                                            </div>
                                         </div>
                                         <DialogFooter>
                                             <Button type="submit" disabled={settingsForm.processing}>Save Settings</Button>
@@ -318,6 +401,12 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                                 </DialogFooter>
                             </DialogContent>
                         </Dialog>
+                        {estimate.estimate_type === 'rough' && (
+                            <Button variant="outline" onClick={handleConvertToDetailed}>
+                                <Copy className="h-4 w-4 mr-2" />
+                                Convert to Detailed
+                            </Button>
+                        )}
                         {isAdminOrManager && (
                             estimate.status === 'draft' ? (
                                 <Button variant="outline" onClick={handleFinalize} disabled={finalizeForm.processing}>
@@ -376,6 +465,78 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin }) {
                                 </CardContent>
                             </Card>
                         </div>
+                    )}
+
+                    {(estimate.parent || estimate.children?.length > 0) && (
+                        <Card className="bg-card border-border">
+                            <CardHeader>
+                                <CardTitle className="text-base font-medium flex items-center gap-2">
+                                    <GitBranch className="h-4 w-4 text-muted-foreground" />
+                                    Version History
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <div className="space-y-4">
+                                    {estimate.parent && (
+                                        <div className="flex items-start gap-3 p-3 rounded-lg bg-secondary/30 border border-border/50">
+                                            <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center text-xs font-bold text-muted-foreground">
+                                                R
+                                            </div>
+                                            <div className="flex-1">
+                                                <div className="flex items-center gap-2 mb-1">
+                                                    <span className="text-sm font-semibold text-foreground">Parent: {estimate.parent.title}</span>
+                                                    <Badge variant="secondary" className="text-[10px]">Rough</Badge>
+                                                </div>
+                                                <div className="text-xs text-muted-foreground mb-2">
+                                                    By {estimate.parent.user?.name} • {new Date(estimate.parent.created_at).toLocaleDateString()}
+                                                </div>
+                                                <Link
+                                                    href={route('estimates.show', estimate.parent.id)}
+                                                    className="text-xs text-primary hover:underline"
+                                                >
+                                                    View Original Estimate →
+                                                </Link>
+                                            </div>
+                                        </div>
+                                    )}
+
+                                    {estimate.children?.length > 0 && (
+                                        <div>
+                                            <div className="text-xs font-semibold text-muted-foreground uppercase mb-2">
+                                                Detailed Versions ({estimate.children.length})
+                                            </div>
+                                            <div className="space-y-2">
+                                                {estimate.children.map((child) => (
+                                                    <div key={child.id} className="flex items-start gap-3 p-3 rounded-lg bg-blue-50/50 dark:bg-blue-950/20 border border-blue-100 dark:border-blue-900/30">
+                                                        <div className="h-8 w-8 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center text-xs font-bold text-blue-700 dark:text-blue-300">
+                                                            D
+                                                        </div>
+                                                        <div className="flex-1">
+                                                            <div className="flex items-center gap-2 mb-1">
+                                                                <span className="text-sm font-semibold text-foreground">{child.title}</span>
+                                                                <Badge variant="secondary" className="text-[10px]">Detailed</Badge>
+                                                                {child.status === 'finalized' && (
+                                                                    <Badge className="text-[10px]">Finalized</Badge>
+                                                                )}
+                                                            </div>
+                                                            <div className="text-xs text-muted-foreground mb-2">
+                                                                By {child.user?.name} • {new Date(child.created_at).toLocaleDateString()}
+                                                            </div>
+                                                            <Link
+                                                                href={route('estimates.show', child.id)}
+                                                                className="text-xs text-primary hover:underline"
+                                                            >
+                                                                View Detailed Estimate →
+                                                            </Link>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            </CardContent>
+                        </Card>
                     )}
 
                     <div className="bg-card overflow-hidden shadow-sm sm:rounded-lg p-6 border border-border">

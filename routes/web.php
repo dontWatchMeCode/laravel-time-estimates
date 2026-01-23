@@ -5,6 +5,7 @@ use App\Http\Controllers\EstimateController;
 use App\Http\Controllers\InputController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RowController;
+use App\Http\Controllers\TagController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -32,6 +33,7 @@ Route::middleware('auth')->group(function () {
     Route::resource('rows', RowController::class)->only(['store', 'update', 'destroy']);
     Route::post('inputs', [InputController::class, 'store'])->name('inputs.store');
     Route::delete('inputs/{estimateRow}', [InputController::class, 'destroy'])->name('inputs.destroy');
+    Route::post('tags', [TagController::class, 'store'])->name('tags.store');
 
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('users', UserController::class)->only(['index', 'store', 'update', 'destroy']);

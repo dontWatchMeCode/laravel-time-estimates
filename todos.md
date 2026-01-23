@@ -5,12 +5,12 @@
 | Phase | Status | Progress | Commit |
 |-------|--------|----------|--------|
 | **Phase 1: Core Workflow** | ✅ Complete | 100% | `86ba4d2` |
-| **Phase 2: Knowledge Base** | 🔄 In Progress | 40% | - |
+| **Phase 2: Knowledge Base** | 🔄 In Progress | 65% | - |
 | **Phase 3: Collaboration** | ⏳ Pending | 0% | - |
 | **Phase 4: Polish** | ⏳ Pending | 0% | - |
 
 **Last Updated:** 2026-01-23
-**Tests Status:** 82 passing ✅
+**Tests Status:** 105 passing ✅
 
 ---
 
@@ -18,10 +18,10 @@
 
 Choose one to start:
 
-1. **"Convert to Detailed" Button** (30 min) - Add UI button for existing backend feature
-2. **Tag Management UI** (1 hour) - Add/remove tags on estimate detail page
-3. **Similar Projects Search** (2-3 hours) - Full search + filter + display functionality
-4. **Admin Project Type CRUD** (1 hour) - Manage project types from admin panel
+1. **Similar Projects Search** (2-3 hours) - Full search + filter + display functionality
+2. **Admin Project Type CRUD** (1 hour) - Manage project types from admin panel
+3. **Similar Projects Import** (1-2 hours) - Import rows from similar estimates
+4. **Tag Filter on Index** (30 min) - Filter estimates by tags on index page
 
 ---
 
@@ -40,14 +40,20 @@ Choose one to start:
   - **Functionality:** Copies all rows, inputs, and tags to new detailed estimate
 
 ### Frontend & UI
-- [x] Add estimate type selector when creating new estimate (Grobschätzung / Schätzung)
-  - **Location:** `Estimates/Index.jsx` - Create dialog
+ - [x] Add estimate type selector when creating new estimate (Grobschätzung / Schätzung)
+   - **Location:** `Estimates/Index.jsx` - Create dialog
 - [x] Visual badge to distinguish rough vs. detailed estimates in list view
   - **Location:** `Estimates/Index.jsx` - Table column
-- [ ] **TODO:** Add "Convert to detailed estimate" button on rough estimates
-  - Backend exists, just needs button in `Estimates/Show.jsx`
-  - Only show for rough estimates: `{estimate.estimate_type === 'rough' && ...}`
-- [ ] **TODO:** Show version history/lineage on estimate detail page
+- [x] Add "Convert to Detailed" button on rough estimate detail page
+  - **Location:** `Estimates/Show.jsx` - Header actions
+  - Only shows for rough estimates
+  - Calls `POST /estimates/{estimate}/duplicate` route
+  - **Security:** Backend validates only rough estimates can be converted
+- [x] Show version history/lineage on estimate detail page
+  - **Location:** `Estimates/Show.jsx` - Version History card
+  - Displays parent estimate (for detailed estimates)
+  - Displays children estimates (for rough estimates)
+  - **Security:** Filters out soft-deleted estimates from parent/children
   - Display `estimate.parent` and `estimate.children` relationships
 
 ---
@@ -80,6 +86,8 @@ Choose one to start:
 ### Frontend & UI
 - [x] Add project type selector to estimate creation dialog
   - **Location:** `Estimates/Index.jsx`
+- [x] Add "Convert to Detailed" button on rough estimate detail page
+  - **Location:** `Estimates/Show.jsx` - Header actions
 - [ ] **TODO:** Add sidebar/panel on estimate detail page: "Similar Projects"
   - **Location:** Add to `Estimates/Show.jsx`
   - **Position:** Right sidebar or collapsible section
@@ -91,9 +99,11 @@ Choose one to start:
 - [ ] **TODO:** Display search results with key info
   - Show: title, client, project type, total hours, created date
   - Clickable to navigate to estimate
-- [ ] **TODO:** Add tag management UI (add/remove tags on estimates)
-  - **Location:** Add to `Estimates/Show.jsx` settings section
-  - Use multi-select or tag input component
+- [x] **TODO:** Add tag management UI (add/remove tags on estimates)
+  - **Location:** `Estimates/Show.jsx` - Settings modal
+  - Display existing tags in header with badges
+  - Tag selection in settings modal (click to toggle)
+  - Create new tags inline via input field
   - Save via PATCH `/estimates/{id}` with `tags: [1, 2, 3]`
 
 ### Import Functionality
@@ -387,8 +397,10 @@ EstimateInput
 ## 📝 Testing Checklist
 
 - [x] Phase 1: All core tests passing (82/82)
+- [x] Phase 2: Duplicate/convert functionality tests (8 tests)
+- [x] Phase 2: Version history tests (6 tests)
+- [x] Phase 2: Tag management tests (9 tests)
 - [ ] Phase 2: Search functionality tests
-- [ ] Phase 2: Tag management tests
 - [ ] Phase 2: Import functionality tests
 - [ ] Phase 3: Assignment relationship tests
 - [ ] Phase 3: Permission tests (who can assign)
