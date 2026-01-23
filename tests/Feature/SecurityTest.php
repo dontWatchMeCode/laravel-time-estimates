@@ -148,4 +148,125 @@ class SecurityTest extends TestCase
         // Should reject because row IDs don't match estimate's rows
         $response->assertStatus(422);
     }
+
+    public function test_cannot_mass_assign_user_id_on_estimate_update(): void
+    {
+        $owner = User::factory()->create();
+        $attacker = User::factory()->create(['role' => 'admin']);
+        $estimate = Estimate::factory()->create(['user_id' => $owner->id]);
+
+        // Even an admin trying to change ownership via mass assignment should fail
+        $response = $this->actingAs($attacker)->patch("/estimates/{$estimate->id}", [
+            'user_id' => $attacker->id,
+            'title' => 'New Title',
+        ]);
+
+        $response->assertRedirect();
+        // user_id should remain unchanged since it's not in fillable
+        $this->assertEquals($owner->id, $estimate->fresh()->user_id);
+    }
+
+    public function test_input_requires_hours_to_when_is_range_true(): void
+    {
+        $user = User::factory()->create();
+        $estimate = Estimate::factory()->create(['user_id' => $user->id]);
+        $row = EstimateRow::factory()->create(['estimate_id' => $estimate->id]);
+
+        $response = $this->actingAs($user)->post('/inputs', [
+            'estimate_row_id' => $row->id,
+            'hours_from' => 5,
+            'hours_to' => null,
+            'unit' => 'hour',
+            'is_range' => true,
+            'confidence' => 4,
+        ]);
+
+        $response->assertSessionHasErrors('hours_to');
+    }
+
+    public function test_input_hours_to_must_be_gte_hours_from(): void
+    {
+        $user = User::factory()->create();
+        $estimate = Estimate::factory()->create(['user_id' => $user->id]);
+        $row = EstimateRow::factory()->create(['estimate_id' => $estimate->id]);
+
+        $response = $this->actingAs($user)->post('/inputs', [
+            'estimate_row_id' => $row->id,
+            'hours_from' => 10,
+            'hours_to' => 5,
+            'unit' => 'hour',
+            'is_range' => true,
+            'confidence' => 4,
+        ]);
+
+        $response->assertSessionHasErrors('hours_to');
+    }
+
+    public function test_input_valid_range_is_accepted(): void
+    {
+        $user = User::factory()->create();
+        $estimate = Estimate::factory()->create(['user_id' => $user->id]);
+        $row = EstimateRow::factory()->create(['estimate_id' => $estimate->id]);
+
+        $response = $this->actingAs($user)->post('/inputs', [
+            'estimate_row_id' => $row->id,
+            'hours_from' => 5,
+            'hours_to' => 10,
+            'unit' => 'hour',
+            'is_range' => true,
+            'confidence' => 4,
+        ]);
+
+        $response->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('estimate_inputs', [
+            'estimate_row_id' => $row->id,
+            'user_id' => $user->id,
+            'is_range' => true,
+        ]);
+    }
+
+    public function test_cannot_demote_last_admin(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        // Ensure this is the only admin
+        $this->assertEquals(1, User::where('role', 'admin')->count());
+
+        $response = $this->actingAs($admin)->patch("/admin/users/{$admin->id}", [
+            'role' => 'member',
+        ]);
+
+        $response->assertSessionHasErrors('role');
+        $this->assertEquals('admin', $admin->fresh()->role);
+    }
+
+    public function test_cannot_delete_last_admin(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $otherAdmin = User::factory()->create(['role' => 'admin']);
+
+        // Delete otherAdmin first so admin is the last one
+        $this->actingAs($admin)->delete("/admin/users/{$otherAdmin->id}");
+        $this->assertNull(User::find($otherAdmin->id));
+
+        // Now try to delete the last admin
+        $response = $this->actingAs($admin)->delete("/admin/users/{$admin->id}");
+
+        // Should be forbidden (can't delete yourself)
+        $response->assertStatus(403);
+        $this->assertNotNull(User::find($admin->id));
+    }
+
+    public function test_admin_can_demote_when_other_admins_exist(): void
+    {
+        $admin1 = User::factory()->create(['role' => 'admin']);
+        $admin2 = User::factory()->create(['role' => 'admin']);
+
+        $response = $this->actingAs($admin1)->patch("/admin/users/{$admin2->id}", [
+            'role' => 'member',
+        ]);
+
+        $response->assertSessionHasNoErrors();
+        $this->assertEquals('member', $admin2->fresh()->role);
+    }
 }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Inertia\Inertia;
@@ -67,14 +68,32 @@ class UserController extends Controller
 
         // Prevent demoting the last admin (check both role-based and email-based admins)
         if ($request->has('role') && $request->role !== 'admin' && $user->isAdmin()) {
-            $adminCount = User::where('role', 'admin')->count();
-            $hasEmailAdmin = User::where('email', config('estimates.admin_email'))
-                ->where('id', '!=', $user->id)
-                ->exists();
+            $error = DB::transaction(function () use ($user, $request) {
+                $adminCount = User::where('role', 'admin')->lockForUpdate()->count();
+                $hasEmailAdmin = User::where('email', config('estimates.admin_email'))
+                    ->where('id', '!=', $user->id)
+                    ->exists();
 
-            if ($adminCount <= 1 && ! $hasEmailAdmin) {
-                return back()->withErrors(['role' => 'Cannot demote the last admin user.']);
+                if ($adminCount <= 1 && ! $hasEmailAdmin) {
+                    return 'Cannot demote the last admin user.';
+                }
+
+                $user->role = $request->role;
+                $user->save();
+
+                return null;
+            });
+
+            if ($error) {
+                return back()->withErrors(['role' => $error]);
             }
+
+            if ($request->has('is_active')) {
+                $user->is_active = $request->boolean('is_active');
+                $user->save();
+            }
+
+            return back();
         }
 
         if ($request->has('is_active')) {
@@ -99,16 +118,22 @@ class UserController extends Controller
             abort(403, 'You cannot delete yourself.');
         }
 
-        // Prevent deleting the last admin
+        // Prevent deleting the last admin (with locking to prevent race conditions)
         if ($user->isAdmin()) {
-            $adminCount = User::where('role', 'admin')->count();
-            $hasOtherEmailAdmin = User::where('email', config('estimates.admin_email'))
-                ->where('id', '!=', $user->id)
-                ->exists();
+            DB::transaction(function () use ($user) {
+                $adminCount = User::where('role', 'admin')->lockForUpdate()->count();
+                $hasOtherEmailAdmin = User::where('email', config('estimates.admin_email'))
+                    ->where('id', '!=', $user->id)
+                    ->exists();
 
-            if ($adminCount <= 1 && ! $hasOtherEmailAdmin) {
-                abort(403, 'Cannot delete the last admin user.');
-            }
+                if ($adminCount <= 1 && ! $hasOtherEmailAdmin) {
+                    abort(403, 'Cannot delete the last admin user.');
+                }
+
+                $user->delete();
+            });
+
+            return back();
         }
 
         $user->delete();

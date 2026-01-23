@@ -14,7 +14,6 @@ class Estimate extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'user_id',
         'title',
         'client_name',
         'status',
