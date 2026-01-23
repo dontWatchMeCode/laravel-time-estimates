@@ -1,170 +1,406 @@
-# Feature Roadmap
+# Feature Roadmap - Laravel Time Estimates
 
-## Status: Phase 1 Complete ✅
+## 📊 Overall Progress
+
+| Phase | Status | Progress | Commit |
+|-------|--------|----------|--------|
+| **Phase 1: Core Workflow** | ✅ Complete | 100% | `86ba4d2` |
+| **Phase 2: Knowledge Base** | 🔄 In Progress | 40% | - |
+| **Phase 3: Collaboration** | ⏳ Pending | 0% | - |
+| **Phase 4: Polish** | ⏳ Pending | 0% | - |
 
 **Last Updated:** 2026-01-23
-**Current Commit:** `86ba4d2` - Phase 1: Project types, estimate types, and tags system
+**Tests Status:** 82 passing ✅
 
 ---
 
-## 1. Workflow: Grob- vs. Feinschätzung (Rough vs. Detailed Estimates)
+## 🎯 Next Immediate Actions
 
-### Database & Backend
+Choose one to start:
+
+1. **"Convert to Detailed" Button** (30 min) - Add UI button for existing backend feature
+2. **Tag Management UI** (1 hour) - Add/remove tags on estimate detail page
+3. **Similar Projects Search** (2-3 hours) - Full search + filter + display functionality
+4. **Admin Project Type CRUD** (1 hour) - Manage project types from admin panel
+
+---
+
+## 1. ✅ Workflow: Rough vs. Detailed Estimates (Phase 1)
+
+**Status:** COMPLETE
+
+### Database & Backend ✅
 - [x] Add `estimate_type` field to estimates table (enum: `rough`, `detailed`)
 - [x] Add `parent_estimate_id` field for versioning/inheritance (nullable, references estimates)
 - [x] Create migration for new fields
 - [x] Update Estimate model with new relationships (`parent()`, `children()`)
-- [x] Add duplicate() method to convert rough → detailed estimate
+- [x] Add `duplicate()` method to convert rough → detailed estimate
+  - **Location:** `EstimateController::duplicate()` (line 142)
+  - **Route:** `POST /estimates/{estimate}/duplicate`
+  - **Functionality:** Copies all rows, inputs, and tags to new detailed estimate
 
 ### Frontend & UI
 - [x] Add estimate type selector when creating new estimate (Grobschätzung / Schätzung)
+  - **Location:** `Estimates/Index.jsx` - Create dialog
 - [x] Visual badge to distinguish rough vs. detailed estimates in list view
-- [ ] Add "Convert to detailed estimate" button on rough estimates
-  - Backend method exists, needs frontend button
-- [ ] Show version history/lineage on estimate detail page
+  - **Location:** `Estimates/Index.jsx` - Table column
+- [ ] **TODO:** Add "Convert to detailed estimate" button on rough estimates
+  - Backend exists, just needs button in `Estimates/Show.jsx`
+  - Only show for rough estimates: `{estimate.estimate_type === 'rough' && ...}`
+- [ ] **TODO:** Show version history/lineage on estimate detail page
+  - Display `estimate.parent` and `estimate.children` relationships
 
 ---
 
-## 2. Knowledge Base & Similar Projects Search
+## 2. 🔄 Knowledge Base & Similar Projects Search (Phase 2)
+
+**Status:** 40% Complete
 
 ### Database & Backend
 - [x] Create `project_types` table (id, name, slug, created_at)
 - [x] Add `project_type_id` foreign key to estimates table
 - [x] Create ProjectType model with relationship to Estimate
 - [x] Seed default project types (Website Relaunch, TYPO3 Upgrade, Web Application, etc.)
-- [ ] Add admin UI to manage project types
+  - **Run:** `php artisan db:seed --class=ProjectTypeSeeder`
 - [x] Add `tags` system for estimates
   - [x] Create `tags` table (id, name, slug)
   - [x] Create `estimate_tag` pivot table
-- [ ] Create search endpoint for similar projects
-  - Search across: title, client_name, project_type, tags
-  - Sort by: newest first (created_at DESC)
-  - Filter by: project_type, tags
+  - [x] Tag & Estimate models have `belongsToMany` relationship
+- [ ] **TODO:** Add admin UI to manage project types
+  - Create `Admin/ProjectTypeController`
+  - Add routes: `Route::resource('admin.project-types')`
+  - Create `Admin/ProjectTypes/Index.jsx` for CRUD
+- [ ] **TODO:** Create search endpoint for similar projects
+  - **Endpoint:** `GET /api/estimates/search`
+  - **Parameters:** `?q=query&project_type_id=1&tags[]=2&tags[]=3`
+  - **Search fields:** title, client_name
+  - **Filters:** project_type, tags
+  - **Sort:** newest first (created_at DESC)
 
 ### Frontend & UI
-- [ ] Add sidebar/panel on estimate detail page: "Similar Projects"
-- [ ] Implement search bar with filters (project type, tags)
-- [ ] Display search results with key info (title, client, hours, date)
-- [x] Add project type selector to estimate creation/settings
-- [ ] Add tag management UI (add/remove tags on estimates)
+- [x] Add project type selector to estimate creation dialog
+  - **Location:** `Estimates/Index.jsx`
+- [ ] **TODO:** Add sidebar/panel on estimate detail page: "Similar Projects"
+  - **Location:** Add to `Estimates/Show.jsx`
+  - **Position:** Right sidebar or collapsible section
+  - **Auto-search:** Based on current estimate's project type and tags
+- [ ] **TODO:** Implement search bar with filters (project type, tags)
+  - Filter by project type dropdown
+  - Filter by tags (multi-select)
+  - Text search across title/client
+- [ ] **TODO:** Display search results with key info
+  - Show: title, client, project type, total hours, created date
+  - Clickable to navigate to estimate
+- [ ] **TODO:** Add tag management UI (add/remove tags on estimates)
+  - **Location:** Add to `Estimates/Show.jsx` settings section
+  - Use multi-select or tag input component
+  - Save via PATCH `/estimates/{id}` with `tags: [1, 2, 3]`
 
 ### Import Functionality
-- [ ] "Import positions" button on similar project search results
-- [ ] Modal to select which rows to import (checkboxes, select all)
-- [ ] Import selected rows into current estimate
-- [ ] Mark imported rows as "suggested" (needs confirmation)
-- [ ] Visual indicator for suggested/imported rows (different background color, icon)
-- [ ] "Confirm" / "Adjust" actions on suggested rows
+- [ ] **TODO:** "Import positions" button on similar project search results
+- [ ] **TODO:** Modal to select which rows to import (checkboxes, select all)
+  - Pass selected estimate ID and row IDs to import endpoint
+- [ ] **TODO:** Create import endpoint: `POST /estimates/{estimate}/import-rows`
+  - **Body:** `{source_estimate_id: 1, row_ids: [1, 2, 3]}`
+  - Copy selected rows without inputs initially
+- [ ] **TODO:** Mark imported rows as "suggested" (needs confirmation)
+  - Add `is_suggested` boolean field to `estimate_rows` table
+  - Migration: `$table->boolean('is_suggested')->default(false)`
+- [ ] **TODO:** Visual indicator for suggested/imported rows
+  - Light yellow/blue background color
+  - Icon badge (e.g., lightbulb, sparkles)
+  - "Imported from: [Source Estimate Title]" text
+- [ ] **TODO:** "Confirm" / "Adjust" actions on suggested rows
+  - Confirm: Set `is_suggested = false`, row becomes permanent
+  - Adjust: Allow editing before confirming
+  - Dismiss: Delete the suggested row
 
 ---
 
-## 3. Team Assignment & Collaboration
+## 3. ⏳ Team Assignment & Collaboration (Phase 3)
+
+**Status:** Not Started
 
 ### Database & Backend
-- [ ] Create `estimate_user` pivot table for assignments
-  - Fields: estimate_id, user_id, role (optional: 'assigned', 'reviewer'), created_at
-- [ ] Add relationship methods to Estimate model (`assignedUsers()`)
-- [ ] Add relationship methods to User model (`assignedEstimates()`)
+- [ ] **TODO:** Create `estimate_user` pivot table for assignments
+  - **Migration:** `create_estimate_user_table`
+  - **Fields:**
+    - `estimate_id` (foreign key)
+    - `user_id` (foreign key)
+    - `role` (nullable: 'assigned', 'reviewer', 'observer')
+    - `assigned_at` (timestamp)
+    - `assigned_by` (foreign key to users, nullable)
+  - **Unique:** `[estimate_id, user_id]`
+- [ ] **TODO:** Add relationship methods to Estimate model
+  - `assignedUsers()` - belongsToMany with timestamps
+- [ ] **TODO:** Add relationship methods to User model
+  - `assignedEstimates()` - belongsToMany with timestamps
 
 ### Frontend & UI
-- [ ] Add team assignment UI on estimate detail page
+- [ ] **TODO:** Add team assignment UI on estimate detail page
   - Multi-select dropdown to assign users
-  - Show assigned users with avatars
-- [ ] Create "My Assignments" filter/view on estimates index
-  - Filter estimates where current user is assigned
-- [ ] Enhance Dashboard with:
+  - Show assigned users with avatars/names
+  - Only admins/managers/owner can assign
+  - **Location:** `Estimates/Show.jsx` - Settings section
+- [ ] **TODO:** Create "My Assignments" filter on estimates index
+  - Add filter button: "Assigned to Me"
+  - Filter estimates where `auth()->user()->id` in `assignedUsers`
+  - **Location:** `Estimates/Index.jsx` - Header filters
+- [ ] **TODO:** Enhance Dashboard
   - [ ] Recently edited estimates (by current user)
+    - Query: `Estimate::whereHas('rows.inputs', fn($q) => $q->where('user_id', auth()->id()))`
   - [ ] Estimates assigned to current user
+    - Query: `auth()->user()->assignedEstimates()->latest()->take(5)`
   - [ ] Team activity feed (recent changes across all estimates)
+    - Create `activities` table to track changes
+    - Show: "User X added estimate Y", "User Z updated estimate W"
 
 ---
 
-## 4. Email Notifications
+## 4. ⏳ Email Notifications (Phase 4)
+
+**Status:** Not Started
 
 ### Infrastructure
-- [ ] Configure mail provider (SMTP/Mailgun/SES) in `.env`
-- [ ] Test mail configuration with `php artisan tinker`
-
-### Implementation
-- [ ] Create `EstimateAssigned` notification class
-- [ ] Trigger notification when user is assigned to estimate
-- [ ] Email content: estimate title, client, link to estimate, who assigned them
-- [ ] Consider: notification preferences (opt-out per user?)
-
----
-
-## 5. Permissions & Administration
-
-### Extended Delete Rights
-- [ ] Review current row deletion logic in `RowController`
-- [ ] Allow ALL authenticated users to delete ANY row in a draft estimate
-- [ ] Update authorization checks: remove owner/admin restriction for row deletion
-- [ ] Keep finalized estimate protection (only admins can modify)
-- [ ] Add tests for new permission logic
-
-### Mail & Password Reset Setup (Resend)
-- [ ] Install Resend Laravel package: `composer require resend/resend-laravel`
-- [ ] Add Resend API key to `.env`: `RESEND_API_KEY=re_xxxxx`
-- [ ] Configure mail settings in `.env`:
-  ```
+- [ ] **TODO:** Install Resend package
+  - `composer require resend/resend-laravel`
+- [ ] **TODO:** Configure Resend in `.env`
+  ```env
   MAIL_MAILER=resend
+  RESEND_API_KEY=re_xxxxxxxxxxxxx
   MAIL_FROM_ADDRESS=noreply@yourdomain.com
   MAIL_FROM_NAME="${APP_NAME}"
   ```
-- [ ] Verify password reset flow works end-to-end
-- [ ] Ensure "Forgot password?" link is visible on login page
+- [ ] **TODO:** Test mail configuration
+  ```php
+  // php artisan tinker
+  Mail::raw('Test email', function($msg) {
+      $msg->to('your@email.com')->subject('Test');
+  });
+  ```
+
+### Implementation
+- [ ] **TODO:** Create `EstimateAssigned` notification class
+  - `php artisan make:notification EstimateAssigned`
+  - Implement `toMail()` method
+- [ ] **TODO:** Trigger notification in assignment logic
+  - **Location:** `EstimateController::assign()` method (to be created)
+  - After adding user to `estimate_user`, send notification:
+    ```php
+    $user->notify(new EstimateAssigned($estimate, auth()->user()));
+    ```
+- [ ] **TODO:** Email content design
+  - Subject: "You've been assigned to: {Estimate Title}"
+  - Body:
+    - Estimate title
+    - Client name
+    - Project type
+    - Who assigned them
+    - Direct link to estimate
+    - CTA button: "View Estimate"
+- [ ] **TODO:** Consider notification preferences
+  - Add `email_notifications` boolean to users table
+  - Check before sending: `if ($user->email_notifications) { ... }`
+  - Add toggle in profile settings
 
 ---
 
-## 6. Data Input & Filtering Improvements
+## 5. ⏳ Permissions & Administration (Phase 4)
+
+**Status:** Not Started
+
+### Extended Delete Rights
+- [ ] **TODO:** Review current row deletion logic
+  - **File:** `RowController::destroy()` (line ~XX)
+  - **Current:** Only row owner can delete
+- [ ] **TODO:** Allow ALL authenticated users to delete ANY row in draft estimates
+  - Update authorization check:
+    ```php
+    if ($row->estimate->status === 'finalized' && !auth()->user()->isAdminOrManager()) {
+        abort(403, 'Cannot delete rows from finalized estimates');
+    }
+    // No owner check - everyone can delete draft rows
+    ```
+- [ ] **TODO:** Keep finalized estimate protection
+  - Only admins/managers can modify finalized estimates (already implemented)
+- [ ] **TODO:** Add tests for new permission logic
+  - Test: Any user can delete any row in draft estimate
+  - Test: No user (except admin) can delete row in finalized estimate
+
+### Admin Project Type Management
+- [ ] **TODO:** Create ProjectType CRUD controller
+  - `php artisan make:controller Admin/ProjectTypeController --resource`
+  - Methods: index, store, update, destroy
+- [ ] **TODO:** Add routes
+  ```php
+  Route::prefix('admin')->name('admin.')->group(function () {
+      Route::resource('project-types', ProjectTypeController::class);
+  });
+  ```
+- [ ] **TODO:** Create admin UI page
+  - `resources/js/Pages/Admin/ProjectTypes/Index.jsx`
+  - Table with name, slug, created date
+  - Add/Edit/Delete modals
+  - Only accessible by admins
+
+---
+
+## 6. ⏳ Data Input & Filtering (Phase 4)
+
+**Status:** Not Started
 
 ### Client Autocomplete
-- [ ] Create API endpoint for client suggestions (`/api/clients/search?q=`)
-  - Query: `SELECT DISTINCT client_name FROM estimates WHERE client_name LIKE ?`
-  - Return sorted list of matching client names
-- [ ] Replace client_name text input with autocomplete/combobox component
-  - Allow selecting existing client OR typing new name
-  - Use shadcn/ui Combobox or similar component
-- [ ] Add debounced search (300ms) to avoid excessive API calls
+- [ ] **TODO:** Create API endpoint for client suggestions
+  - **Route:** `GET /api/clients/search?q={query}`
+  - **Controller:** Create `Api/ClientController::search()`
+  - **Query:**
+    ```php
+    Estimate::select('client_name')
+        ->distinct()
+        ->where('client_name', 'like', "%{$query}%")
+        ->orderBy('client_name')
+        ->limit(10)
+        ->pluck('client_name');
+    ```
+- [ ] **TODO:** Replace client_name input with combobox
+  - **Location:** `Estimates/Index.jsx` - Create dialog
+  - **Component:** Use shadcn/ui Combobox or Command component
+  - **Behavior:**
+    - Dropdown shows suggestions as user types
+    - Allow selecting existing OR typing new
+    - Debounce: 300ms
+- [ ] **TODO:** Apply to estimate edit/update forms
+  - Also update in `Estimates/Show.jsx` settings
 
-### Tagging System
-- [ ] (Covered in section 2 - Knowledge Base)
-- [ ] Add tag filter on estimates index page
-- [ ] Add tag cloud/list in sidebar for quick filtering
-- [ ] Suggested tags: "Komplex", "Bildungsangebot", "Custom Suche", etc.
+### Tagging System UI
+- [x] Backend tags system exists
+- [ ] **TODO:** Add tag filter on estimates index page
+  - Multi-select dropdown: "Filter by tags"
+  - **Location:** `Estimates/Index.jsx` - Header section
+  - Update estimates query when tags selected
+- [ ] **TODO:** Add tag cloud/list in sidebar for quick filtering
+  - Show popular tags with count
+  - Click tag to filter
+- [ ] **TODO:** Seed suggested tags
+  - Create seeder: `TagSeeder`
+  - Tags: "Komplex", "Bildungsangebot", "Custom Suche", "Performance Critical", etc.
 
 ---
 
-## Decisions Made
+## 📋 Implementation Notes
 
-| Topic | Decision |
-|-------|----------|
-| Project Types | Database table (admin can manage) |
-| Row Deletion | All authenticated users can delete any row |
-| Password Reset | Enable with Resend mail provider |
-| Client Management | Autocomplete from existing `client_name` values |
+### Key Files Reference
+```
+Backend:
+├── app/Models/
+│   ├── Estimate.php         # Main estimate model
+│   ├── ProjectType.php      # Project categorization
+│   ├── Tag.php              # Tagging system
+│   ├── EstimateRow.php      # Individual tasks
+│   └── EstimateInput.php    # Team member inputs
+├── app/Http/Controllers/
+│   ├── EstimateController.php    # Main CRUD + duplicate()
+│   └── Admin/
+│       └── UserController.php    # User management
+└── database/
+    ├── migrations/
+    │   ├── *_create_project_types_table.php
+    │   ├── *_add_type_fields_to_estimates_table.php
+    │   └── *_create_tags_table.php
+    └── seeders/
+        └── ProjectTypeSeeder.php
+
+Frontend:
+└── resources/js/Pages/
+    ├── Estimates/
+    │   ├── Index.jsx    # List view with filters
+    │   └── Show.jsx     # Detail view + real-time updates
+    └── Admin/
+        └── Users/
+            └── Index.jsx
+```
+
+### Database Relationships
+```
+Estimate
+├── belongsTo: User (owner)
+├── belongsTo: ProjectType
+├── belongsTo: Estimate (parent)
+├── hasMany: Estimate (children)
+├── hasMany: EstimateRow
+└── belongsToMany: Tag
+
+EstimateRow
+├── belongsTo: Estimate
+└── hasMany: EstimateInput
+
+EstimateInput
+├── belongsTo: EstimateRow
+└── belongsTo: User
+```
 
 ---
 
-## Priority Suggestion
+## 🎯 Decisions Made
 
-### Phase 1 - Core Workflow
-1. Estimate types (rough/detailed) with versioning
-2. Project types field
-3. Basic tagging system
+| Topic | Decision | Rationale |
+|-------|----------|-----------|
+| **Project Types** | Database table (admin manageable) | Flexibility to add/edit types without code changes |
+| **Row Deletion** | All authenticated users | Collaborative tool - anyone should be able to clean up |
+| **Password Reset** | Enable with Resend | User self-service for password recovery |
+| **Client Management** | Autocomplete from existing values | Simpler than separate clients table, sufficient for now |
+| **Tags** | Free-form with suggestions | Balance between structure and flexibility |
+| **Estimate Types** | Enum (rough/detailed) | Simple 2-state system, can extend if needed |
 
-### Phase 2 - Knowledge Base
-4. Similar projects search
+---
+
+## 🚀 Recommended Implementation Order
+
+### Phase 2A: Complete Knowledge Base (Est: 4-6 hours)
+1. Tag Management UI (add/remove on estimates)
+2. "Convert to Detailed" button
+3. Similar projects search endpoint
+4. Similar projects UI panel
 5. Row import functionality
-6. Suggested row confirmation UI
 
-### Phase 3 - Collaboration
-7. Team assignments
-8. My Assignments view
-9. Enhanced Dashboard
+### Phase 2B: Admin Tools (Est: 2-3 hours)
+6. Admin project type CRUD
+7. Tag filter on estimates index
+8. Client autocomplete
 
-### Phase 4 - Polish
-10. Email notifications (requires mail setup)
-11. Client autocomplete
-12. Permission refinements
-13. Auth cleanup
+### Phase 3: Collaboration (Est: 4-5 hours)
+9. Team assignments (database + backend)
+10. Assignment UI on estimate detail
+11. "My Assignments" filter
+12. Enhanced Dashboard
+
+### Phase 4: Polish (Est: 3-4 hours)
+13. Resend mail setup
+14. Email notifications
+15. Extended delete permissions
+16. Final testing & refinements
+
+**Total Estimated Time:** 13-18 hours for complete feature set
+
+---
+
+## 📝 Testing Checklist
+
+- [x] Phase 1: All core tests passing (82/82)
+- [ ] Phase 2: Search functionality tests
+- [ ] Phase 2: Tag management tests
+- [ ] Phase 2: Import functionality tests
+- [ ] Phase 3: Assignment relationship tests
+- [ ] Phase 3: Permission tests (who can assign)
+- [ ] Phase 4: Email notification tests (mocked)
+- [ ] Phase 4: Delete permission tests
+
+---
+
+## 🐛 Known Issues / Technical Debt
+
+_None currently_
+
+---
+
+**Questions or need clarification?** Ask before implementing!
