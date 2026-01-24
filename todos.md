@@ -441,8 +441,11 @@ EstimateInput
   - Added context default values to Dropdown component
   - TypeScript checking passes: `npm run test`
   - Build completes successfully: `npm run build`
-
-_None currently_
+- [ ] **Replace Native Browser Alerts with Custom Modals**
+  - Replace all `alert()` calls with custom modal component
+  - Replace all `confirm()` calls with custom confirmation modal
+  - Create reusable `AlertModal` and `ConfirmModal` components
+  - Update all locations using native browser dialogs
 
 ---
 
