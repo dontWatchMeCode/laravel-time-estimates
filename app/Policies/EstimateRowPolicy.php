@@ -26,7 +26,11 @@ class EstimateRowPolicy
 
     public function delete(User $user, EstimateRow $row): bool
     {
-        return $this->canModifyRows($user, $row->estimate);
+        if ($row->estimate->isFinalized() && ! $user->isAdminOrManager()) {
+            return false;
+        }
+
+        return true;
     }
 
     /**

@@ -275,4 +275,94 @@ class SecurityTest extends TestCase
         $response->assertSessionHasNoErrors();
         $this->assertEquals('member', $admin2->fresh()->role);
     }
+
+    public function test_any_authenticated_user_can_delete_rows_in_draft_estimate(): void
+    {
+        $owner = User::factory()->create(['role' => 'member']);
+        $member = User::factory()->create(['role' => 'member']);
+
+        $estimate = Estimate::factory()->create([
+            'user_id' => $owner->id,
+            'status' => 'draft',
+        ]);
+
+        $row = EstimateRow::factory()->create(['estimate_id' => $estimate->id]);
+
+        $response = $this->actingAs($member)->delete("/rows/{$row->id}");
+
+        $response->assertRedirect();
+        $this->assertNull(EstimateRow::find($row->id));
+    }
+
+    public function test_non_admin_cannot_delete_rows_in_finalized_estimate(): void
+    {
+        $owner = User::factory()->create(['role' => 'member']);
+        $member = User::factory()->create(['role' => 'member']);
+
+        $estimate = Estimate::factory()->create([
+            'user_id' => $owner->id,
+            'status' => 'finalized',
+        ]);
+
+        $row = EstimateRow::factory()->create(['estimate_id' => $estimate->id]);
+
+        $response = $this->actingAs($member)->delete("/rows/{$row->id}");
+
+        $response->assertStatus(403);
+        $this->assertNotNull(EstimateRow::find($row->id));
+    }
+
+    public function test_admin_can_delete_rows_in_finalized_estimate(): void
+    {
+        $adminEmail = config('estimates.admin_email');
+        $admin = User::factory()->create(['email' => $adminEmail, 'role' => 'admin']);
+        $owner = User::factory()->create();
+
+        $estimate = Estimate::factory()->create([
+            'user_id' => $owner->id,
+            'status' => 'finalized',
+        ]);
+
+        $row = EstimateRow::factory()->create(['estimate_id' => $estimate->id]);
+
+        $response = $this->actingAs($admin)->delete("/rows/{$row->id}");
+
+        $response->assertRedirect();
+        $this->assertNull(EstimateRow::find($row->id));
+    }
+
+    public function test_manager_can_delete_rows_in_finalized_estimate(): void
+    {
+        $manager = User::factory()->create(['role' => 'manager']);
+        $owner = User::factory()->create();
+
+        $estimate = Estimate::factory()->create([
+            'user_id' => $owner->id,
+            'status' => 'finalized',
+        ]);
+
+        $row = EstimateRow::factory()->create(['estimate_id' => $estimate->id]);
+
+        $response = $this->actingAs($manager)->delete("/rows/{$row->id}");
+
+        $response->assertRedirect();
+        $this->assertNull(EstimateRow::find($row->id));
+    }
+
+    public function test_unauthenticated_user_cannot_delete_row(): void
+    {
+        $owner = User::factory()->create();
+
+        $estimate = Estimate::factory()->create([
+            'user_id' => $owner->id,
+            'status' => 'draft',
+        ]);
+
+        $row = EstimateRow::factory()->create(['estimate_id' => $estimate->id]);
+
+        $response = $this->delete("/rows/{$row->id}");
+
+        $response->assertRedirect(route('login'));
+        $this->assertNotNull(EstimateRow::find($row->id));
+    }
 }

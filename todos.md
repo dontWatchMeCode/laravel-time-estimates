@@ -240,22 +240,20 @@ _All tasks complete._
 **Status:** Not Started
 
 ### Extended Delete Rights
-- [ ] **TODO:** Review current row deletion logic
-  - **File:** `RowController::destroy()` (line ~XX)
-  - **Current:** Only row owner can delete
-- [ ] **TODO:** Allow ALL authenticated users to delete ANY row in draft estimates
-  - Update authorization check:
-    ```php
-    if ($row->estimate->status === 'finalized' && !auth()->user()->isAdminOrManager()) {
-        abort(403, 'Cannot delete rows from finalized estimates');
-    }
-    // No owner check - everyone can delete draft rows
-    ```
-- [ ] **TODO:** Keep finalized estimate protection
-  - Only admins/managers can modify finalized estimates (already implemented)
-- [ ] **TODO:** Add tests for new permission logic
-  - Test: Any user can delete any row in draft estimate
-  - Test: No user (except admin) can delete row in finalized estimate
+- [x] **DONE:** Review current row deletion logic
+  - **File:** `EstimateRowPolicy::delete()` (line 27)
+  - **Previous:** Only owner or admin/manager could delete
+- [x] **DONE:** Allow ALL authenticated users to delete ANY row in draft estimates
+  - Updated `EstimateRowPolicy::delete()` to return `true` for draft estimates
+  - Any authenticated user can now delete rows from draft estimates
+- [x] **DONE:** Keep finalized estimate protection
+  - Only admins/managers can delete rows from finalized estimates
+- [x] **DONE:** Add tests for new permission logic
+  - `test_any_authenticated_user_can_delete_rows_in_draft_estimate`
+  - `test_non_admin_cannot_delete_rows_in_finalized_estimate`
+  - `test_admin_can_delete_rows_in_finalized_estimate`
+  - `test_manager_can_delete_rows_in_finalized_estimate`
+  - `test_unauthenticated_user_cannot_delete_row`
 
 ### Admin Project Type Management
 - [x] **DONE:** Create ProjectType CRUD controller
@@ -430,7 +428,7 @@ EstimateInput
 - [x] Phase 3: Assignment relationship tests (team activity feed)
 - [ ] Phase 3: Permission tests (who can assign)
 - [ ] Phase 4: Email notification tests (mocked)
-- [ ] Phase 4: Delete permission tests
+- [x] Phase 4: Delete permission tests (5 tests in SecurityTest.php)
 
 ---
 
