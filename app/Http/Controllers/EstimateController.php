@@ -5,9 +5,9 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreEstimateRequest;
 use App\Http\Requests\UpdateEstimateRequest;
 use App\Http\Resources\EstimateResource;
-use App\Models\Activity;
 use App\Models\Estimate;
 use App\Models\ProjectType;
+use App\Services\ActivityService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -15,6 +15,10 @@ use Inertia\Response;
 
 class EstimateController extends Controller
 {
+    public function __construct(
+        protected ActivityService $activity
+    ) {}
+
     protected function isAdminOrManager(): bool
     {
         return auth()->user()->isAdminOrManager();
@@ -84,16 +88,7 @@ class EstimateController extends Controller
             'hourly_rate' => config('estimates.default_hourly_rate'),
         ]);
 
-        Activity::create([
-            'user_id' => auth()->id(),
-            'activity_type' => 'created_estimate',
-            'subject_type' => Estimate::class,
-            'subject_id' => $estimate->id,
-            'metadata' => [
-                'title' => $estimate->title,
-                'client_name' => $estimate->client_name,
-            ],
-        ]);
+        $this->activity->logCreatedEstimate($estimate);
 
         return redirect()->route('estimates.show', $estimate);
     }
@@ -150,16 +145,7 @@ class EstimateController extends Controller
         if ($request->has('status')) {
             $this->authorize('changeStatus', $estimate);
 
-            Activity::create([
-                'user_id' => auth()->id(),
-                'activity_type' => 'changed_estimate_status',
-                'subject_type' => Estimate::class,
-                'subject_id' => $estimate->id,
-                'metadata' => [
-                    'from' => $estimate->status,
-                    'to' => $validated['status'],
-                ],
-            ]);
+            $this->activity->logChangedEstimateStatus($estimate, $estimate->status, $validated['status']);
         }
 
         $estimate->update($validated);
@@ -177,16 +163,7 @@ class EstimateController extends Controller
     {
         $this->authorize('delete', $estimate);
 
-        Activity::create([
-            'user_id' => auth()->id(),
-            'activity_type' => 'deleted_estimate',
-            'subject_type' => Estimate::class,
-            'subject_id' => $estimate->id,
-            'metadata' => [
-                'title' => $estimate->title,
-                'client_name' => $estimate->client_name,
-            ],
-        ]);
+        $this->activity->logDeletedEstimate($estimate);
 
         $estimate->delete();
 
@@ -230,17 +207,7 @@ class EstimateController extends Controller
 
         $newEstimate->tags()->sync($estimate->tags->pluck('id'));
 
-        Activity::create([
-            'user_id' => auth()->id(),
-            'activity_type' => 'duplicated_estimate',
-            'subject_type' => Estimate::class,
-            'subject_id' => $newEstimate->id,
-            'metadata' => [
-                'from_estimate_id' => $estimate->id,
-                'from_estimate_title' => $estimate->title,
-                'to_estimate_title' => $newEstimate->title,
-            ],
-        ]);
+        $this->activity->logDuplicatedEstimate($estimate, $newEstimate);
 
         return redirect()->route('estimates.show', $newEstimate);
     }
@@ -307,17 +274,7 @@ class EstimateController extends Controller
             ];
         }
 
-        Activity::create([
-            'user_id' => auth()->id(),
-            'activity_type' => 'imported_rows',
-            'subject_type' => Estimate::class,
-            'subject_id' => $estimate->id,
-            'metadata' => [
-                'from_estimate_id' => $sourceEstimate->id,
-                'from_estimate_title' => $sourceEstimate->title,
-                'row_count' => count($importedRows),
-            ],
-        ]);
+        $this->activity->logImportedRows($estimate, $sourceEstimate, count($importedRows));
 
         return response()->json([
             'imported_rows' => $importedRows,
@@ -381,17 +338,7 @@ class EstimateController extends Controller
         $newlyAssignedUsers = \App\Models\User::whereIn('id', $newUserIds)->get();
 
         foreach ($newlyAssignedUsers as $user) {
-            Activity::create([
-                'user_id' => auth()->id(),
-                'activity_type' => 'assigned_user',
-                'subject_type' => Estimate::class,
-                'subject_id' => $estimate->id,
-                'metadata' => [
-                    'assigned_user_name' => $user->name,
-                    'assigned_user_id' => $user->id,
-                    'role' => $role,
-                ],
-            ]);
+            $this->activity->logAssignedUser($estimate, $user, $role, $currentUser);
 
             $user->notify(new \App\Notifications\EstimateAssigned($estimate, $role, $currentUser));
         }
@@ -413,16 +360,7 @@ class EstimateController extends Controller
 
         $user = \App\Models\User::findOrFail($validated['user_id']);
 
-        Activity::create([
-            'user_id' => auth()->id(),
-            'activity_type' => 'unassigned_user',
-            'subject_type' => Estimate::class,
-            'subject_id' => $estimate->id,
-            'metadata' => [
-                'unassigned_user_name' => $user->name,
-                'unassigned_user_id' => $user->id,
-            ],
-        ]);
+        $this->activity->logUnassignedUser($estimate, $user);
 
         $estimate->assignedUsers()->detach($validated['user_id']);
 

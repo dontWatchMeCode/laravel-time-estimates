@@ -5,13 +5,17 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ReorderRowsRequest;
 use App\Http\Requests\StoreRowRequest;
 use App\Http\Requests\UpdateRowRequest;
-use App\Models\Activity;
 use App\Models\Estimate;
 use App\Models\EstimateRow;
+use App\Services\ActivityService;
 use Illuminate\Http\RedirectResponse;
 
 class RowController extends Controller
 {
+    public function __construct(
+        protected ActivityService $activity
+    ) {}
+
     public function store(StoreRowRequest $request): RedirectResponse
     {
         $estimate = Estimate::findOrFail($request->estimate_id);
@@ -20,17 +24,7 @@ class RowController extends Controller
 
         $row = $estimate->rows()->create($request->validated());
 
-        Activity::create([
-            'user_id' => auth()->id(),
-            'activity_type' => 'created_row',
-            'subject_type' => EstimateRow::class,
-            'subject_id' => $row->id,
-            'metadata' => [
-                'estimate_id' => $estimate->id,
-                'estimate_title' => $estimate->title,
-                'row_title' => $row->title,
-            ],
-        ]);
+        $this->activity->logCreatedRow($row, $estimate);
 
         return back();
     }
@@ -41,17 +35,7 @@ class RowController extends Controller
 
         $row->update($request->validated());
 
-        Activity::create([
-            'user_id' => auth()->id(),
-            'activity_type' => 'updated_row',
-            'subject_type' => EstimateRow::class,
-            'subject_id' => $row->id,
-            'metadata' => [
-                'estimate_id' => $row->estimate_id,
-                'estimate_title' => $row->estimate->title,
-                'row_title' => $row->title,
-            ],
-        ]);
+        $this->activity->logUpdatedRow($row);
 
         return back();
     }
@@ -80,16 +64,7 @@ class RowController extends Controller
     {
         $this->authorize('delete', $row);
 
-        Activity::create([
-            'user_id' => auth()->id(),
-            'activity_type' => 'deleted_row',
-            'subject_type' => EstimateRow::class,
-            'subject_id' => $row->id,
-            'metadata' => [
-                'estimate_id' => $row->estimate_id,
-                'row_title' => $row->title,
-            ],
-        ]);
+        $this->activity->logDeletedRow($row);
 
         $row->delete();
 
