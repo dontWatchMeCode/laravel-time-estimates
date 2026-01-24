@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\ProjectTypeController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\ClientController;
 use App\Http\Controllers\EstimateController;
 use App\Http\Controllers\InputController;
 use App\Http\Controllers\ProfileController;
@@ -32,6 +33,7 @@ Route::middleware('auth')->group(function () {
     Route::get('api/estimates/{estimate}', [EstimateController::class, 'apiShow'])
         ->middleware('throttle:polling')
         ->name('estimates.api.show');
+    Route::get('api/clients/search', [ClientController::class, 'search'])->name('clients.search');
     Route::post('rows/reorder', [RowController::class, 'reorder'])->name('rows.reorder');
     Route::resource('rows', RowController::class)->only(['store', 'update', 'destroy']);
     Route::post('inputs', [InputController::class, 'store'])->name('inputs.store');

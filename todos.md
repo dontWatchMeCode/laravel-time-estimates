@@ -268,27 +268,15 @@ Choose one to start:
 **Status:** Not Started
 
 ### Client Autocomplete
-- [ ] **TODO:** Create API endpoint for client suggestions
+- [x] **DONE:** Create API endpoint for client suggestions
   - **Route:** `GET /api/clients/search?q={query}`
-  - **Controller:** Create `Api/ClientController::search()`
-  - **Query:**
-    ```php
-    Estimate::select('client_name')
-        ->distinct()
-        ->where('client_name', 'like', "%{$query}%")
-        ->orderBy('client_name')
-        ->limit(10)
-        ->pluck('client_name');
-    ```
-- [ ] **TODO:** Replace client_name input with combobox
+  - **Controller:** `ClientController::search()`
+  - **Security:** LIKE wildcards (`%`, `_`) are escaped to prevent unintended pattern matching
+- [x] **DONE:** Replace client_name input with combobox
   - **Location:** `Estimates/Index.jsx` - Create dialog
-  - **Component:** Use shadcn/ui Combobox or Command component
-  - **Behavior:**
-    - Dropdown shows suggestions as user types
-    - Allow selecting existing OR typing new
-    - Debounce: 300ms
-- [ ] **TODO:** Apply to estimate edit/update forms
-  - Also update in `Estimates/Show.jsx` settings
+  - **Component:** Custom `ClientAutocomplete` component with Popover
+- [x] **DONE:** Apply to estimate edit/update forms
+  - Updated in `Estimates/Show.jsx` settings
 
 ### Tagging System UI
 - [x] Backend tags system exists

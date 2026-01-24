@@ -25,6 +25,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useState } from 'react';
 import { Trash2, Archive, Filter, X } from 'lucide-react';
 import { router } from '@inertiajs/react';
+import ClientAutocomplete from '@/components/ClientAutocomplete';
 
 export default function Index({ auth, estimates, projectTypes, tags, isAdmin, filters }) {
     const [open, setOpen] = useState(false);
@@ -85,26 +86,22 @@ export default function Index({ auth, estimates, projectTypes, tags, isAdmin, fi
                                     </DialogDescription>
                                 </DialogHeader>
                                 <div className="grid gap-4 py-4">
-                                    <div className="grid gap-2">
-                                        <Label htmlFor="title">Project Title</Label>
-                                        <Input
-                                            id="title"
-                                            value={data.title}
-                                            onChange={(e) => setData('title', e.target.value)}
-                                            placeholder="e.g., Q1 Website Refactor"
-                                        />
-                                        {errors.title && <div className="text-red-500 text-sm">{errors.title}</div>}
-                                    </div>
-                                    <div className="grid gap-2">
-                                        <Label htmlFor="client">Client Name</Label>
-                                        <Input
-                                            id="client"
-                                            value={data.client_name}
-                                            onChange={(e) => setData('client_name', e.target.value)}
-                                            placeholder="e.g., Acme Corp"
-                                        />
-                                        {errors.client_name && <div className="text-red-500 text-sm">{errors.client_name}</div>}
-                                    </div>
+                                     <div className="grid gap-2">
+                                         <Label htmlFor="title">Project Title</Label>
+                                         <Input
+                                             id="title"
+                                             value={data.title}
+                                             onChange={(e) => setData('title', e.target.value)}
+                                             placeholder="e.g., Q1 Website Refactor"
+                                         />
+                                         {errors.title && <div className="text-red-500 text-sm">{errors.title}</div>}
+                                     </div>
+                                     <ClientAutocomplete
+                                         value={data.client_name}
+                                         onChange={(val) => setData('client_name', val)}
+                                         placeholder="e.g., Acme Corp"
+                                     />
+                                     {errors.client_name && <div className="text-red-500 text-sm">{errors.client_name}</div>}
                                     <div className="grid grid-cols-2 gap-4">
                                         <div className="grid gap-2">
                                             <Label>Estimate Type</Label>

@@ -18,6 +18,7 @@ import { Pencil, Trash2, RotateCcw, Settings, Eye, EyeOff, ArrowUp, ArrowDown, C
 import axios from 'axios';
 import { cn } from '@/lib/utils';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
+import ClientAutocomplete from '@/components/ClientAutocomplete';
 
 export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: initialAvailableTags }) {
     const queryClient = useQueryClient();
@@ -335,24 +336,20 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
                                             <DialogDescription>Update project details and constants.</DialogDescription>
                                         </DialogHeader>
                                         <div className="grid gap-4 py-4">
-                                            <div className="grid gap-2">
-                                                <Label htmlFor="title">Project Title</Label>
-                                                <Input
-                                                    id="title"
-                                                    value={settingsForm.data.title}
-                                                    onChange={(e) => settingsForm.setData('title', e.target.value)}
-                                                    required
-                                                />
-                                            </div>
-                                            <div className="grid gap-2">
-                                                <Label htmlFor="client_name">Client Name</Label>
-                                                <Input
-                                                    id="client_name"
-                                                    value={settingsForm.data.client_name}
-                                                    onChange={(e) => settingsForm.setData('client_name', e.target.value)}
-                                                    required
-                                                />
-                                            </div>
+                                             <div className="grid gap-2">
+                                                 <Label htmlFor="title">Project Title</Label>
+                                                 <Input
+                                                     id="title"
+                                                     value={settingsForm.data.title}
+                                                     onChange={(e) => settingsForm.setData('title', e.target.value)}
+                                                     required
+                                                 />
+                                             </div>
+                                             <ClientAutocomplete
+                                                 value={settingsForm.data.client_name}
+                                                 onChange={(val) => settingsForm.setData('client_name', val)}
+                                                 placeholder="e.g., Acme Corp"
+                                             />
                                             <div className="grid gap-2">
                                                 <Label htmlFor="hourly_rate">Hourly Rate ($)</Label>
                                                 <Input
