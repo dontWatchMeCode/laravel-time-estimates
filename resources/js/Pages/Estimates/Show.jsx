@@ -838,11 +838,11 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
 }
 
 function SelectedEstimateDetails({ estimate }) {
-    const totalHours = estimate.rows?.reduce((sum, row) => {
-        const inputs = row.inputs || [];
+    const totalHours = Array.isArray(estimate.rows) ? estimate.rows.reduce((sum, row) => {
+        const inputs = Array.isArray(row.inputs) ? row.inputs : [];
         const sumHours = inputs.reduce((acc, input) => acc + (parseFloat(input.hours) || 0), 0);
         return sum + (inputs.length > 0 ? sumHours / inputs.length : 0);
-    }, 0) || 0;
+    }, 0) : 0;
 
     const bufferFactor = parseFloat(estimate.buffer_factor) || 1;
     const hourlyRate = parseFloat(estimate.hourly_rate) || 0;
@@ -852,8 +852,8 @@ function SelectedEstimateDetails({ estimate }) {
     return (
         <div className="space-y-4">
             <div>
-                <h3 className="text-sm font-semibold text-foreground mb-1">{estimate.title}</h3>
-                <p className="text-xs text-muted-foreground">{estimate.client_name}</p>
+                <h3 className="text-sm font-semibold text-foreground mb-1">{estimate.title || 'Unknown'}</h3>
+                <p className="text-xs text-muted-foreground">{estimate.client_name || 'Unknown'}</p>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
@@ -876,7 +876,7 @@ function SelectedEstimateDetails({ estimate }) {
                     </div>
                     <div className="flex justify-between">
                         <span className="text-muted-foreground">Status:</span>
-                        <span className="font-medium">{estimate.status.toUpperCase()}</span>
+                        <span className="font-medium">{String(estimate.status || '').toUpperCase()}</span>
                     </div>
                     <div className="flex justify-between">
                         <span className="text-muted-foreground">Tasks:</span>
@@ -884,7 +884,7 @@ function SelectedEstimateDetails({ estimate }) {
                     </div>
                     <div className="flex justify-between">
                         <span className="text-muted-foreground">Created:</span>
-                        <span className="font-medium">{new Date(estimate.created_at).toLocaleDateString()}</span>
+                        <span className="font-medium">{new Date(estimate.created_at || new Date()).toLocaleDateString()}</span>
                     </div>
                 </div>
             </div>
