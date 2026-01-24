@@ -48,6 +48,7 @@ class RowController extends Controller
             'subject_id' => $row->id,
             'metadata' => [
                 'estimate_id' => $row->estimate_id,
+                'estimate_title' => $row->estimate->title,
                 'row_title' => $row->title,
             ],
         ]);

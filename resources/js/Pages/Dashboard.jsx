@@ -42,9 +42,9 @@ function getActivityMessage(activity) {
 }
 
 function getSubjectLink(activity) {
-    if (!activity.subject) return null;
-
     if (activity.subject_type === 'App\\Models\\Estimate') {
+        if (!activity.subject) return null;
+
         return (
             <Link
                 href={route('estimates.show', activity.subject.id)}
@@ -56,12 +56,18 @@ function getSubjectLink(activity) {
     }
 
     if (activity.subject_type === 'App\\Models\\EstimateRow') {
+        const estimateId = activity.metadata?.estimate_id;
         const estimateTitle = activity.metadata?.estimate_title || 'Estimate';
+
+        if (!estimateId) {
+            return <span className="text-muted-foreground">{estimateTitle}</span>;
+        }
+
         return (
             <span className="text-muted-foreground">
-                "{activity.subject.title}" in{' '}
+                "{activity.subject?.title || activity.metadata?.row_title}" in{' '}
                 <Link
-                    href={route('estimates.show', activity.metadata?.estimate_id)}
+                    href={route('estimates.show', estimateId)}
                     className="font-medium text-primary hover:underline"
                 >
                     {estimateTitle}

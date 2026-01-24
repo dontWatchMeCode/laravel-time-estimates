@@ -180,58 +180,10 @@ Choose one to start:
 
 ### Refinement Tasks
 
-**Task 1: Add missing estimate_title to RowController::update() activity metadata**
+_All tasks complete._
 
-The `updated_row` activity is missing `estimate_title` in metadata, which Dashboard.jsx relies on for display.
-
-**Steps to fix:**
-
-1. Open `app/Http/Controllers/RowController.php`
-2. Find the `update()` method's Activity::create() call (around line 44-54)
-3. Add `'estimate_title' => $row->estimate->title,` to the metadata array:
-   ```php
-   'metadata' => [
-       'estimate_id' => $row->estimate_id,
-       'estimate_title' => $row->estimate->title,
-       'row_title' => $row->title,
-   ],
-   ```
-4. Run `ddev artisan test --compact --filter=Row` to verify tests pass
-
----
-
-**Task 2: Handle deleted subjects gracefully in Dashboard.jsx**
-
-When an activity's subject has been deleted, the getSubjectLink() function may generate broken links.
-
-**Steps to fix:**
-
-1. Open `resources/js/Pages/Dashboard.jsx`
-2. Find the `getSubjectLink()` function (around line 43-68)
-3. Update the `App\\Models\\EstimateRow` case to check if `estimate_id` exists before linking:
-   ```jsx
-   if (activity.subject_type === 'App\\Models\\EstimateRow') {
-       const estimateId = activity.metadata?.estimate_id;
-       const estimateTitle = activity.metadata?.estimate_title || 'Estimate';
-       
-       if (!estimateId) {
-           return <span className="text-muted-foreground">{estimateTitle}</span>;
-       }
-       
-       return (
-           <span className="text-muted-foreground">
-               "{activity.subject?.title || activity.metadata?.row_title}" in{' '}
-               <Link
-                   href={route('estimates.show', estimateId)}
-                   className="font-medium text-primary hover:underline"
-               >
-                   {estimateTitle}
-               </Link>
-           </span>
-       );
-   }
-   ```
-4. Run `ddev npm run build` to verify the fix compiles
+- [x] **Task 1:** Add missing estimate_title to RowController::update() activity metadata
+- [x] **Task 2:** Handle deleted subjects gracefully in Dashboard.jsx
 
 ---
 
