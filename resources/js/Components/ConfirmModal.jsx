@@ -1,6 +1,5 @@
-import Modal from './Modal';
-import PrimaryButton from './PrimaryButton';
-import SecondaryButton from './SecondaryButton';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
 
 export default function ConfirmModal({
     show = false,
@@ -12,29 +11,27 @@ export default function ConfirmModal({
     cancelButtonText = 'Cancel',
     isDestructive = false,
 }) {
-    const handleConfirm = () => {
-        onConfirm();
+    const handleConfirm = async () => {
+        await onConfirm();
         onClose();
     };
 
     return (
-        <Modal show={show} onClose={onClose} maxWidth="sm">
-            <div className="p-6">
-                <h3 className="text-lg font-semibold text-foreground">
-                    {title}
-                </h3>
-                <p className="mt-2 text-sm text-muted-foreground">
-                    {message}
-                </p>
-                <div className="mt-4 flex justify-end gap-2">
-                    <SecondaryButton onClick={onClose}>
+        <Dialog open={show} onOpenChange={onClose}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>{title}</DialogTitle>
+                    <DialogDescription>{message}</DialogDescription>
+                </DialogHeader>
+                <DialogFooter>
+                    <Button variant="outline" onClick={onClose}>
                         {cancelButtonText}
-                    </SecondaryButton>
-                    <PrimaryButton onClick={handleConfirm}>
+                    </Button>
+                    <Button variant={isDestructive ? 'destructive' : 'default'} onClick={handleConfirm}>
                         {confirmButtonText}
-                    </PrimaryButton>
-                </div>
-            </div>
-        </Modal>
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
     );
 }

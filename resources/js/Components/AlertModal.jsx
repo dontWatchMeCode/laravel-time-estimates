@@ -1,5 +1,5 @@
-import Modal from './Modal';
-import PrimaryButton from './PrimaryButton';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
 
 export default function AlertModal({
     show = false,
@@ -9,20 +9,16 @@ export default function AlertModal({
     confirmButtonText = 'OK',
 }) {
     return (
-        <Modal show={show} onClose={onClose} maxWidth="sm">
-            <div className="p-6">
-                <h3 className="text-lg font-semibold text-foreground">
-                    {title}
-                </h3>
-                <p className="mt-2 text-sm text-muted-foreground">
-                    {message}
-                </p>
-                <div className="mt-4 flex justify-end">
-                    <PrimaryButton onClick={onClose}>
-                        {confirmButtonText}
-                    </PrimaryButton>
-                </div>
-            </div>
-        </Modal>
+        <Dialog open={show} onOpenChange={onClose}>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>{title}</DialogTitle>
+                    <DialogDescription>{message}</DialogDescription>
+                </DialogHeader>
+                <DialogFooter>
+                    <Button onClick={onClose}>{confirmButtonText}</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
     );
 }
