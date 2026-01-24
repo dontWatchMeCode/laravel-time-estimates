@@ -102,7 +102,7 @@ class EstimateController extends Controller
         ]);
 
         return response()->json([
-            'estimate' => new EstimateResource($estimate),
+            'estimate' => (new EstimateResource($estimate))->toArray(request()),
         ]);
     }
 
