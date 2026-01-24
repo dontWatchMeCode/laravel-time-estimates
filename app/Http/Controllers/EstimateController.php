@@ -193,29 +193,20 @@ class EstimateController extends Controller
 
         $query = Estimate::with(['user', 'projectType', 'tags', 'rows.inputs.user']);
 
-        if ($request->filled('exclude_id')) {
-            $query->where('id', '!=', $request->input('exclude_id'));
-        }
-
-        if ($request->filled('q')) {
-            $searchTerm = str_replace(['%', '_'], ['\\%', '\\_'], $request->input('q'));
-            $query->where(function ($q) use ($searchTerm) {
-                $q->where('title', 'like', "%{$searchTerm}%")
-                    ->orWhere('client_name', 'like', "%{$searchTerm}%");
-            });
-        }
-
-        if ($request->filled('project_type_id')) {
-            $query->where('project_type_id', $request->input('project_type_id'));
-        }
-
-        if ($request->filled('tags')) {
-            foreach ($request->input('tags') as $tagId) {
-                $query->whereHas('tags', function ($q) use ($tagId) {
-                    $q->where('tags.id', $tagId);
+        $query->when($request->filled('exclude_id'), fn ($q) => $q->where('id', '!=', $request->input('exclude_id')))
+            ->when($request->filled('q'), function ($q) use ($request) {
+                $searchTerm = str_replace(['%', '_'], ['\\%', '\\_'], $request->input('q'));
+                $q->where(function ($subQuery) use ($searchTerm) {
+                    $subQuery->where('title', 'like', "%{$searchTerm}%")
+                        ->orWhere('client_name', 'like', "%{$searchTerm}%");
                 });
-            }
-        }
+            })
+            ->when($request->filled('project_type_id'), fn ($q) => $q->where('project_type_id', $request->input('project_type_id')))
+            ->when($request->filled('tags'), function ($q) use ($request) {
+                foreach ($request->input('tags') as $tagId) {
+                    $q->whereHas('tags', fn ($subQuery) => $subQuery->where('tags.id', $tagId));
+                }
+            });
 
         $estimates = $query->latest()->limit(20)->get();
 
@@ -235,16 +226,18 @@ class EstimateController extends Controller
         ]);
 
         $sourceEstimate = Estimate::findOrFail($validated['source_estimate_id']);
+        $this->authorize('view', $sourceEstimate);
 
+        $maxOrder = $estimate->rows()->max('order') ?? -1;
         $importedRows = [];
+
         foreach ($validated['row_ids'] as $rowId) {
             $sourceRow = $sourceEstimate->rows()->findOrFail($rowId);
-
-            $maxOrder = $estimate->rows()->max('order') ?? -1;
+            $maxOrder++;
 
             $newRow = $sourceRow->replicate();
             $newRow->estimate_id = $estimate->id;
-            $newRow->order = $maxOrder + 1;
+            $newRow->order = $maxOrder;
             $newRow->is_suggested = true;
             $newRow->save();
 
