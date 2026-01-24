@@ -26,7 +26,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
     const [isUndoFinalizeModalOpen, setIsUndoFinalizeModalOpen] = useState(false);
     const [availableTags, setAvailableTags] = useState(initialAvailableTags);
     const [selectedSimilarEstimate, setSelectedSimilarEstimate] = useState(null);
-    const [accordionOpen, setAccordionOpen] = useState('similar');
+    const [accordionOpen, setAccordionOpen] = useState(null);
     const isAdminOrManager = isAdmin || auth.user.isManager;
 
     const [isLocalBlind, setIsLocalBlind] = useState(() => {
@@ -680,148 +680,152 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
                                 </CardContent>
                             ) : (
                                 <>
-                                    <div>
-                                        <button
-                                            className="w-full flex items-center justify-between p-4 text-left hover:bg-secondary/50 transition-colors"
-                                            onClick={() => setAccordionOpen(accordionOpen === 'similar' ? null : 'similar')}
-                                        >
-                                            <CardTitle className="text-base font-medium">Similar Projects</CardTitle>
-                                            {accordionOpen === 'similar' ? (
-                                                <ChevronUp className="h-4 w-4 text-muted-foreground" />
-                                            ) : (
-                                                <ChevronDown className="h-4 w-4 text-muted-foreground" />
-                                            )}
-                                        </button>
-                                    </div>
-                                    <CardContent className={accordionOpen === 'similar' ? 'p-0' : 'hidden'}>
-                                        {similarEstimatesData && similarEstimatesData.length > 0 ? (
-                                            <div className="space-y-3 p-4">
-                                                {similarEstimatesData.map((similarEstimate) => (
-                                                    <div
-                                                        key={similarEstimate.id}
-                                                        className="flex items-start gap-3 p-3 rounded-lg bg-secondary/30 border border-border/50 hover:bg-secondary/50 transition-colors cursor-pointer"
-                                                        onClick={() => setSelectedSimilarEstimate(similarEstimate)}
-                                                    >
-                                                        <div className="flex-1 min-w-0">
-                                                            <div className="flex items-center gap-2 mb-1">
-                                                                <span className="text-sm font-semibold text-foreground truncate">{similarEstimate.title}</span>
-                                                                <Badge variant="secondary" className="text-[10px]">
-                                                                    {similarEstimate.project_type?.name || 'No Type'}
-                                                                </Badge>
-                                                            </div>
-                                                            <div className="text-xs text-muted-foreground mb-1">
-                                                                {similarEstimate.client_name}
-                                                            </div>
-                                                            <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                                                                <span>{similarEstimate.total_hours?.toFixed(1) || 0}h</span>
-                                                                <span>•</span>
-                                                                <span>{new Date(similarEstimate.created_at).toLocaleDateString()}</span>
-                                                                {similarEstimate.tags?.length > 0 && (
-                                                                    <>
-                                                                        <span>•</span>
-                                                                        <div className="flex gap-1">
-                                                                            {similarEstimate.tags.slice(0, 3).map(tag => (
-                                                                                <Badge key={tag.id} variant="outline" className="text-[10px] px-1">
-                                                                                    {tag.name}
-                                                                                </Badge>
-                                                                            ))}
-                                                                            {similarEstimate.tags.length > 3 && (
-                                                                                <span className="text-[10px] text-muted-foreground">+{similarEstimate.tags.length - 3}</span>
-                                                                            )}
-                                                                        </div>
-                                                                    </>
-                                                                )}
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        ) : (
-                                            <div className="text-center py-8 text-muted-foreground text-sm p-4">
-                                                No similar projects found
-                                            </div>
-                                        )}
-                                    </CardContent>
-
-                                    {(estimate.parent || estimate.children?.length > 0) && (
+                                    {(similarEstimatesData && similarEstimatesData.length > 0) || (estimate.parent || estimate.children?.length > 0) ? (
                                         <>
-                                            <div className="border-t border-border">
+                                            <div>
                                                 <button
                                                     className="w-full flex items-center justify-between p-4 text-left hover:bg-secondary/50 transition-colors"
-                                                    onClick={() => setAccordionOpen(accordionOpen === 'version' ? null : 'version')}
+                                                    onClick={() => setAccordionOpen(accordionOpen === 'similar' ? null : 'similar')}
                                                 >
-                                                    <CardTitle className="text-base font-medium flex items-center gap-2">
-                                                        <GitBranch className="h-4 w-4 text-muted-foreground" />
-                                                        Version History
-                                                    </CardTitle>
-                                                    {accordionOpen === 'version' ? (
+                                                    <CardTitle className="text-base font-medium">Similar Projects</CardTitle>
+                                                    {accordionOpen === 'similar' ? (
                                                         <ChevronUp className="h-4 w-4 text-muted-foreground" />
                                                     ) : (
                                                         <ChevronDown className="h-4 w-4 text-muted-foreground" />
                                                     )}
                                                 </button>
                                             </div>
-                                            <CardContent className={accordionOpen === 'version' ? 'space-y-4' : 'hidden'}>
-                                                {estimate.parent && (
-                                                    <div className="flex items-start gap-3 p-3 rounded-lg bg-secondary/30 border border-border/50">
-                                                        <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center text-xs font-bold text-muted-foreground">
-                                                            R
-                                                        </div>
-                                                        <div className="flex-1">
-                                                            <div className="flex items-center gap-2 mb-1">
-                                                                <span className="text-sm font-semibold text-foreground">Parent: {estimate.parent.title}</span>
-                                                                <Badge variant="secondary" className="text-[10px]">Rough</Badge>
-                                                            </div>
-                                                            <div className="text-xs text-muted-foreground mb-2">
-                                                                By {estimate.parent.user?.name} • {new Date(estimate.parent.created_at).toLocaleDateString()}
-                                                            </div>
-                                                            <Link
-                                                                href={route('estimates.show', estimate.parent.id)}
-                                                                className="text-xs text-primary hover:underline"
+                                            <CardContent className={accordionOpen === 'similar' ? 'p-0' : 'hidden'}>
+                                                {similarEstimatesData && similarEstimatesData.length > 0 ? (
+                                                    <div className="space-y-3 p-4">
+                                                        {similarEstimatesData.map((similarEstimate) => (
+                                                            <div
+                                                                key={similarEstimate.id}
+                                                                className="flex items-start gap-3 p-3 rounded-lg bg-secondary/30 border border-border/50 hover:bg-secondary/50 transition-colors cursor-pointer"
+                                                                onClick={() => setSelectedSimilarEstimate(similarEstimate)}
                                                             >
-                                                                View Original Estimate →
-                                                            </Link>
-                                                        </div>
-                                                    </div>
-                                                )}
-
-                                                {estimate.children?.length > 0 && (
-                                                    <div>
-                                                        <div className="text-xs font-semibold text-muted-foreground uppercase mb-2">
-                                                            Detailed Versions ({estimate.children.length})
-                                                        </div>
-                                                        <div className="space-y-2">
-                                                            {estimate.children.map((child) => (
-                                                                <div key={child.id} className="flex items-start gap-3 p-3 rounded-lg bg-blue-50/50 dark:bg-blue-950/20 border border-blue-100 dark:border-blue-900/30">
-                                                                    <div className="h-8 w-8 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center text-xs font-bold text-blue-700 dark:text-blue-300">
-                                                                        D
+                                                                <div className="flex-1 min-w-0">
+                                                                    <div className="flex items-center gap-2 mb-1">
+                                                                        <span className="text-sm font-semibold text-foreground truncate">{similarEstimate.title}</span>
+                                                                        <Badge variant="secondary" className="text-[10px]">
+                                                                            {similarEstimate.project_type?.name || 'No Type'}
+                                                                        </Badge>
                                                                     </div>
-                                                                    <div className="flex-1">
-                                                                        <div className="flex items-center gap-2 mb-1">
-                                                                            <span className="text-sm font-semibold text-foreground">{child.title}</span>
-                                                                            <Badge variant="secondary" className="text-[10px]">Detailed</Badge>
-                                                                            {child.status === 'finalized' && (
-                                                                                <Badge className="text-[10px]">Finalized</Badge>
-                                                                            )}
-                                                                        </div>
-                                                                        <div className="text-xs text-muted-foreground mb-2">
-                                                                            By {child.user?.name} • {new Date(child.created_at).toLocaleDateString()}
-                                                                        </div>
-                                                                        <Link
-                                                                            href={route('estimates.show', child.id)}
-                                                                            className="text-xs text-primary hover:underline"
-                                                                        >
-                                                                            View Detailed Estimate →
-                                                                        </Link>
+                                                                    <div className="text-xs text-muted-foreground mb-1">
+                                                                        {similarEstimate.client_name}
+                                                                    </div>
+                                                                    <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                                                                        <span>{similarEstimate.total_hours?.toFixed(1) || 0}h</span>
+                                                                        <span>•</span>
+                                                                        <span>{new Date(similarEstimate.created_at).toLocaleDateString()}</span>
+                                                                        {similarEstimate.tags?.length > 0 && (
+                                                                            <>
+                                                                                <span>•</span>
+                                                                                <div className="flex gap-1">
+                                                                                    {similarEstimate.tags.slice(0, 3).map(tag => (
+                                                                                        <Badge key={tag.id} variant="outline" className="text-[10px] px-1">
+                                                                                            {tag.name}
+                                                                                        </Badge>
+                                                                                    ))}
+                                                                                    {similarEstimate.tags.length > 3 && (
+                                                                                        <span className="text-[10px] text-muted-foreground">+{similarEstimate.tags.length - 3}</span>
+                                                                                    )}
+                                                                                </div>
+                                                                            </>
+                                                                        )}
                                                                     </div>
                                                                 </div>
-                                                            ))}
-                                                        </div>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                ) : (
+                                                    <div className="text-center py-8 text-muted-foreground text-sm p-4">
+                                                        No similar projects found
                                                     </div>
                                                 )}
                                             </CardContent>
+
+                                            {estimate.parent || estimate.children?.length > 0 && (
+                                                <>
+                                                    <div className="border-t border-border">
+                                                        <button
+                                                            className="w-full flex items-center justify-between p-4 text-left hover:bg-secondary/50 transition-colors"
+                                                            onClick={() => setAccordionOpen(accordionOpen === 'version' ? null : 'version')}
+                                                        >
+                                                            <CardTitle className="text-base font-medium flex items-center gap-2">
+                                                                <GitBranch className="h-4 w-4 text-muted-foreground" />
+                                                                Version History
+                                                            </CardTitle>
+                                                            {accordionOpen === 'version' ? (
+                                                                <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                                                            ) : (
+                                                                <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                                                            )}
+                                                        </button>
+                                                    </div>
+                                                    <CardContent className={accordionOpen === 'version' ? 'space-y-4' : 'hidden'}>
+                                                        {estimate.parent && (
+                                                            <div className="flex items-start gap-3 p-3 rounded-lg bg-secondary/30 border border-border/50">
+                                                                <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center text-xs font-bold text-muted-foreground">
+                                                                    R
+                                                                </div>
+                                                                <div className="flex-1">
+                                                                    <div className="flex items-center gap-2 mb-1">
+                                                                        <span className="text-sm font-semibold text-foreground">Parent: {estimate.parent.title}</span>
+                                                                        <Badge variant="secondary" className="text-[10px]">Rough</Badge>
+                                                                    </div>
+                                                                    <div className="text-xs text-muted-foreground mb-2">
+                                                                        By {estimate.parent.user?.name} • {new Date(estimate.parent.created_at).toLocaleDateString()}
+                                                                    </div>
+                                                                    <Link
+                                                                        href={route('estimates.show', estimate.parent.id)}
+                                                                        className="text-xs text-primary hover:underline"
+                                                                    >
+                                                                        View Original Estimate →
+                                                                    </Link>
+                                                                </div>
+                                                            </div>
+                                                        )}
+
+                                                        {estimate.children?.length > 0 && (
+                                                            <div>
+                                                                <div className="text-xs font-semibold text-muted-foreground uppercase mb-2">
+                                                                    Detailed Versions ({estimate.children.length})
+                                                                </div>
+                                                                <div className="space-y-2">
+                                                                    {estimate.children.map((child) => (
+                                                                        <div key={child.id} className="flex items-start gap-3 p-3 rounded-lg bg-blue-50/50 dark:bg-blue-950/20 border border-blue-100 dark:border-blue-900/30">
+                                                                            <div className="h-8 w-8 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center text-xs font-bold text-blue-700 dark:text-blue-300">
+                                                                                D
+                                                                            </div>
+                                                                            <div className="flex-1">
+                                                                                <div className="flex items-center gap-2 mb-1">
+                                                                                    <span className="text-sm font-semibold text-foreground">{child.title}</span>
+                                                                                    <Badge variant="secondary" className="text-[10px]">Detailed</Badge>
+                                                                                    {child.status === 'finalized' && (
+                                                                                        <Badge className="text-[10px]">Finalized</Badge>
+                                                                                    )}
+                                                                                </div>
+                                                                                <div className="text-xs text-muted-foreground mb-2">
+                                                                                    By {child.user?.name} • {new Date(child.created_at).toLocaleDateString()}
+                                                                                </div>
+                                                                                <Link
+                                                                                    href={route('estimates.show', child.id)}
+                                                                                    className="text-xs text-primary hover:underline"
+                                                                                >
+                                                                                    View Detailed Estimate →
+                                                                                </Link>
+                                                                            </div>
+                                                                        </div>
+                                                                    ))}
+                                                                </div>
+                                                            </div>
+                                                        )}
+                                                    </CardContent>
+                                                </>
+                                            )}
                                         </>
-                                    )}
+                                    ) : null}
                                 </>
                             )}
                         </Card>
