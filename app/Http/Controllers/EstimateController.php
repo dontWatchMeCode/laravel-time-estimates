@@ -238,7 +238,7 @@ class EstimateController extends Controller
         $estimates = $query->latest()->limit(20)->get();
 
         return response()->json([
-            'estimates' => EstimateResource::collection($estimates),
+            'estimates' => EstimateResource::collection($estimates)->toArray(request()),
         ]);
     }
 }
