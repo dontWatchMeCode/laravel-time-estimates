@@ -25,6 +25,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
     const [isFinalizeModalOpen, setIsFinalizeModalOpen] = useState(false);
     const [isUndoFinalizeModalOpen, setIsUndoFinalizeModalOpen] = useState(false);
     const [availableTags, setAvailableTags] = useState(initialAvailableTags);
+    const [selectedSimilarEstimate, setSelectedSimilarEstimate] = useState(null);
     const isAdminOrManager = isAdmin || auth.user.isManager;
 
     const [isLocalBlind, setIsLocalBlind] = useState(() => {
@@ -234,6 +235,15 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
             }
         }
     };
+
+    const { data: selectedEstimateData, isLoading: isLoadingSelectedEstimate, error: selectedEstimateError } = useQuery({
+        queryKey: ['estimate', selectedSimilarEstimate?.id],
+        queryFn: async () => {
+            const response = await axios.get(route('estimates.api.show', selectedSimilarEstimate.id));
+            return response.data.estimate;
+        },
+        enabled: !!selectedSimilarEstimate,
+    });
 
     return (
         <AuthenticatedLayout
@@ -481,9 +491,9 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
             <Head title={`Estimate - ${estimate.title}`} />
 
             <div className="py-12">
-                <div className="mx-auto max-w-7xl sm:px-6 lg:px-8 space-y-6">
+                <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
                     {showSummary && (
-                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 transition-all animate-in fade-in slide-in-from-top-2 duration-300">
+                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6 transition-all animate-in fade-in slide-in-from-top-2 duration-300">
                             <Card className="bg-card border-border">
                                 <CardHeader className="pb-2">
                                     <CardTitle className="text-xs font-medium text-muted-foreground uppercase">
@@ -522,6 +532,9 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
                             </Card>
                         </div>
                     )}
+
+                    <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                        <div className="lg:col-span-3 space-y-6">
 
                     {(estimate.parent || estimate.children?.length > 0) && (
                         <Card className="bg-card border-border">
@@ -590,57 +603,6 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
                                             </div>
                                         </div>
                                     )}
-                                </div>
-                            </CardContent>
-                        </Card>
-                    )}
-
-                    {similarEstimatesData && similarEstimatesData.length > 0 && (
-                        <Card className="bg-card border-border">
-                            <CardHeader>
-                                <CardTitle className="text-base font-medium">Similar Projects</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <div className="space-y-3">
-                                    {similarEstimatesData.map((similarEstimate) => (
-                                        <div
-                                            key={similarEstimate.id}
-                                            className="flex items-start gap-3 p-3 rounded-lg bg-secondary/30 border border-border/50 hover:bg-secondary/50 transition-colors cursor-pointer"
-                                            onClick={() => router.visit(route('estimates.show', similarEstimate.id))}
-                                        >
-                                            <div className="flex-1 min-w-0">
-                                                <div className="flex items-center gap-2 mb-1">
-                                                    <span className="text-sm font-semibold text-foreground truncate">{similarEstimate.title}</span>
-                                                    <Badge variant="secondary" className="text-[10px]">
-                                                        {similarEstimate.project_type?.name || 'No Type'}
-                                                    </Badge>
-                                                </div>
-                                                <div className="text-xs text-muted-foreground mb-1">
-                                                    {similarEstimate.client_name}
-                                                </div>
-                                                <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                                                    <span>{similarEstimate.total_hours?.toFixed(1) || 0}h</span>
-                                                    <span>•</span>
-                                                    <span>{new Date(similarEstimate.created_at).toLocaleDateString()}</span>
-                                                    {similarEstimate.tags?.length > 0 && (
-                                                        <>
-                                                            <span>•</span>
-                                                            <div className="flex gap-1">
-                                                                {similarEstimate.tags.slice(0, 3).map(tag => (
-                                                                    <Badge key={tag.id} variant="outline" className="text-[10px] px-1">
-                                                                        {tag.name}
-                                                                    </Badge>
-                                                                ))}
-                                                                {similarEstimate.tags.length > 3 && (
-                                                                    <span className="text-[10px] text-muted-foreground">+{similarEstimate.tags.length - 3}</span>
-                                                                )}
-                                                            </div>
-                                                        </>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    ))}
                                 </div>
                             </CardContent>
                         </Card>
@@ -756,9 +718,177 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
                             </TableBody>
                         </Table>
                     </div>
+                    </div>
+
+                    <div className="lg:col-span-1">
+                        <Card className="bg-card border-border sticky top-4">
+                            {selectedSimilarEstimate ? (
+                                <CardContent className="p-0">
+                                    <div className="border-b border-border p-4">
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() => setSelectedSimilarEstimate(null)}
+                                            className="text-muted-foreground hover:text-foreground"
+                                        >
+                                            <ArrowLeft className="h-4 w-4 mr-2" />
+                                            Back to List
+                                        </Button>
+                                    </div>
+                                    <div className="p-4 space-y-4">
+                                        {isLoadingSelectedEstimate ? (
+                                            <div className="text-center py-8 text-muted-foreground">Loading...</div>
+                                        ) : selectedEstimateData ? (
+                                            <SelectedEstimateDetails estimate={selectedEstimateData} />
+                                        ) : selectedEstimateError ? (
+                                            <div className="text-center py-8 text-destructive text-xs">
+                                                Error: {selectedEstimateError.message || 'Failed to load estimate'}
+                                            </div>
+                                        ) : (
+                                            <div className="text-center py-8 text-muted-foreground text-xs">No data returned</div>
+                                        )}
+                                    </div>
+                                </CardContent>
+                            ) : (
+                                <>
+                                    <CardHeader className="pb-3">
+                                        <CardTitle className="text-base font-medium">Similar Projects</CardTitle>
+                                    </CardHeader>
+                                    <CardContent>
+                                        {similarEstimatesData && similarEstimatesData.length > 0 ? (
+                                            <div className="space-y-3">
+                                                {similarEstimatesData.map((similarEstimate) => (
+                                                    <div
+                                                        key={similarEstimate.id}
+                                                        className="flex items-start gap-3 p-3 rounded-lg bg-secondary/30 border border-border/50 hover:bg-secondary/50 transition-colors cursor-pointer"
+                                                        onClick={() => setSelectedSimilarEstimate(similarEstimate)}
+                                                    >
+                                                        <div className="flex-1 min-w-0">
+                                                            <div className="flex items-center gap-2 mb-1">
+                                                                <span className="text-sm font-semibold text-foreground truncate">{similarEstimate.title}</span>
+                                                                <Badge variant="secondary" className="text-[10px]">
+                                                                    {similarEstimate.project_type?.name || 'No Type'}
+                                                                </Badge>
+                                                            </div>
+                                                            <div className="text-xs text-muted-foreground mb-1">
+                                                                {similarEstimate.client_name}
+                                                            </div>
+                                                            <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                                                                <span>{similarEstimate.total_hours?.toFixed(1) || 0}h</span>
+                                                                <span>•</span>
+                                                                <span>{new Date(similarEstimate.created_at).toLocaleDateString()}</span>
+                                                                {similarEstimate.tags?.length > 0 && (
+                                                                    <>
+                                                                        <span>•</span>
+                                                                        <div className="flex gap-1">
+                                                                            {similarEstimate.tags.slice(0, 3).map(tag => (
+                                                                                <Badge key={tag.id} variant="outline" className="text-[10px] px-1">
+                                                                                    {tag.name}
+                                                                                </Badge>
+                                                                            ))}
+                                                                            {similarEstimate.tags.length > 3 && (
+                                                                                <span className="text-[10px] text-muted-foreground">+{similarEstimate.tags.length - 3}</span>
+                                                                            )}
+                                                                        </div>
+                                                                    </>
+                                                                )}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        ) : (
+                                            <div className="text-center py-8 text-muted-foreground text-sm">
+                                                No similar projects found
+                                            </div>
+                                        )}
+                                    </CardContent>
+                                </>
+                            )}
+                        </Card>
+                    </div>
+                    </div>
                 </div>
             </div>
         </AuthenticatedLayout>
+    );
+}
+
+function SelectedEstimateDetails({ estimate }) {
+    const totalHours = estimate.rows?.reduce((sum, row) => {
+        const inputs = row.inputs || [];
+        const sumHours = inputs.reduce((acc, input) => acc + (parseFloat(input.hours) || 0), 0);
+        return sum + (inputs.length > 0 ? sumHours / inputs.length : 0);
+    }, 0) || 0;
+
+    const bufferFactor = parseFloat(estimate.buffer_factor) || 1;
+    const hourlyRate = parseFloat(estimate.hourly_rate) || 0;
+    const bufferedHours = totalHours * bufferFactor;
+    const totalCost = bufferedHours * hourlyRate;
+
+    return (
+        <div className="space-y-4">
+            <div>
+                <h3 className="text-sm font-semibold text-foreground mb-1">{estimate.title}</h3>
+                <p className="text-xs text-muted-foreground">{estimate.client_name}</p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+                <div className="bg-secondary/30 rounded-lg p-2">
+                    <div className="text-[10px] font-medium text-muted-foreground uppercase">Base Hours</div>
+                    <div className="text-lg font-bold text-foreground">{totalHours.toFixed(1)}h</div>
+                </div>
+                <div className="bg-secondary/30 rounded-lg p-2">
+                    <div className="text-[10px] font-medium text-muted-foreground uppercase">Total Quote</div>
+                    <div className="text-lg font-bold text-foreground">${totalCost.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</div>
+                </div>
+            </div>
+
+            <div className="space-y-2">
+                <div className="text-[10px] font-medium text-muted-foreground uppercase">Details</div>
+                <div className="text-xs space-y-1">
+                    <div className="flex justify-between">
+                        <span className="text-muted-foreground">Type:</span>
+                        <span className="font-medium">{estimate.estimate_type === 'rough' ? 'Rough' : 'Detailed'}</span>
+                    </div>
+                    <div className="flex justify-between">
+                        <span className="text-muted-foreground">Status:</span>
+                        <span className="font-medium">{estimate.status.toUpperCase()}</span>
+                    </div>
+                    <div className="flex justify-between">
+                        <span className="text-muted-foreground">Tasks:</span>
+                        <span className="font-medium">{estimate.rows?.length || 0}</span>
+                    </div>
+                    <div className="flex justify-between">
+                        <span className="text-muted-foreground">Created:</span>
+                        <span className="font-medium">{new Date(estimate.created_at).toLocaleDateString()}</span>
+                    </div>
+                </div>
+            </div>
+
+            {estimate.tags && estimate.tags.length > 0 && (
+                <div className="space-y-2">
+                    <div className="text-[10px] font-medium text-muted-foreground uppercase">Tags</div>
+                    <div className="flex flex-wrap gap-1">
+                        {estimate.tags.map(tag => (
+                            <Badge key={tag.id} variant="secondary" className="text-[10px]">
+                                {tag.name}
+                            </Badge>
+                        ))}
+                    </div>
+                </div>
+            )}
+
+            <Button
+                variant="outline"
+                className="w-full text-xs"
+                asChild
+            >
+                <Link href={route('estimates.show', estimate.id)}>
+                    View Full Estimate →
+                </Link>
+            </Button>
+        </div>
     );
 }
 

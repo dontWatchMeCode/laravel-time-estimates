@@ -45,7 +45,7 @@ class SecurityTest extends TestCase
         $response = $this->actingAs($member1)->getJson("/api/estimates/{$estimate->id}");
 
         $response->assertOk();
-        $data = $response->json('data');
+        $data = $response->json('estimate');
 
         $rowOutput = $data['rows'][0];
         $inputs = $rowOutput['inputs'];
@@ -90,7 +90,7 @@ class SecurityTest extends TestCase
         $response = $this->actingAs($admin)->getJson("/api/estimates/{$estimate->id}");
 
         $response->assertOk();
-        $data = $response->json('data');
+        $data = $response->json('estimate');
         $this->assertEquals(10, $data['rows'][0]['inputs'][0]['hours']);
     }
 

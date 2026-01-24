@@ -101,7 +101,9 @@ class EstimateController extends Controller
             'rows.inputs.user',
         ]);
 
-        return (new EstimateResource($estimate))->toResponse(request());
+        return response()->json([
+            'estimate' => new EstimateResource($estimate),
+        ]);
     }
 
     protected function loadEstimateData(Estimate $estimate): Estimate
@@ -207,7 +209,7 @@ class EstimateController extends Controller
     {
         $this->authorize('viewAny', Estimate::class);
 
-        $query = Estimate::with(['user', 'projectType', 'tags', 'rows.inputs']);
+        $query = Estimate::with(['user', 'projectType', 'tags', 'rows.inputs.user']);
 
         if ($request->filled('exclude_id')) {
             $query->where('id', '!=', $request->input('exclude_id'));

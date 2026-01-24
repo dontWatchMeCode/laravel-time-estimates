@@ -17,6 +17,11 @@ class EstimateInputResource extends JsonResource
             'id' => $this->id,
             'user_id' => $this->user_id,
             'is_range' => $this->is_range,
+            'user' => $this->whenLoaded('user', fn () => [
+                'id' => $this->user->id,
+                'name' => $this->user->name,
+            ]),
+
         ];
 
         if ($isAdmin || $isOwnInput) {
