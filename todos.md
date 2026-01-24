@@ -428,6 +428,11 @@ EstimateInput
 
 ## 🐛 Known Issues / Technical Debt
 
+- [ ] **Frontend Type Safety**
+  - Check the frontend code for type issues
+  - Enable type checking in tsconfig.json: set `"checkJs": false`
+  - Run `npm run test` to verify
+
 _None currently_
 
 ---
