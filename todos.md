@@ -96,11 +96,11 @@ Choose one to start:
    - **Location:** Add to `Estimates/Show.jsx`
    - **Position:** Right sidebar or collapsible section
    - **Auto-search:** Based on current estimate's project type and tags
-- [ ] **TODO:** Implement search bar with filters (project type, tags)
+- [x] **DONE:** Implement search bar with filters (project type, tags)
   - Filter by project type dropdown
   - Filter by tags (multi-select)
   - Text search across title/client
-- [ ] **TODO:** Display search results with key info
+- [x] **DONE:** Display search results with key info
   - Show: title, client, project type, total hours, created date
   - Clickable to navigate to estimate
  - [x] **DONE:** Add tag management UI (add/remove tags on estimates)

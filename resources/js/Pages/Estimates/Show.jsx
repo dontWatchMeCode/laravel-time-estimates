@@ -22,7 +22,7 @@ import ClientAutocomplete from '@/components/ClientAutocomplete';
 import AlertModal from '@/Components/AlertModal';
 import ConfirmModal from '@/Components/ConfirmModal';
 
-export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: initialAvailableTags }) {
+export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: initialAvailableTags, projectTypes }) {
     const queryClient = useQueryClient();
     const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
     const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
@@ -35,6 +35,9 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
     const [selectedRowsToImport, setSelectedRowsToImport] = useState([]);
     const [isAssignUsersModalOpen, setIsAssignUsersModalOpen] = useState(false);
     const [selectedUsersToAssign, setSelectedUsersToAssign] = useState([]);
+    const [similarSearchQuery, setSimilarSearchQuery] = useState('');
+    const [similarProjectTypeFilter, setSimilarProjectTypeFilter] = useState('');
+    const [similarTagFilters, setSimilarTagFilters] = useState([]);
     const isAdminOrManager = isAdmin || auth.user.isManager;
 
     const [alertModal, setAlertModal] = useState({ show: false, title: '', message: '' });
@@ -78,20 +81,23 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
     const estimate = pollData;
 
     const { data: similarEstimatesData } = useQuery({
-        queryKey: ['similar-estimates', estimate.id, estimate.project_type_id, estimate.tags?.map(t => t.id).sort()],
+        queryKey: ['similar-estimates', estimate.id, similarSearchQuery, similarProjectTypeFilter, similarTagFilters.sort()],
         queryFn: async () => {
             const params = {
                 exclude_id: estimate.id,
-                ...(estimate.project_type_id && { project_type_id: estimate.project_type_id }),
-                ...(estimate.tags && estimate.tags.length > 0 && { tags: estimate.tags.map(t => t.id) }),
+                ...(similarSearchQuery && { q: similarSearchQuery }),
+                ...(similarProjectTypeFilter && { project_type_id: similarProjectTypeFilter }),
+                ...(similarTagFilters.length > 0 && { tags: similarTagFilters }),
             };
             const response = await axios.get(route('estimates.search'), { params });
             return Array.isArray(response.data.estimates) ? response.data.estimates : [];
         },
+        enabled: accordionOpen === 'similar' || similarSearchQuery !== '' || similarProjectTypeFilter !== '' || similarTagFilters.length > 0,
     });
 
-    const hasSidebarContent = (similarEstimatesData && similarEstimatesData.length > 0) || 
-        (estimate.parent !== null || estimate.children?.length > 0) || 
+    const hasSidebarContent = (similarEstimatesData && similarEstimatesData.length > 0) ||
+        similarSearchQuery !== '' || similarProjectTypeFilter !== '' || similarTagFilters.length > 0 ||
+        (estimate.parent !== null || estimate.children?.length > 0) ||
         selectedSimilarEstimate;
 
     const rowForm = useForm({
@@ -806,24 +812,91 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
                                     </CardContent>
                                 ) : (
                                     <>
-                                        {similarEstimatesData && similarEstimatesData.length > 0 && (
-                                            <>
-                                                <div>
-                                                    <button
-                                                        className="w-full flex items-center justify-between p-4 text-left hover:bg-secondary/50 transition-colors"
-                                                        onClick={() => setAccordionOpen(accordionOpen === 'similar' ? null : 'similar')}
-                                                    >
-                                                        <CardTitle className="text-base font-medium">Similar Projects</CardTitle>
-                                                        {accordionOpen === 'similar' ? (
-                                                            <ChevronUp className="h-4 w-4 text-muted-foreground" />
-                                                        ) : (
-                                                            <ChevronDown className="h-4 w-4 text-muted-foreground" />
-                                                        )}
-                                                    </button>
+                                        <div>
+                                            <button
+                                                className="w-full flex items-center justify-between p-4 text-left hover:bg-secondary/50 transition-colors"
+                                                onClick={() => setAccordionOpen(accordionOpen === 'similar' ? null : 'similar')}
+                                            >
+                                                <CardTitle className="text-base font-medium">Similar Projects</CardTitle>
+                                                {accordionOpen === 'similar' ? (
+                                                    <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                                                ) : (
+                                                    <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                                                )}
+                                            </button>
+                                        </div>
+                                        <CardContent className={accordionOpen === 'similar' ? 'p-0' : 'hidden'}>
+                                            <div className="p-4 space-y-3">
+                                                <div className="space-y-2">
+                                                    <div className="relative">
+                                                        <Input
+                                                            type="text"
+                                                            placeholder="Search title or client..."
+                                                            value={similarSearchQuery}
+                                                            onChange={(e) => setSimilarSearchQuery(e.target.value)}
+                                                            className="text-sm"
+                                                        />
+                                                    </div>
+                                                    <div className="flex gap-2">
+                                                        <select
+                                                            value={similarProjectTypeFilter}
+                                                            onChange={(e) => setSimilarProjectTypeFilter(e.target.value)}
+                                                            className="flex-1 text-sm bg-background border border-border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-ring"
+                                                        >
+                                                            <option value="">All Project Types</option>
+                                                            {projectTypes?.map(pt => (
+                                                                <option key={pt.id} value={pt.id}>{pt.name}</option>
+                                                            ))}
+                                                        </select>
+                                                        <select
+                                                            value=""
+                                                            onChange={(e) => {
+                                                                const tagId = parseInt(e.target.value);
+                                                                if (tagId && !similarTagFilters.includes(tagId)) {
+                                                                    setSimilarTagFilters([...similarTagFilters, tagId]);
+                                                                }
+                                                                e.target.value = '';
+                                                            }}
+                                                            className="flex-1 text-sm bg-background border border-border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-ring"
+                                                        >
+                                                            <option value="">Add Tag Filter</option>
+                                                            {availableTags?.map(tag => (
+                                                                <option key={tag.id} value={tag.id} disabled={similarTagFilters.includes(tag.id)}>
+                                                                    {tag.name} ({tag.estimates_count})
+                                                                </option>
+                                                            ))}
+                                                        </select>
+                                                    </div>
+                                                    {similarTagFilters.length > 0 && (
+                                                        <div className="flex flex-wrap gap-1">
+                                                            {similarTagFilters.map(tagId => {
+                                                                const tag = availableTags?.find(t => t.id === tagId);
+                                                                return (
+                                                                    <Badge
+                                                                        key={tagId}
+                                                                        variant="secondary"
+                                                                        className="cursor-pointer"
+                                                                        onClick={() => setSimilarTagFilters(similarTagFilters.filter(id => id !== tagId))}
+                                                                    >
+                                                                        {tag?.name}
+                                                                        <X className="h-3 w-3 ml-1" />
+                                                                    </Badge>
+                                                                );
+                                                            })}
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="sm"
+                                                                className="h-5 text-xs px-2"
+                                                                onClick={() => setSimilarTagFilters([])}
+                                                            >
+                                                                Clear Tags
+                                                            </Button>
+                                                        </div>
+                                                    )}
                                                 </div>
-                                                <CardContent className={accordionOpen === 'similar' ? 'p-0' : 'hidden'}>
+                                                <div className="border-t border-border pt-3">
                                                     {similarEstimatesData && similarEstimatesData.length > 0 ? (
-                                                        <div className="space-y-3 p-4">
+                                                        <div className="space-y-3">
                                                             {similarEstimatesData.map((similarEstimate) => (
                                                                 <div
                                                                     key={similarEstimate.id}
@@ -865,13 +938,15 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
                                                             ))}
                                                         </div>
                                                     ) : (
-                                                        <div className="text-center py-8 text-muted-foreground text-sm p-4">
-                                                            No similar projects found
+                                                        <div className="text-center py-8 text-muted-foreground text-sm">
+                                                            {similarSearchQuery || similarProjectTypeFilter || similarTagFilters.length > 0
+                                                                ? 'No matching projects found'
+                                                                : 'Use filters to search similar projects'}
                                                         </div>
                                                     )}
-                                                </CardContent>
-                                            </>
-                                        )}
+                                                </div>
+                                            </div>
+                                        </CardContent>
 
                                         {(estimate.parent !== null || estimate.children?.length > 0) && (
                                             <>
