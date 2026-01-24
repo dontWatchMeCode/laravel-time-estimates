@@ -5,9 +5,9 @@
 | Phase | Status | Progress | Commit |
 |-------|--------|----------|--------|
 | **Phase 1: Core Workflow** | ✅ Complete | 100% | `86ba4d2` |
-| **Phase 2: Knowledge Base** | 🔄 In Progress | 95% | - |
+| **Phase 2: Knowledge Base** | ✅ Complete | 100% | `20f1251` |
 | **Phase 3: Collaboration** | ⏳ Pending | 0% | - |
-| **Phase 4: Polish** | ⏳ Pending | 0% | - |
+| **Phase 4: Polish** | ⏳ Pending | 10% | - |
 
 **Last Updated:** 2026-01-24
 **Tests Status:** 138 passing ✅
@@ -18,9 +18,9 @@
 
 Choose one to start:
 
-1. **Admin Project Type CRUD** (1 hour) - Manage project types from admin panel
-2. **Similar Projects Import** (1-2 hours) - Import rows from similar estimates
-3. **Client Autocomplete** (30 min) - Autocomplete client names from existing values
+1. **Similar Projects Import** (1-2 hours) - Import rows from similar estimates
+2. **Client Autocomplete** (30 min) - Autocomplete client names from existing values
+3. **Team Assignments** (1-2 hours) - Database + backend for team collaboration
 
 ---
 
@@ -57,24 +57,26 @@ Choose one to start:
 
 ---
 
-## 2. 🔄 Knowledge Base & Similar Projects Search (Phase 2)
+## 2. ✅ Knowledge Base & Similar Projects Search (Phase 2)
 
-**Status:** 95% Complete
+**Status:** COMPLETE
 
 ### Database & Backend
 - [x] Create `project_types` table (id, name, slug, created_at)
 - [x] Add `project_type_id` foreign key to estimates table
 - [x] Create ProjectType model with relationship to Estimate
-- [x] Seed default project types (Website Relaunch, TYPO3 Upgrade, Web Application, etc.)
-  - **Run:** `php artisan db:seed --class=ProjectTypeSeeder`
-- [x] Add `tags` system for estimates
-  - [x] Create `tags` table (id, name, slug)
-  - [x] Create `estimate_tag` pivot table
-  - [x] Tag & Estimate models have `belongsToMany` relationship
-- [ ] **TODO:** Add admin UI to manage project types
-  - Create `Admin/ProjectTypeController`
-  - Add routes: `Route::resource('admin.project-types')`
-  - Create `Admin/ProjectTypes/Index.jsx` for CRUD
+ - [x] Seed default project types (Website Relaunch, TYPO3 Upgrade, Web Application, etc.)
+   - **Run:** `php artisan db:seed --class=ProjectTypeSeeder`
+ - [x] Add `tags` system for estimates
+   - [x] Create `tags` table (id, name, slug)
+   - [x] Create `estimate_tag` pivot table
+   - [x] Tag & Estimate models have `belongsToMany` relationship
+ - [x] **DONE:** Add admin UI to manage project types
+   - Create `Admin/ProjectTypeController`
+   - Add routes: `Route::resource('admin.project-types')`
+   - Create `Admin/ProjectTypes/Index.jsx` for CRUD
+   - **Location:** `Admin/ProjectTypes/Index.jsx`
+   - **Tests:** 9 passing (ProjectTypeTest.php)
  - [x] **DONE:** Create search endpoint for similar projects
    - **Endpoint:** `GET /api/estimates/search`
    - **Parameters:** `?q=query&project_type_id=1&tags[]=2&tags[]=3&exclude_id=1`
@@ -240,20 +242,22 @@ Choose one to start:
   - Test: No user (except admin) can delete row in finalized estimate
 
 ### Admin Project Type Management
-- [ ] **TODO:** Create ProjectType CRUD controller
+- [x] **DONE:** Create ProjectType CRUD controller
   - `php artisan make:controller Admin/ProjectTypeController --resource`
   - Methods: index, store, update, destroy
-- [ ] **TODO:** Add routes
+  - **Location:** `Admin/ProjectTypeController.php`
+- [x] **DONE:** Add routes
   ```php
   Route::prefix('admin')->name('admin.')->group(function () {
       Route::resource('project-types', ProjectTypeController::class);
   });
   ```
-- [ ] **TODO:** Create admin UI page
+- [x] **DONE:** Create admin UI page
   - `resources/js/Pages/Admin/ProjectTypes/Index.jsx`
   - Table with name, slug, created date
   - Add/Edit/Delete modals
   - Only accessible by admins
+  - **Tests:** 9 passing (ProjectTypeTest.php)
 
 ---
 
@@ -388,9 +392,9 @@ EstimateInput
 5. Row import functionality
 
 ### Phase 2B: Admin Tools (Est: 2-3 hours)
-6. Admin project type CRUD
-7. Tag filter on estimates index
-8. Client autocomplete
+6. ~~Admin project type CRUD~~ ✅
+7. ~~Tag filter on estimates index~~ ✅
+8. ~~Client autocomplete~~ (pending)
 
 ### Phase 3: Collaboration (Est: 4-5 hours)
 9. Team assignments (database + backend)
