@@ -73,6 +73,12 @@ class User extends Authenticatable
         return $this->hasMany(EstimateInput::class);
     }
 
+    public function assignedEstimates(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Estimate::class, 'estimate_user')
+            ->withPivot('role', 'assigned_at', 'assigned_by');
+    }
+
     public function canChangeRoleToNonAdmin(): bool
     {
         if (! $this->isAdmin()) {

@@ -74,6 +74,12 @@ class Estimate extends Model
         return $this->belongsToMany(Tag::class)->withTimestamps();
     }
 
+    public function assignedUsers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'estimate_user')
+            ->withPivot('role', 'assigned_at', 'assigned_by');
+    }
+
     // ==================
     // Query Scopes
     // ==================

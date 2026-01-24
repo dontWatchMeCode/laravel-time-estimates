@@ -28,6 +28,9 @@ Route::middleware('auth')->group(function () {
     Route::post('estimates/{id}/restore', [EstimateController::class, 'restore'])->name('estimates.restore');
     Route::post('estimates/{estimate}/duplicate', [EstimateController::class, 'duplicate'])->name('estimates.duplicate');
     Route::post('estimates/{estimate}/import-rows', [EstimateController::class, 'importRows'])->name('estimates.import-rows');
+    Route::get('estimates/{estimate}/assignees', [EstimateController::class, 'assignees'])->name('estimates.assignees');
+    Route::post('estimates/{estimate}/assign', [EstimateController::class, 'assign'])->name('estimates.assign');
+    Route::post('estimates/{estimate}/unassign', [EstimateController::class, 'unassign'])->name('estimates.unassign');
     Route::resource('estimates', EstimateController::class);
     Route::get('api/estimates/search', [EstimateController::class, 'search'])->name('estimates.search');
     Route::get('api/estimates/{estimate}', [EstimateController::class, 'apiShow'])
@@ -44,6 +47,7 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('project-types', ProjectTypeController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::get('users/api', [UserController::class, 'indexApi'])->name('users.api');
         Route::resource('users', UserController::class)->only(['index', 'store', 'update', 'destroy']);
     });
 });

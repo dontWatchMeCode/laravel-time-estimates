@@ -18,7 +18,7 @@ class EstimateController extends Controller
     {
         $this->authorize('viewAny', Estimate::class);
 
-        $query = Estimate::with(['user', 'projectType', 'tags']);
+        $query = Estimate::with(['user', 'projectType', 'tags', 'assignedUsers']);
 
         if ($request->filled('tag_id')) {
             $query->whereHas('tags', fn ($q) => $q->where('tags.id', $request->input('tag_id')));
@@ -26,6 +26,10 @@ class EstimateController extends Controller
 
         if ($request->filled('project_type_id')) {
             $query->where('project_type_id', $request->input('project_type_id'));
+        }
+
+        if ($request->filled('assigned_to_me') && $request->input('assigned_to_me') === 'true') {
+            $query->whereHas('assignedUsers', fn ($q) => $q->where('users.id', auth()->id()));
         }
 
         return Inertia::render('Estimates/Index', [
@@ -36,6 +40,7 @@ class EstimateController extends Controller
             'filters' => [
                 'tag_id' => $request->input('tag_id'),
                 'project_type_id' => $request->input('project_type_id'),
+                'assigned_to_me' => $request->input('assigned_to_me'),
             ],
         ]);
     }
@@ -106,6 +111,7 @@ class EstimateController extends Controller
             'user',
             'projectType',
             'tags',
+            'assignedUsers',
             'parent' => fn ($query) => $query->withoutTrashed(),
             'children' => fn ($query) => $query->withoutTrashed(),
             'rows' => fn ($query) => $query->orderBy('order'),
@@ -251,6 +257,77 @@ class EstimateController extends Controller
 
         return response()->json([
             'imported_rows' => $importedRows,
+        ]);
+    }
+
+    public function assignees(Estimate $estimate): \Illuminate\Http\JsonResponse
+    {
+        $this->authorize('view', $estimate);
+
+        $estimate->load('assignedUsers');
+
+        return response()->json([
+            'assignees' => $estimate->assignedUsers->map(fn ($user) => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->pivot->role,
+                'assigned_at' => $user->pivot->assigned_at,
+                'assigned_by' => $user->pivot->assigned_by,
+            ]),
+        ]);
+    }
+
+    public function assign(Request $request, Estimate $estimate): \Illuminate\Http\JsonResponse
+    {
+        $this->authorize('update', $estimate);
+
+        $validated = $request->validate([
+            'user_ids' => 'required|array',
+            'user_ids.*' => 'exists:users,id',
+            'role' => 'nullable|in:assigned,reviewer,observer',
+        ]);
+
+        $role = $validated['role'] ?? 'assigned';
+        $currentUserId = auth()->id();
+        $syncData = [];
+
+        foreach ($validated['user_ids'] as $userId) {
+            $syncData[$userId] = [
+                'role' => $role,
+                'assigned_by' => $currentUserId,
+                'assigned_at' => now(),
+            ];
+        }
+
+        $estimate->assignedUsers()->sync($syncData, false);
+
+        $estimate->load('assignedUsers');
+
+        return response()->json([
+            'assignees' => $estimate->assignedUsers->map(fn ($user) => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->pivot->role,
+                'assigned_at' => $user->pivot->assigned_at,
+                'assigned_by' => $user->pivot->assigned_by,
+            ]),
+        ]);
+    }
+
+    public function unassign(Request $request, Estimate $estimate): \Illuminate\Http\JsonResponse
+    {
+        $this->authorize('update', $estimate);
+
+        $validated = $request->validate([
+            'user_id' => 'required|exists:users,id',
+        ]);
+
+        $estimate->assignedUsers()->detach($validated['user_id']);
+
+        return response()->json([
+            'message' => 'User unassigned successfully',
         ]);
     }
 }

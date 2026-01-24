@@ -87,4 +87,16 @@ class UserController extends Controller
 
         return back();
     }
+
+    public function indexApi(): \Illuminate\Http\JsonResponse
+    {
+        $this->authorize('viewAny', User::class);
+
+        return response()->json([
+            'users' => User::where('is_active', true)
+                ->select('id', 'name', 'email')
+                ->orderBy('name')
+                ->get(),
+        ]);
+    }
 }

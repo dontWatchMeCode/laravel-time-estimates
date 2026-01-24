@@ -14,7 +14,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, useMemo, useEffect } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { Pencil, Trash2, RotateCcw, Settings, Eye, EyeOff, ArrowUp, ArrowDown, ChevronDown, ChevronUp, ArrowLeft, Copy, GitBranch, X, Tag as TagIcon, Check, Sparkles } from 'lucide-react';
+import { Pencil, Trash2, RotateCcw, Settings, Eye, EyeOff, ArrowUp, ArrowDown, ChevronDown, ChevronUp, ArrowLeft, Copy, GitBranch, X, Tag as TagIcon, Check, Sparkles, Users, UserPlus, UserMinus } from 'lucide-react';
 import axios from 'axios';
 import { cn } from '@/lib/utils';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
@@ -31,6 +31,8 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
     const [selectedSimilarEstimate, setSelectedSimilarEstimate] = useState(null);
     const [accordionOpen, setAccordionOpen] = useState(null);
     const [selectedRowsToImport, setSelectedRowsToImport] = useState([]);
+    const [isAssignUsersModalOpen, setIsAssignUsersModalOpen] = useState(false);
+    const [selectedUsersToAssign, setSelectedUsersToAssign] = useState([]);
     const isAdminOrManager = isAdmin || auth.user.isManager;
 
     const [isLocalBlind, setIsLocalBlind] = useLocalStorage('isLocalBlind', true);
@@ -277,6 +279,38 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
         }
     };
 
+    const handleAssignUsers = async () => {
+        if (selectedUsersToAssign.length === 0) {
+            alert('Please select at least one user to assign.');
+            return;
+        }
+
+        try {
+            await axios.post(route('estimates.assign', estimate.id), {
+                user_ids: selectedUsersToAssign,
+                role: 'assigned',
+            });
+            setIsAssignUsersModalOpen(false);
+            setSelectedUsersToAssign([]);
+            queryClient.invalidateQueries(['estimate', estimate.id]);
+        } catch (error) {
+            alert('Failed to assign users. Please try again.');
+        }
+    };
+
+    const handleUnassignUser = async (userId) => {
+        if (confirm('Remove this user from the estimate?')) {
+            try {
+                await axios.post(route('estimates.unassign', estimate.id), {
+                    user_id: userId,
+                });
+                queryClient.invalidateQueries(['estimate', estimate.id]);
+            } catch (error) {
+                alert('Failed to unassign user. Please try again.');
+            }
+        }
+    };
+
     const { data: selectedEstimateData, isLoading: isLoadingSelectedEstimate, error: selectedEstimateError } = useQuery({
         queryKey: ['estimate', selectedSimilarEstimate?.id],
         queryFn: async () => {
@@ -284,6 +318,14 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
             return response.data.estimate;
         },
         enabled: !!selectedSimilarEstimate,
+    });
+
+    const { data: usersData } = useQuery({
+        queryKey: ['users'],
+        queryFn: async () => {
+            const response = await axios.get(route('admin.users.api'));
+            return response.data.users;
+        },
     });
 
     return (
@@ -512,6 +554,14 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
                             onImport={handleImportRows}
                             selectedRows={selectedRowsToImport}
                             onToggleRow={handleToggleRowToImport}
+                        />
+                        <AssignUsersModal
+                            isOpen={isAssignUsersModalOpen}
+                            onClose={() => setIsAssignUsersModalOpen(false)}
+                            onAssign={handleAssignUsers}
+                            users={usersData}
+                            selectedUsers={selectedUsersToAssign}
+                            setSelectedUsers={setSelectedUsersToAssign}
                         />
                         {estimate.estimate_type === 'rough' && (
                             <Button variant="outline" onClick={handleConvertToDetailed}>
@@ -874,6 +924,69 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
                                                             </div>
                                                         </div>
                                                     )}
+                                                </CardContent>
+                                            </>
+                                        )}
+
+                                        {isAdminOrManager && (
+                                            <>
+                                                <div className="border-t border-border">
+                                                    <button
+                                                        className="w-full flex items-center justify-between p-4 text-left hover:bg-secondary/50 transition-colors"
+                                                        onClick={() => setAccordionOpen(accordionOpen === 'team' ? null : 'team')}
+                                                    >
+                                                        <CardTitle className="text-base font-medium flex items-center gap-2">
+                                                            <Users className="h-4 w-4 text-muted-foreground" />
+                                                            Team Assignments
+                                                        </CardTitle>
+                                                        {accordionOpen === 'team' ? (
+                                                            <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                                                        ) : (
+                                                            <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                                                        )}
+                                                    </button>
+                                                </div>
+                                                <CardContent className={accordionOpen === 'team' ? 'space-y-4 pt-4' : 'hidden'}>
+                                                    {estimate.assignedUsers && estimate.assignedUsers.length > 0 ? (
+                                                        <div className="space-y-2">
+                                                            {estimate.assignedUsers.map((assignedUser) => (
+                                                                <div
+                                                                    key={assignedUser.id}
+                                                                    className="flex items-center justify-between p-3 rounded-lg bg-secondary/30 border border-border/50"
+                                                                >
+                                                                    <div className="flex items-center gap-3">
+                                                                        <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center text-xs font-bold text-primary-foreground">
+                                                                            {assignedUser.name.split(' ').map(n => n[0]).join('')}
+                                                                        </div>
+                                                                        <div>
+                                                                            <div className="text-sm font-medium text-foreground">{assignedUser.name}</div>
+                                                                            <div className="text-xs text-muted-foreground">{assignedUser.email}</div>
+                                                                        </div>
+                                                                    </div>
+                                                                    <Button
+                                                                        variant="ghost"
+                                                                        size="sm"
+                                                                        className="text-destructive hover:text-destructive h-8 w-8 p-0"
+                                                                        onClick={() => handleUnassignUser(assignedUser.id)}
+                                                                    >
+                                                                        <UserMinus className="h-4 w-4" />
+                                                                    </Button>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    ) : (
+                                                        <div className="text-center py-8 text-muted-foreground text-sm">
+                                                            No team members assigned yet
+                                                        </div>
+                                                    )}
+                                                    <Button
+                                                        variant="default"
+                                                        className="w-full text-sm"
+                                                        onClick={() => setIsAssignUsersModalOpen(true)}
+                                                    >
+                                                        <UserPlus className="h-4 w-4 mr-2" />
+                                                        Assign Team Members
+                                                    </Button>
                                                 </CardContent>
                                             </>
                                         )}
@@ -1461,7 +1574,7 @@ function ImportRowsModal({ estimate, sourceEstimate, isOpen, onClose, onImport, 
                 <DialogHeader>
                     <DialogTitle>Import Tasks from {sourceEstimate?.title}</DialogTitle>
                     <DialogDescription>
-                        Select the tasks you want to import from this similar project.
+                        Select tasks you want to import from this similar project.
                     </DialogDescription>
                 </DialogHeader>
                 <div className="flex-1 overflow-y-auto py-4 space-y-2">
@@ -1516,6 +1629,69 @@ function ImportRowsModal({ estimate, sourceEstimate, isOpen, onClose, onImport, 
                         disabled={selectedRows.length === 0}
                     >
                         Import {selectedRows.length} Task{selectedRows.length !== 1 ? 's' : ''}
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+function AssignUsersModal({ isOpen, onClose, onAssign, users, selectedUsers, setSelectedUsers }) {
+    const handleToggleUser = (userId) => {
+        setSelectedUsers(prev => {
+            if (prev.includes(userId)) {
+                return prev.filter(id => id !== userId);
+            } else {
+                return [...prev, userId];
+            }
+        });
+    };
+
+    return (
+        <Dialog open={isOpen} onOpenChange={onClose}>
+            <DialogContent className="max-w-md max-h-[80vh] overflow-hidden flex flex-col">
+                <DialogHeader>
+                    <DialogTitle>Assign Team Members</DialogTitle>
+                    <DialogDescription>
+                        Select team members to assign to this estimate.
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="flex-1 overflow-y-auto py-4 space-y-2">
+                    {users?.map(user => (
+                        <div
+                            key={user.id}
+                            className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
+                                selectedUsers.includes(user.id)
+                                    ? 'bg-blue-50 dark:bg-blue-950/30 border-blue-200 dark:border-blue-800'
+                                    : 'bg-secondary/20 border-border hover:bg-secondary/30'
+                            }`}
+                            onClick={() => handleToggleUser(user.id)}
+                        >
+                            <input
+                                type="checkbox"
+                                checked={selectedUsers.includes(user.id)}
+                                onChange={() => handleToggleUser(user.id)}
+                                className="mt-0.5 rounded border-gray-300"
+                            />
+                            <div className="flex-1 min-w-0">
+                                <div className="font-medium text-sm text-foreground">{user.name}</div>
+                                <div className="text-xs text-muted-foreground">{user.email}</div>
+                            </div>
+                        </div>
+                    ))}
+                    {(!users || users.length === 0) && (
+                        <div className="text-center py-8 text-muted-foreground text-sm">
+                            No users available to assign.
+                        </div>
+                    )}
+                </div>
+                <DialogFooter>
+                    <Button variant="outline" onClick={onClose}>Cancel</Button>
+                    <Button
+                        onClick={onAssign}
+                        disabled={selectedUsers.length === 0}
+                    >
+                        Assign {selectedUsers.length} Member{selectedUsers.length !== 1 ? 's' : ''}
                     </Button>
                 </DialogFooter>
             </DialogContent>

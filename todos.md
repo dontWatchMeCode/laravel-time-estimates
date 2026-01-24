@@ -135,10 +135,10 @@ Choose one to start:
 
 ## 3. ⏳ Team Assignment & Collaboration (Phase 3)
 
-**Status:** Not Started
+**Status:** In Progress (Core Features Complete)
 
 ### Database & Backend
-- [ ] **TODO:** Create `estimate_user` pivot table for assignments
+- [x] **DONE:** Create `estimate_user` pivot table for assignments
   - **Migration:** `create_estimate_user_table`
   - **Fields:**
     - `estimate_id` (foreign key)
@@ -147,20 +147,21 @@ Choose one to start:
     - `assigned_at` (timestamp)
     - `assigned_by` (foreign key to users, nullable)
   - **Unique:** `[estimate_id, user_id]`
-- [ ] **TODO:** Add relationship methods to Estimate model
-  - `assignedUsers()` - belongsToMany with timestamps
-- [ ] **TODO:** Add relationship methods to User model
-  - `assignedEstimates()` - belongsToMany with timestamps
+- [x] **DONE:** Add relationship methods to Estimate model
+  - `assignedUsers()` - belongsToMany with pivot data
+- [x] **DONE:** Add relationship methods to User model
+  - `assignedEstimates()` - belongsToMany with pivot data
 
 ### Frontend & UI
-- [ ] **TODO:** Add team assignment UI on estimate detail page
-  - Multi-select dropdown to assign users
-  - Show assigned users with avatars/names
-  - Only admins/managers/owner can assign
-  - **Location:** `Estimates/Show.jsx` - Settings section
-- [ ] **TODO:** Create "My Assignments" filter on estimates index
-  - Add filter button: "Assigned to Me"
-  - Filter estimates where `auth()->user()->id` in `assignedUsers`
+- [x] **DONE:** Add team assignment UI on estimate detail page
+  - Multi-select modal to assign users
+  - Show assigned users with initials avatar
+  - Unassign button per user
+  - Only admins/managers can see/use
+  - **Location:** `Estimates/Show.jsx` - Team Assignments accordion
+- [x] **DONE:** Create "My Assignments" filter on estimates index
+  - Toggle button: "My Assignments"
+  - Filter estimates where current user is in `assignedUsers`
   - **Location:** `Estimates/Index.jsx` - Header filters
 - [ ] **TODO:** Enhance Dashboard
   - [ ] Recently edited estimates (by current user)

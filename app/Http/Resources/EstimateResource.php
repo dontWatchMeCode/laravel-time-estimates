@@ -42,6 +42,16 @@ class EstimateResource extends JsonResource
                 'id' => $child->id,
                 'title' => $child->title,
             ])),
+            'assignedUsers' => $this->whenLoaded('assignedUsers', fn () => $this->assignedUsers->map(fn ($user) => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'pivot' => [
+                    'role' => $user->pivot->role,
+                    'assigned_at' => $user->pivot->assigned_at,
+                    'assigned_by' => $user->pivot->assigned_by,
+                ],
+            ])),
             'rows' => $this->whenLoaded('rows', fn () => EstimateRowResource::collectionWithEstimate($this->rows, $this->resource)),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,

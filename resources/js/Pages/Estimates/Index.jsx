@@ -217,6 +217,28 @@ export default function Index({ auth, estimates, projectTypes, tags, isAdmin, fi
                             </button>
                         )}
                     </div>
+                    <div className="flex items-center gap-2">
+                        <span className="text-sm text-muted-foreground">View:</span>
+                        <button
+                            onClick={() => {
+                                const newFilters = { ...filters };
+                                if (filters?.assigned_to_me === 'true') {
+                                    delete newFilters.assigned_to_me;
+                                } else {
+                                    newFilters.assigned_to_me = 'true';
+                                }
+                                router.get(route('estimates.index'), newFilters, { preserveState: true });
+                            }}
+                            className={
+                                'flex items-center gap-2 px-3 py-1.5 rounded-full text-sm border transition-colors ' +
+                                (filters?.assigned_to_me === 'true'
+                                    ? 'bg-primary text-primary-foreground border-primary'
+                                    : 'bg-secondary/30 border-border hover:bg-secondary/50 text-muted-foreground')
+                            }
+                        >
+                            My Assignments
+                        </button>
+                    </div>
                 </div>
             }
         >
