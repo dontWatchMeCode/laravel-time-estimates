@@ -428,10 +428,11 @@ EstimateInput
 
 ## 🐛 Known Issues / Technical Debt
 
-- [ ] **Frontend Type Safety**
-  - Check the frontend code for type issues
-  - Enable type checking in tsconfig.json: set `"checkJs": false`
-  - Run `npm run test` to verify
+- [x] **Frontend Type Safety** ✅ COMPLETE (2026-01-24)
+  - Added TypeScript declarations for UI components and Inertia types
+  - Added context default values to Dropdown component
+  - TypeScript checking passes: `npm run test`
+  - Build completes successfully: `npm run build`
 
 _None currently_
 

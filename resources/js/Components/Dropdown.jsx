@@ -2,7 +2,11 @@ import { Transition } from '@headlessui/react';
 import { Link } from '@inertiajs/react';
 import { createContext, useContext, useState } from 'react';
 
-const DropDownContext = createContext();
+const DropDownContext = createContext({
+    open: false,
+    setOpen: () => {},
+    toggleOpen: () => {},
+});
 
 const Dropdown = ({ children }) => {
     const [open, setOpen] = useState(false);
