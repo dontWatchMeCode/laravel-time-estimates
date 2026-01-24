@@ -14,7 +14,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, useMemo, useEffect } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { Pencil, Trash2, RotateCcw, Settings, Eye, EyeOff, ArrowUp, ArrowDown, ChevronDown, ArrowLeft, Copy, GitBranch, X, Plus, Tag as TagIcon } from 'lucide-react';
+import { Pencil, Trash2, RotateCcw, Settings, Eye, EyeOff, ArrowUp, ArrowDown, ChevronDown, ChevronUp, ArrowLeft, Copy, GitBranch, X, Plus, Tag as TagIcon } from 'lucide-react';
 import axios from 'axios';
 import { cn } from '@/lib/utils';
 
@@ -26,6 +26,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
     const [isUndoFinalizeModalOpen, setIsUndoFinalizeModalOpen] = useState(false);
     const [availableTags, setAvailableTags] = useState(initialAvailableTags);
     const [selectedSimilarEstimate, setSelectedSimilarEstimate] = useState(null);
+    const [accordionOpen, setAccordionOpen] = useState('similar');
     const isAdminOrManager = isAdmin || auth.user.isManager;
 
     const [isLocalBlind, setIsLocalBlind] = useState(() => {
@@ -679,12 +680,22 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
                                 </CardContent>
                             ) : (
                                 <>
-                                    <CardHeader className="pb-3">
-                                        <CardTitle className="text-base font-medium">Similar Projects</CardTitle>
-                                    </CardHeader>
-                                    <CardContent className="p-0">
+                                    <div>
+                                        <button
+                                            className="w-full flex items-center justify-between p-4 text-left hover:bg-secondary/50 transition-colors"
+                                            onClick={() => setAccordionOpen(accordionOpen === 'similar' ? null : 'similar')}
+                                        >
+                                            <CardTitle className="text-base font-medium">Similar Projects</CardTitle>
+                                            {accordionOpen === 'similar' ? (
+                                                <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                                            ) : (
+                                                <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                                            )}
+                                        </button>
+                                    </div>
+                                    <CardContent className={accordionOpen === 'similar' ? 'p-0' : 'hidden'}>
                                         {similarEstimatesData && similarEstimatesData.length > 0 ? (
-                                            <div className="space-y-3 max-h-[400px] overflow-y-auto p-4">
+                                            <div className="space-y-3 p-4">
                                                 {similarEstimatesData.map((similarEstimate) => (
                                                     <div
                                                         key={similarEstimate.id}
@@ -726,7 +737,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
                                                 ))}
                                             </div>
                                         ) : (
-                                            <div className="text-center py-8 text-muted-foreground text-sm">
+                                            <div className="text-center py-8 text-muted-foreground text-sm p-4">
                                                 No similar projects found
                                             </div>
                                         )}
@@ -734,14 +745,23 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
 
                                     {(estimate.parent || estimate.children?.length > 0) && (
                                         <>
-                                            <div className="border-t border-border" />
-                                            <CardHeader className="pb-3 pt-4">
-                                                <CardTitle className="text-base font-medium flex items-center gap-2">
-                                                    <GitBranch className="h-4 w-4 text-muted-foreground" />
-                                                    Version History
-                                                </CardTitle>
-                                            </CardHeader>
-                                            <CardContent className="space-y-4">
+                                            <div className="border-t border-border">
+                                                <button
+                                                    className="w-full flex items-center justify-between p-4 text-left hover:bg-secondary/50 transition-colors"
+                                                    onClick={() => setAccordionOpen(accordionOpen === 'version' ? null : 'version')}
+                                                >
+                                                    <CardTitle className="text-base font-medium flex items-center gap-2">
+                                                        <GitBranch className="h-4 w-4 text-muted-foreground" />
+                                                        Version History
+                                                    </CardTitle>
+                                                    {accordionOpen === 'version' ? (
+                                                        <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                                                    ) : (
+                                                        <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                                                    )}
+                                                </button>
+                                            </div>
+                                            <CardContent className={accordionOpen === 'version' ? 'space-y-4' : 'hidden'}>
                                                 {estimate.parent && (
                                                     <div className="flex items-start gap-3 p-3 rounded-lg bg-secondary/30 border border-border/50">
                                                         <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center text-xs font-bold text-muted-foreground">
