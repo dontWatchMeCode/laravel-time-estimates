@@ -243,7 +243,7 @@ class EstimateController extends Controller
     {
         $this->authorize('viewAny', Estimate::class);
 
-        $query = Estimate::with(['user', 'projectType', 'tags', 'rows.inputs.user']);
+        $query = Estimate::with(['user', 'projectType', 'tags', 'rows']);
 
         $query->when($request->filled('exclude_id'), fn ($q) => $q->where('id', '!=', $request->input('exclude_id')))
             ->when($request->filled('q'), function ($q) use ($request) {

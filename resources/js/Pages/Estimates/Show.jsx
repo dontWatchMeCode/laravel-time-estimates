@@ -105,36 +105,41 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
         new_tag_name: '',
     });
 
+    const calculateRowStats = (row, isBlind, currentUserId) => {
+        const inputs = row.inputs || [];
+        const totalInputsCount = inputs.length;
+        
+        const visibleInputs = isBlind 
+            ? inputs.filter(i => i.user_id === currentUserId && i.hours !== undefined)
+            : inputs.filter(i => i.hours !== undefined);
+
+        const vCount = visibleInputs.length;
+        const sum = visibleInputs.reduce((acc, input) => acc + parseFloat(input.hours || 0), 0);
+        const mean = vCount > 0 ? sum / vCount : 0;
+        const avgConfidence = vCount > 0 
+            ? visibleInputs.reduce((acc, input) => acc + (input.confidence || 0), 0) / vCount 
+            : 0;
+
+        return { mean, avgConfidence, visibleCount: vCount, totalInputsCount };
+    };
+
     const stats = useMemo(() => {
-        let totalMeanHours = 0;
         const isBlind = ((estimate.is_blind && !isAdminOrManager) || isLocalBlind) && estimate.status === 'draft';
-
+        
+        let totalMeanHours = 0;
         const rowStats = (estimate.rows || []).map(row => {
-            const inputs = row.inputs || [];
-            const count = inputs.length;
-            
-            // Filter inputs based on blind mode - only count inputs that have hours data
-            const visibleInputs = isBlind 
-                ? inputs.filter(i => i.user_id === auth.user.id && i.hours !== undefined)
-                : inputs.filter(i => i.hours !== undefined);
-
-            const vCount = visibleInputs.length;
-            const sum = visibleInputs.reduce((acc, input) => acc + parseFloat(input.hours || 0), 0);
-            const mean = vCount > 0 ? sum / vCount : 0;
-            const avgConfidence = vCount > 0 ? visibleInputs.reduce((acc, input) => acc + (input.confidence || 0), 0) / vCount : 0;
-            
-            totalMeanHours += mean;
+            const rowStat = calculateRowStats(row, isBlind, auth.user.id);
+            totalMeanHours += rowStat.mean;
 
             return {
                 id: row.id,
-                mean,
-                avgConfidence,
-                count: vCount,
-                totalActualCount: count 
+                mean: rowStat.mean,
+                avgConfidence: rowStat.avgConfidence,
+                count: rowStat.visibleCount,
+                totalActualCount: rowStat.totalInputsCount
             };
         });
 
-        // Only calculate financial data if user has access to sensitive fields
         const bufferFactor = estimate.buffer_factor || 1;
         const hourlyRate = estimate.hourly_rate ? parseFloat(estimate.hourly_rate) : 0;
         const bufferedHours = totalMeanHours * bufferFactor;
@@ -263,19 +268,16 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
         }
     };
 
-    const handleToggleRowToImport = (rowId, deselectAll) => {
-        if (deselectAll) {
-            setSelectedRowsToImport([]);
-        } else if (rowId === null) {
-            setSelectedRowsToImport(selectedSimilarEstimate?.rows?.map(r => r.id) || []);
+    const handleToggleRowToImport = (rowId) => {
+        if (rowId === null) {
+            const allRowIds = selectedSimilarEstimate?.rows?.map(r => r.id) || [];
+            setSelectedRowsToImport(prev => 
+                prev.length === allRowIds.length && allRowIds.length > 0 ? [] : allRowIds
+            );
         } else {
-            setSelectedRowsToImport(prev => {
-                if (prev.includes(rowId)) {
-                    return prev.filter(id => id !== rowId);
-                } else {
-                    return [...prev, rowId];
-                }
-            });
+            setSelectedRowsToImport(prev => 
+                prev.includes(rowId) ? prev.filter(id => id !== rowId) : [...prev, rowId]
+            );
         }
     };
 
@@ -1002,17 +1004,26 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
     );
 }
 
-function SelectedEstimateDetails({ estimate, onImport }) {
-    const totalHours = Array.isArray(estimate.rows) ? estimate.rows.reduce((sum, row) => {
-        const inputs = Array.isArray(row.inputs) ? row.inputs : [];
+const calculateEstimateTotals = (estimate) => {
+    const rows = estimate.rows || [];
+    const totalHours = rows.reduce((sum, row) => {
+        const inputs = row.inputs || [];
+        if (inputs.length === 0) return sum;
+        
         const sumHours = inputs.reduce((acc, input) => acc + (parseFloat(input.hours) || 0), 0);
-        return sum + (inputs.length > 0 ? sumHours / inputs.length : 0);
-    }, 0) : 0;
+        return sum + (sumHours / inputs.length);
+    }, 0);
 
     const bufferFactor = parseFloat(estimate.buffer_factor) || 1;
     const hourlyRate = parseFloat(estimate.hourly_rate) || 0;
     const bufferedHours = totalHours * bufferFactor;
     const totalCost = bufferedHours * hourlyRate;
+
+    return { totalHours, bufferedHours, totalCost };
+};
+
+function SelectedEstimateDetails({ estimate, onImport }) {
+    const { totalHours, bufferedHours, totalCost } = calculateEstimateTotals(estimate);
 
     return (
         <div className="space-y-4">
@@ -1546,27 +1557,8 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
 }
 
 function ImportRowsModal({ estimate, sourceEstimate, isOpen, onClose, onImport, selectedRows, onToggleRow }) {
-    const [selectAll, setSelectAll] = useState(false);
-
-    useEffect(() => {
-        setSelectAll(sourceEstimate?.rows?.length > 0 && selectedRows.length === sourceEstimate.rows.length);
-    }, [selectedRows, sourceEstimate?.rows]);
-
-    const handleSelectAll = () => {
-        if (selectAll) {
-            onToggleRow(null, true);
-        } else {
-            onToggleRow(null, false);
-        }
-    };
-
-    const handleToggleRow = (rowId) => {
-        if (rowId === null) {
-            onToggleRow(null, selectAll);
-        } else {
-            onToggleRow(rowId);
-        }
-    };
+    const allRows = sourceEstimate?.rows || [];
+    const selectAll = allRows.length > 0 && selectedRows.length === allRows.length;
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
@@ -1583,14 +1575,14 @@ function ImportRowsModal({ estimate, sourceEstimate, isOpen, onClose, onImport, 
                             type="checkbox"
                             id="select-all"
                             checked={selectAll}
-                            onChange={handleSelectAll}
+                            onChange={() => onToggleRow(null)}
                             className="rounded border-gray-300"
                         />
                         <label htmlFor="select-all" className="text-sm font-medium cursor-pointer">
-                            Select All ({sourceEstimate?.rows?.length || 0} tasks)
+                            Select All ({allRows.length} tasks)
                         </label>
                     </div>
-                    {sourceEstimate?.rows?.map(row => (
+                    {allRows.map(row => (
                         <div
                             key={row.id}
                             className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
@@ -1598,12 +1590,12 @@ function ImportRowsModal({ estimate, sourceEstimate, isOpen, onClose, onImport, 
                                     ? 'bg-blue-50 dark:bg-blue-950/30 border-blue-200 dark:border-blue-800'
                                     : 'bg-secondary/20 border-border hover:bg-secondary/30'
                             }`}
-                            onClick={() => handleToggleRow(row.id)}
+                            onClick={() => onToggleRow(row.id)}
                         >
                             <input
                                 type="checkbox"
                                 checked={selectedRows.includes(row.id)}
-                                onChange={() => handleToggleRow(row.id)}
+                                onChange={() => onToggleRow(row.id)}
                                 className="mt-0.5 rounded border-gray-300"
                             />
                             <div className="flex-1 min-w-0">
@@ -1616,7 +1608,7 @@ function ImportRowsModal({ estimate, sourceEstimate, isOpen, onClose, onImport, 
                             </div>
                         </div>
                     ))}
-                    {(!sourceEstimate?.rows || sourceEstimate.rows.length === 0) && (
+                    {allRows.length === 0 && (
                         <div className="text-center py-8 text-muted-foreground text-sm">
                             No tasks available to import.
                         </div>
