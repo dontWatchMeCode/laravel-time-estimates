@@ -73,4 +73,18 @@ class User extends Authenticatable
     {
         return $this->hasMany(EstimateInput::class);
     }
+
+    public function canChangeRoleToNonAdmin(): bool
+    {
+        if (! $this->isAdmin()) {
+            return true;
+        }
+
+        $adminCount = User::where('role', 'admin')->count();
+        $hasOtherEmailAdmin = User::where('email', config('estimates.admin_email'))
+            ->where('id', '!=', $this->id)
+            ->exists();
+
+        return $adminCount > 1 || $hasOtherEmailAdmin;
+    }
 }

@@ -74,4 +74,22 @@ class Estimate extends Model
     {
         return $this->estimate_type === 'detailed';
     }
+
+    public function getTotalHoursAttribute(): float
+    {
+        return $this->rows()
+            ->join('estimate_inputs', 'estimate_rows.id', '=', 'estimate_inputs.estimate_row_id')
+            ->selectRaw('
+                CASE
+                    WHEN estimate_inputs.is_range = 1 THEN (estimate_inputs.hours_from + estimate_inputs.hours_to) / 2
+                    ELSE estimate_inputs.hours
+                END *
+                CASE
+                    WHEN estimate_inputs.unit = \'day\' THEN 8
+                    ELSE 1
+                END as hours
+            ')
+            ->pluck('hours')
+            ->sum();
+    }
 }

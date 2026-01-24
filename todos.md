@@ -5,12 +5,12 @@
 | Phase | Status | Progress | Commit |
 |-------|--------|----------|--------|
 | **Phase 1: Core Workflow** | ✅ Complete | 100% | `86ba4d2` |
-| **Phase 2: Knowledge Base** | 🔄 In Progress | 80% | - |
+| **Phase 2: Knowledge Base** | 🔄 In Progress | 85% | - |
 | **Phase 3: Collaboration** | ⏳ Pending | 0% | - |
 | **Phase 4: Polish** | ⏳ Pending | 0% | - |
 
 **Last Updated:** 2026-01-24
-**Tests Status:** 102 passing ✅
+**Tests Status:** 114 passing ✅
 
 ---
 
@@ -76,12 +76,15 @@ Choose one to start:
   - Create `Admin/ProjectTypeController`
   - Add routes: `Route::resource('admin.project-types')`
   - Create `Admin/ProjectTypes/Index.jsx` for CRUD
-- [ ] **TODO:** Create search endpoint for similar projects
-  - **Endpoint:** `GET /api/estimates/search`
-  - **Parameters:** `?q=query&project_type_id=1&tags[]=2&tags[]=3`
-  - **Search fields:** title, client_name
-  - **Filters:** project_type, tags
-  - **Sort:** newest first (created_at DESC)
+ - [x] **DONE:** Create search endpoint for similar projects
+   - **Endpoint:** `GET /api/estimates/search`
+   - **Parameters:** `?q=query&project_type_id=1&tags[]=2&tags[]=3&exclude_id=1`
+   - **Search fields:** title, client_name
+   - **Filters:** project_type, tags, exclude_id
+   - **Sort:** newest first (created_at DESC)
+   - **Limit:** 20 results
+   - **Response:** JSON API Resource with total_hours
+   - **Location:** `EstimateController::search()` (line 215)
 
 ### Frontend & UI
 - [x] Add project type selector to estimate creation dialog
@@ -99,7 +102,7 @@ Choose one to start:
 - [ ] **TODO:** Display search results with key info
   - Show: title, client, project type, total hours, created date
   - Clickable to navigate to estimate
-- [x] **TODO:** Add tag management UI (add/remove tags on estimates)
+ - [x] **DONE:** Add tag management UI (add/remove tags on estimates)
   - **Location:** `Estimates/Show.jsx` - Settings modal
   - Display existing tags in header with badges
   - Tag selection in settings modal (click to toggle)
@@ -414,7 +417,7 @@ EstimateInput
 - [x] Phase 2: Tag management tests (11 tests)
 - [x] Phase 2: Tag filtering tests (5 tests)
 - [x] Phase 2: Tag deletion authorization tests (3 tests)
-- [ ] Phase 2: Search functionality tests
+ - [x] Phase 2: Search functionality tests (9 tests)
 - [ ] Phase 2: Import functionality tests
 - [ ] Phase 3: Assignment relationship tests
 - [ ] Phase 3: Permission tests (who can assign)

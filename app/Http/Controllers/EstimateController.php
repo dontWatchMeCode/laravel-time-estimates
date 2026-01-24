@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreEstimateRequest;
 use App\Http\Requests\UpdateEstimateRequest;
+use App\Http\Resources\EstimateResource;
 use App\Models\Estimate;
 use App\Models\ProjectType;
 use Illuminate\Http\RedirectResponse;
@@ -15,6 +16,8 @@ class EstimateController extends Controller
 {
     public function index(Request $request): Response
     {
+        $this->authorize('viewAny', Estimate::class);
+
         $query = Estimate::with(['user', 'projectType', 'tags']);
 
         if ($request->filled('tag_id')) {
@@ -39,9 +42,7 @@ class EstimateController extends Controller
 
     public function archived(): Response
     {
-        if (! auth()->user()->isAdminOrManager()) {
-            abort(403);
-        }
+        $this->authorize('viewArchived', Estimate::class);
 
         return Inertia::render('Estimates/Archived', [
             'estimates' => Estimate::onlyTrashed()->with('user')->latest()->get(),
@@ -50,17 +51,18 @@ class EstimateController extends Controller
 
     public function restore(int $id): RedirectResponse
     {
-        if (! auth()->user()->isAdminOrManager()) {
-            abort(403);
-        }
+        $estimate = Estimate::withTrashed()->findOrFail($id);
+        $this->authorize('restore', $estimate);
 
-        Estimate::withTrashed()->findOrFail($id)->restore();
+        $estimate->restore();
 
         return back();
     }
 
     public function store(StoreEstimateRequest $request): RedirectResponse
     {
+        $this->authorize('create', Estimate::class);
+
         $validated = $request->validated();
 
         $estimate = $request->user()->estimates()->create([
@@ -76,6 +78,8 @@ class EstimateController extends Controller
 
     public function show(Estimate $estimate): Response
     {
+        $this->authorize('view', $estimate);
+
         return Inertia::render('Estimates/Show', [
             'estimate' => $this->loadEstimateData($estimate),
             'projectTypes' => ProjectType::orderBy('name')->get(),
@@ -86,9 +90,19 @@ class EstimateController extends Controller
 
     public function apiShow(Estimate $estimate): \Illuminate\Http\JsonResponse
     {
-        return response()->json([
-            'estimate' => $this->loadEstimateData($estimate),
+        $this->authorize('view', $estimate);
+
+        $estimate->load([
+            'user',
+            'projectType',
+            'tags',
+            'parent' => fn ($query) => $query->withoutTrashed(),
+            'children' => fn ($query) => $query->withoutTrashed(),
+            'rows',
+            'rows.inputs.user',
         ]);
+
+        return (new EstimateResource($estimate))->toResponse(request());
     }
 
     protected function loadEstimateData(Estimate $estimate): Estimate
@@ -108,11 +122,6 @@ class EstimateController extends Controller
                 $row->inputs->each(function ($input) {
                     if ($input->user_id !== auth()->id()) {
                         $input->makeHidden(['hours', 'hours_from', 'hours_to', 'confidence', 'unit', 'is_range']);
-                        // We set them to null or empty to be sure, although makeHidden should be enough for serialization
-                        $input->hours = null;
-                        $input->hours_from = null;
-                        $input->hours_to = null;
-                        $input->confidence = 0;
                     }
                 });
             });
@@ -123,28 +132,16 @@ class EstimateController extends Controller
 
     public function update(UpdateEstimateRequest $request, Estimate $estimate): RedirectResponse
     {
-        $user = auth()->user();
-        $isAM = $user->isAdminOrManager();
-
-        if ($estimate->status === 'finalized' && ! $isAM) {
-            abort(403, 'Only admins and managers can modify finalized estimates.');
-        }
-
-        // Only owner or Admin/Manager can update general details
-        if ($estimate->user_id !== $user->id && ! $isAM) {
-            abort(403);
-        }
+        $this->authorize('update', $estimate);
 
         $validated = $request->validated();
 
-        // Restrict sensitive settings to Admin/Manager
-        if (! $isAM) {
-            unset($validated['hourly_rate'], $validated['buffer_factor'], $validated['is_blind'], $validated['status']);
+        if (! $request->user()->can('updateSensitiveSettings', $estimate)) {
+            unset($validated['hourly_rate'], $validated['buffer_factor'], $validated['is_blind']);
         }
 
-        // Double check status change permission
-        if ($request->has('status') && ! $isAM) {
-            abort(403, 'Only admins and managers can change estimate status.');
+        if ($request->has('status')) {
+            $this->authorize('changeStatus', $estimate);
         }
 
         $estimate->update($validated);
@@ -158,20 +155,9 @@ class EstimateController extends Controller
         return back();
     }
 
-    protected function cleanupUnusedTags(): void
-    {
-        \App\Models\Tag::whereDoesntHave('estimates')->delete();
-    }
-
     public function destroy(Estimate $estimate): RedirectResponse
     {
-        if ($estimate->status === 'finalized' && ! auth()->user()->isAdminOrManager()) {
-            abort(403, 'Only admins and managers can delete finalized estimates.');
-        }
-
-        if ($estimate->user_id !== auth()->id() && ! auth()->user()->isAdminOrManager()) {
-            abort(403);
-        }
+        $this->authorize('delete', $estimate);
 
         $estimate->delete();
 
@@ -180,11 +166,18 @@ class EstimateController extends Controller
         return redirect()->route('estimates.index');
     }
 
+    protected function cleanupUnusedTags(): void
+    {
+        \App\Models\Tag::whereDoesntHave('estimates')->get()->each->cleanupIfUnused();
+    }
+
     public function duplicate(Estimate $estimate): RedirectResponse
     {
         if (! $estimate->isRough()) {
             abort(400, 'Only rough estimates can be converted to detailed estimates.');
         }
+
+        $this->authorize('duplicate', $estimate);
 
         $newEstimate = $estimate->replicate(['status', 'deleted_at']);
         $newEstimate->status = 'draft';
@@ -194,13 +187,11 @@ class EstimateController extends Controller
         $newEstimate->user_id = auth()->id();
         $newEstimate->save();
 
-        // Copy all rows
         foreach ($estimate->rows as $row) {
             $newRow = $row->replicate();
             $newRow->estimate_id = $newEstimate->id;
             $newRow->save();
 
-            // Copy all inputs for this row
             foreach ($row->inputs as $input) {
                 $newInput = $input->replicate();
                 $newInput->estimate_row_id = $newRow->id;
@@ -208,9 +199,45 @@ class EstimateController extends Controller
             }
         }
 
-        // Copy tags
         $newEstimate->tags()->sync($estimate->tags->pluck('id'));
 
         return redirect()->route('estimates.show', $newEstimate);
+    }
+
+    public function search(Request $request): \Illuminate\Http\JsonResponse
+    {
+        $this->authorize('viewAny', Estimate::class);
+
+        $query = Estimate::with(['user', 'projectType', 'tags', 'rows.inputs']);
+
+        if ($request->filled('exclude_id')) {
+            $query->where('id', '!=', $request->input('exclude_id'));
+        }
+
+        if ($request->filled('q')) {
+            $searchTerm = $request->input('q');
+            $query->where(function ($q) use ($searchTerm) {
+                $q->where('title', 'like', "%{$searchTerm}%")
+                    ->orWhere('client_name', 'like', "%{$searchTerm}%");
+            });
+        }
+
+        if ($request->filled('project_type_id')) {
+            $query->where('project_type_id', $request->input('project_type_id'));
+        }
+
+        if ($request->filled('tags')) {
+            foreach ($request->input('tags') as $tagId) {
+                $query->whereHas('tags', function ($q) use ($tagId) {
+                    $q->where('tags.id', $tagId);
+                });
+            }
+        }
+
+        $estimates = $query->latest()->limit(20)->get();
+
+        return response()->json([
+            'estimates' => EstimateResource::collection($estimates),
+        ]);
     }
 }

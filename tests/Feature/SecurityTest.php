@@ -45,7 +45,10 @@ class SecurityTest extends TestCase
         $response = $this->actingAs($member1)->getJson("/api/estimates/{$estimate->id}");
 
         $response->assertOk();
-        $data = $response->json('estimate');
+        $data = $response->json('data');
+
+        $rowOutput = $data['rows'][0];
+        $inputs = $rowOutput['inputs'];
 
         $rowOutput = $data['rows'][0];
         $inputs = $rowOutput['inputs'];
@@ -80,12 +83,15 @@ class SecurityTest extends TestCase
             'estimate_row_id' => $row->id,
             'user_id' => $member->id,
             'hours' => 10,
+            'hours_from' => 10,
+            'hours_to' => 10,
         ]);
 
         $response = $this->actingAs($admin)->getJson("/api/estimates/{$estimate->id}");
 
         $response->assertOk();
-        $this->assertEquals(10, $response->json('estimate.rows.0.inputs.0.hours'));
+        $data = $response->json('data');
+        $this->assertEquals(10, $data['rows'][0]['inputs'][0]['hours']);
     }
 
     public function test_member_cannot_update_critical_estimate_settings()

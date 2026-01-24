@@ -14,14 +14,7 @@ class InputController extends Controller
         $row = EstimateRow::findOrFail($request->estimate_row_id);
         $validated = $request->validated();
 
-        // Calculate normalized hours for aggregate calculations
-        $from = $validated['hours_from'] ?? $validated['hours'] ?? 0;
-        $to = $validated['is_range'] ? ($validated['hours_to'] ?? $from) : $from;
-
-        $meanInUnit = ($from + $to) / 2;
-        $normalizedHours = $validated['unit'] === 'day' ? $meanInUnit * 8 : $meanInUnit;
-
-        $validated['hours'] = $normalizedHours;
+        $validated['hours'] = EstimateInput::calculateNormalizedHours($validated);
 
         EstimateInput::updateOrCreate(
             ['estimate_row_id' => $row->id, 'user_id' => $request->user()->id],

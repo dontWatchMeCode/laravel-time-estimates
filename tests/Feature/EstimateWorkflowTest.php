@@ -1019,8 +1019,6 @@ class EstimateWorkflowTest extends TestCase
         );
     }
 
-
-
     public function test_cannot_delete_tag_that_is_in_use()
     {
         $adminEmail = config('estimates.admin_email');
@@ -1056,5 +1054,161 @@ class EstimateWorkflowTest extends TestCase
 
         $response->assertJson(['success' => true]);
         $this->assertDatabaseMissing('tags', ['id' => $tag->id]);
+    }
+
+    public function test_search_without_filters_returns_recent_estimates()
+    {
+        $user = User::factory()->create();
+
+        Estimate::factory()->create(['title' => 'Project A', 'created_at' => now()->subDays(3)]);
+        Estimate::factory()->create(['title' => 'Project B', 'created_at' => now()->subDays(2)]);
+        Estimate::factory()->create(['title' => 'Project C', 'created_at' => now()->subDays(1)]);
+
+        $response = $this->actingAs($user)->get('/api/estimates/search');
+
+        $response->assertOk();
+        $response->assertJson(fn ($json) => $json
+            ->has('estimates', 3)
+            ->where('estimates.0.title', 'Project C')
+            ->where('estimates.1.title', 'Project B')
+            ->where('estimates.2.title', 'Project A')
+        );
+    }
+
+    public function test_search_filters_by_title()
+    {
+        $user = User::factory()->create();
+
+        Estimate::factory()->create(['title' => 'Website Project']);
+        Estimate::factory()->create(['title' => 'Mobile App']);
+        Estimate::factory()->create(['title' => 'Another Website']);
+
+        $response = $this->actingAs($user)->get('/api/estimates/search?q=website');
+
+        $response->assertOk();
+        $response->assertJson(fn ($json) => $json
+            ->has('estimates', 2)
+            ->where('estimates.0.title', 'Website Project')
+            ->where('estimates.1.title', 'Another Website')
+        );
+    }
+
+    public function test_search_filters_by_client_name()
+    {
+        $user = User::factory()->create();
+
+        Estimate::factory()->create(['title' => 'Project A', 'client_name' => 'Acme Corp']);
+        Estimate::factory()->create(['title' => 'Project B', 'client_name' => 'Beta Inc']);
+        Estimate::factory()->create(['title' => 'Project C', 'client_name' => 'Acme Industries']);
+
+        $response = $this->actingAs($user)->get('/api/estimates/search?q=acme');
+
+        $response->assertOk();
+        $response->assertJson(fn ($json) => $json
+            ->has('estimates', 2)
+            ->where('estimates', fn ($estimates) => collect($estimates)->pluck('client_name')->contains('Acme Corp')
+                && collect($estimates)->pluck('client_name')->contains('Acme Industries'))
+        );
+    }
+
+    public function test_search_filters_by_project_type()
+    {
+        $user = User::factory()->create();
+        $websiteType = \App\Models\ProjectType::factory()->create(['name' => 'Website']);
+        $mobileType = \App\Models\ProjectType::factory()->create(['name' => 'Mobile']);
+
+        Estimate::factory()->create(['project_type_id' => $websiteType->id]);
+        Estimate::factory()->create(['project_type_id' => $mobileType->id]);
+        Estimate::factory()->create(['project_type_id' => $websiteType->id]);
+
+        $response = $this->actingAs($user)->get('/api/estimates/search?project_type_id='.$websiteType->id);
+
+        $response->assertOk();
+        $response->assertJson(fn ($json) => $json
+            ->has('estimates', 2)
+            ->where('estimates.0.project_type.id', $websiteType->id)
+            ->where('estimates.1.project_type.id', $websiteType->id)
+        );
+    }
+
+    public function test_search_filters_by_tags()
+    {
+        $user = User::factory()->create();
+        $tag1 = \App\Models\Tag::factory()->create(['name' => 'Urgent']);
+        $tag2 = \App\Models\Tag::factory()->create(['name' => 'Web']);
+
+        $estimate1 = Estimate::factory()->create();
+        $estimate1->tags()->attach([$tag1->id, $tag2->id]);
+
+        $estimate2 = Estimate::factory()->create();
+        $estimate2->tags()->attach($tag1->id);
+
+        $estimate3 = Estimate::factory()->create();
+        $estimate3->tags()->attach($tag2->id);
+
+        $response = $this->actingAs($user)->get('/api/estimates/search?tags[]='.$tag1->id.'&tags[]='.$tag2->id);
+
+        $response->assertOk();
+        $response->assertJson(fn ($json) => $json
+            ->has('estimates', 1)
+            ->where('estimates.0.id', $estimate1->id)
+        );
+    }
+
+    public function test_search_excludes_current_estimate()
+    {
+        $user = User::factory()->create();
+
+        $estimate1 = Estimate::factory()->create(['title' => 'Project A']);
+        $estimate2 = Estimate::factory()->create(['title' => 'Project B']);
+        $estimate3 = Estimate::factory()->create(['title' => 'Project C']);
+
+        $response = $this->actingAs($user)->get('/api/estimates/search?exclude_id='.$estimate2->id);
+
+        $response->assertOk();
+        $response->assertJson(fn ($json) => $json
+            ->has('estimates', 2)
+            ->where('estimates', fn ($estimates) => collect($estimates)->pluck('id')->contains($estimate1->id)
+                && collect($estimates)->pluck('id')->contains($estimate3->id)
+                && ! collect($estimates)->pluck('id')->contains($estimate2->id))
+        );
+    }
+
+    public function test_search_limits_to_20_results()
+    {
+        $user = User::factory()->create();
+
+        Estimate::factory()->count(25)->create(['title' => 'Project']);
+
+        $response = $this->actingAs($user)->get('/api/estimates/search');
+
+        $response->assertOk();
+        $response->assertJsonCount(20, 'estimates');
+    }
+
+    public function test_unauthenticated_user_cannot_search_estimates()
+    {
+        Estimate::factory()->create(['title' => 'Project']);
+
+        $response = $this->get('/api/estimates/search');
+
+        $response->assertRedirect(route('login'));
+    }
+
+    public function test_search_includes_total_hours()
+    {
+        $user = User::factory()->create();
+        $estimate = Estimate::factory()->create(['title' => 'Test Project']);
+        $row = EstimateRow::factory()->create(['estimate_id' => $estimate->id]);
+        EstimateInput::factory()->create(['estimate_row_id' => $row->id, 'hours' => 10]);
+
+        $response = $this->actingAs($user)->get('/api/estimates/search?q=Test');
+
+        $response->assertOk();
+        $response->assertJson(fn ($json) => $json
+            ->has('estimates', 1)
+            ->where('estimates.0.id', $estimate->id)
+            ->where('estimates.0.total_hours', 10)
+        );
     }
 }

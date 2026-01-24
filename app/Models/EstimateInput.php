@@ -42,4 +42,13 @@ class EstimateInput extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public static function calculateNormalizedHours(array $data): float
+    {
+        $from = $data['hours_from'] ?? $data['hours'] ?? 0;
+        $to = $data['is_range'] ? ($data['hours_to'] ?? $from) : $from;
+        $meanInUnit = ($from + $to) / 2;
+
+        return $data['unit'] === 'day' ? $meanInUnit * 8 : $meanInUnit;
+    }
 }

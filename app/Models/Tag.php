@@ -30,4 +30,11 @@ class Tag extends Model
     {
         return $this->belongsToMany(Estimate::class)->withTimestamps();
     }
+
+    public function cleanupIfUnused(): void
+    {
+        if ($this->estimates()->count() === 0) {
+            $this->delete();
+        }
+    }
 }
