@@ -534,8 +534,8 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
                         </div>
                     )}
 
-                    <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-                        <div className="lg:col-span-3 space-y-6">
+                    <div className={`grid grid-cols-1 gap-6 ${((similarEstimatesData && similarEstimatesData.length > 0) || (estimate.parent !== null || estimate.children?.length > 0) || selectedSimilarEstimate) ? 'lg:grid-cols-4' : ''}`}>
+                        <div className={((similarEstimatesData && similarEstimatesData.length > 0) || (estimate.parent !== null || estimate.children?.length > 0) || selectedSimilarEstimate) ? 'lg:col-span-3 space-y-6' : 'space-y-6'}>
 
                     <div className="bg-card overflow-hidden shadow-sm sm:rounded-lg p-6 border border-border">
                         <div className="flex justify-between items-center mb-6">
@@ -650,7 +650,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
                     </div>
 
                     {((similarEstimatesData && similarEstimatesData.length > 0) || (estimate.parent !== null || estimate.children?.length > 0) || selectedSimilarEstimate) ? (
-                        <div className="lg:col-span-1">
+                        <div className="lg:col-span-1 transition-all animate-in fade-in slide-in-from-right-2 duration-300">
                             <Card className="bg-card border-border sticky top-4">
                                 {selectedSimilarEstimate ? (
                                     <CardContent className="p-0">
@@ -766,7 +766,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
                                                         )}
                                                     </button>
                                                 </div>
-                                                <CardContent className={accordionOpen === 'version' ? 'space-y-4' : 'hidden'}>
+                                                <CardContent className={accordionOpen === 'version' ? 'space-y-4 pt-4' : 'hidden'}>
                                                     {estimate.parent && (
                                                         <div className="flex items-start gap-3 p-3 rounded-lg bg-secondary/30 border border-border/50">
                                                             <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center text-xs font-bold text-muted-foreground">
