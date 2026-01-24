@@ -37,6 +37,7 @@ This application is a Laravel application and its main Laravel ecosystems packag
 ## Documentation Files
 - You must only create documentation files if explicitly requested by the user.
 - Refer to `notes/project-details.md` for project-specific context including tech stack, features, and setup instructions.
+- Refer to `todos.md` for the feature roadmap, project status, next immediate actions, and implementation notes.
 
 === boost rules ===
 
