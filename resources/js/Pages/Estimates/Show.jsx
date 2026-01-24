@@ -71,6 +71,19 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
 
     const estimate = pollData;
 
+    const { data: similarEstimatesData } = useQuery({
+        queryKey: ['similar-estimates', estimate.id, estimate.project_type_id, estimate.tags?.map(t => t.id).sort()],
+        queryFn: async () => {
+            const params = {
+                exclude_id: estimate.id,
+                ...(estimate.project_type_id && { project_type_id: estimate.project_type_id }),
+                ...(estimate.tags && estimate.tags.length > 0 && { tags: estimate.tags.map(t => t.id) }),
+            };
+            const response = await axios.get(route('estimates.search'), { params });
+            return response.data.estimates;
+        },
+    });
+
     const rowForm = useForm({
         estimate_id: estimate.id,
         title: '',
@@ -577,6 +590,57 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
                                             </div>
                                         </div>
                                     )}
+                                </div>
+                            </CardContent>
+                        </Card>
+                    )}
+
+                    {similarEstimatesData && similarEstimatesData.length > 0 && (
+                        <Card className="bg-card border-border">
+                            <CardHeader>
+                                <CardTitle className="text-base font-medium">Similar Projects</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <div className="space-y-3">
+                                    {similarEstimatesData.map((similarEstimate) => (
+                                        <div
+                                            key={similarEstimate.id}
+                                            className="flex items-start gap-3 p-3 rounded-lg bg-secondary/30 border border-border/50 hover:bg-secondary/50 transition-colors cursor-pointer"
+                                            onClick={() => router.visit(route('estimates.show', similarEstimate.id))}
+                                        >
+                                            <div className="flex-1 min-w-0">
+                                                <div className="flex items-center gap-2 mb-1">
+                                                    <span className="text-sm font-semibold text-foreground truncate">{similarEstimate.title}</span>
+                                                    <Badge variant="secondary" className="text-[10px]">
+                                                        {similarEstimate.project_type?.name || 'No Type'}
+                                                    </Badge>
+                                                </div>
+                                                <div className="text-xs text-muted-foreground mb-1">
+                                                    {similarEstimate.client_name}
+                                                </div>
+                                                <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                                                    <span>{similarEstimate.total_hours?.toFixed(1) || 0}h</span>
+                                                    <span>•</span>
+                                                    <span>{new Date(similarEstimate.created_at).toLocaleDateString()}</span>
+                                                    {similarEstimate.tags?.length > 0 && (
+                                                        <>
+                                                            <span>•</span>
+                                                            <div className="flex gap-1">
+                                                                {similarEstimate.tags.slice(0, 3).map(tag => (
+                                                                    <Badge key={tag.id} variant="outline" className="text-[10px] px-1">
+                                                                        {tag.name}
+                                                                    </Badge>
+                                                                ))}
+                                                                {similarEstimate.tags.length > 3 && (
+                                                                    <span className="text-[10px] text-muted-foreground">+{similarEstimate.tags.length - 3}</span>
+                                                                )}
+                                                            </div>
+                                                        </>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
                                 </div>
                             </CardContent>
                         </Card>

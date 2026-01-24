@@ -82,7 +82,6 @@ class EstimateController extends Controller
 
         return Inertia::render('Estimates/Show', [
             'estimate' => $this->loadEstimateData($estimate),
-            'projectTypes' => ProjectType::orderBy('name')->get(),
             'tags' => \App\Models\Tag::withCount('estimates')->orderBy('name')->get(),
             'isAdmin' => auth()->user()->isAdminOrManager(),
         ]);

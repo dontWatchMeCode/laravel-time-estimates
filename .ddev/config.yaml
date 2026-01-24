@@ -294,6 +294,6 @@ corepack_enable: false
 # for them. Example:
 hooks:
   post-start:
-    - exec: npm run build
+    - exec: npm run dev
       service: web
 
