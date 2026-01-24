@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 opencode run -m zai-coding-plan/glm-4.7 "Implement the top priority task from @todos.md.
-Refactor the code to remove redundant logic and simplify complex/nested structures.
+Refactor the code to remove redundant logic and simplify complex/nested structures if you think it makes sense.
 DO NOT COMMIT.
 VERIFICATION: Use the browser MCP tool to visit https://laravel-time-estimates.ddev.site/
 Login with:
