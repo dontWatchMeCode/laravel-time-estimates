@@ -441,11 +441,46 @@ EstimateInput
   - Added context default values to Dropdown component
   - TypeScript checking passes: `npm run test`
   - Build completes successfully: `npm run build`
-- [ ] **Replace Native Browser Alerts with Custom Modals**
-  - Replace all `alert()` calls with custom modal component
-  - Replace all `confirm()` calls with custom confirmation modal
-  - Create reusable `AlertModal` and `ConfirmModal` components
-  - Update all locations using native browser dialogs
+- [x] **Replace Native Browser Alerts with Custom Modals** ✅ COMPLETE (2026-01-24)
+  - Created reusable `AlertModal` and `ConfirmModal` components
+  - Replaced all `alert()` calls with `AlertModal` component
+  - Replaced all `confirm()` calls with `ConfirmModal` component
+  - Updated: ProjectTypes/Index.jsx, Users/Index.jsx, Estimates/Archived.jsx, Estimates/Index.jsx, Estimates/Show.jsx
+
+---
+
+## 🔧 Refinement Tasks
+
+### Task 1: Fix Async Callback Issue in ConfirmModal
+
+**Problem:** In `Estimates/Show.jsx`, the `handleUnassignUser` function passes an `async` callback to `showConfirm`. However, `ConfirmModal.handleConfirm()` calls `onConfirm()` without awaiting it, then immediately calls `onClose()`. This causes:
+1. Modal closes before the async operation completes
+2. If an error occurs, `showAlert()` is called after confirm modal state is reset
+
+**File to fix:** `resources/js/Components/ConfirmModal.jsx`
+
+**Current code (lines 15-18):**
+```jsx
+const handleConfirm = () => {
+    onConfirm();
+    onClose();
+};
+```
+
+**Fixed code:**
+```jsx
+const handleConfirm = async () => {
+    await onConfirm();
+    onClose();
+};
+```
+
+**Testing:**
+1. Navigate to an estimate with assigned users
+2. Click unassign on a user
+3. Confirm the action
+4. Verify the modal stays open during the request
+5. Verify error alerts display correctly if the request fails
 
 ---
 

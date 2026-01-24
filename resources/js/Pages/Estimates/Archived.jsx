@@ -11,12 +11,24 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { RotateCcw, ArrowLeft } from 'lucide-react';
+import { useState, useCallback } from 'react';
+import ConfirmModal from '@/Components/ConfirmModal';
 
 export default function Archived({ auth, estimates }) {
+    const [confirmModal, setConfirmModal] = useState({ show: false, title: '', message: '', onConfirm: null });
+
+    const showConfirm = useCallback((title, message, onConfirm) => {
+        setConfirmModal({ show: true, title, message, onConfirm });
+    }, []);
+
     const restoreEstimate = (estimate) => {
-        if (confirm(`Restore ${estimate.title}?`)) {
-            router.post(route('estimates.restore', estimate.id));
-        }
+        showConfirm(
+            'Restore Estimate',
+            `Restore ${estimate.title}?`,
+            () => {
+                router.post(route('estimates.restore', estimate.id));
+            }
+        );
     };
 
     return (
@@ -95,6 +107,14 @@ export default function Archived({ auth, estimates }) {
                     </div>
                 </div>
             </div>
+
+            <ConfirmModal
+                show={confirmModal.show}
+                title={confirmModal.title}
+                message={confirmModal.message}
+                onClose={() => setConfirmModal({ ...confirmModal, show: false })}
+                onConfirm={confirmModal.onConfirm}
+            />
         </AuthenticatedLayout>
     );
 }

@@ -11,7 +11,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Pencil, Trash2, RotateCcw, Settings, Eye, EyeOff, ArrowUp, ArrowDown, ChevronDown, ChevronUp, ArrowLeft, Copy, GitBranch, X, Tag as TagIcon, Check, Sparkles, Users, UserPlus, UserMinus } from 'lucide-react';
@@ -19,6 +19,8 @@ import axios from 'axios';
 import { cn } from '@/lib/utils';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import ClientAutocomplete from '@/components/ClientAutocomplete';
+import AlertModal from '@/Components/AlertModal';
+import ConfirmModal from '@/Components/ConfirmModal';
 
 export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: initialAvailableTags }) {
     const queryClient = useQueryClient();
@@ -34,6 +36,17 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
     const [isAssignUsersModalOpen, setIsAssignUsersModalOpen] = useState(false);
     const [selectedUsersToAssign, setSelectedUsersToAssign] = useState([]);
     const isAdminOrManager = isAdmin || auth.user.isManager;
+
+    const [alertModal, setAlertModal] = useState({ show: false, title: '', message: '' });
+    const [confirmModal, setConfirmModal] = useState({ show: false, title: '', message: '', onConfirm: null });
+
+    const showAlert = useCallback((title, message) => {
+        setAlertModal({ show: true, title, message });
+    }, []);
+
+    const showConfirm = useCallback((title, message, onConfirm) => {
+        setConfirmModal({ show: true, title, message, onConfirm });
+    }, []);
 
     const [isLocalBlind, setIsLocalBlind] = useLocalStorage('isLocalBlind', true);
     const [showSummary, setShowSummary] = useLocalStorage('showSummary', true);
@@ -218,11 +231,15 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
     };
 
     const handleConvertToDetailed = () => {
-        if (confirm('Convert this rough estimate to a detailed estimate? This will create a new detailed estimate with all tasks and inputs copied over.')) {
-            router.post(route('estimates.duplicate', estimate.id), {}, {
-                preserveScroll: true,
-            });
-        }
+        showConfirm(
+            'Convert to Detailed',
+            'Convert this rough estimate to a detailed estimate? This will create a new detailed estimate with all tasks and inputs copied over.',
+            () => {
+                router.post(route('estimates.duplicate', estimate.id), {}, {
+                    preserveScroll: true,
+                });
+            }
+        );
     };
 
     const handleAddNewTag = async (tagName) => {
@@ -235,9 +252,9 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
             queryClient.invalidateQueries(['estimate', estimate.id]);
         } catch (error) {
             if (error.response?.status === 422) {
-                alert('Tag name already exists');
+                showAlert('Error', 'Tag name already exists');
             } else {
-                alert('Failed to create tag. Please try again.');
+                showAlert('Error', 'Failed to create tag. Please try again.');
             }
         }
     };
@@ -253,7 +270,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
             setSelectedSimilarEstimate(null);
             queryClient.invalidateQueries(['estimate', estimate.id]);
         } catch (error) {
-            alert('Failed to import rows. Please try again.');
+            showAlert('Error', 'Failed to import rows. Please try again.');
         }
     };
 
@@ -264,7 +281,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
             });
             queryClient.invalidateQueries(['estimate', estimate.id]);
         } catch (error) {
-            alert('Failed to confirm row. Please try again.');
+            showAlert('Error', 'Failed to confirm row. Please try again.');
         }
     };
 
@@ -283,7 +300,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
 
     const handleAssignUsers = async () => {
         if (selectedUsersToAssign.length === 0) {
-            alert('Please select at least one user to assign.');
+            showAlert('Validation Error', 'Please select at least one user to assign.');
             return;
         }
 
@@ -296,21 +313,25 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
             setSelectedUsersToAssign([]);
             queryClient.invalidateQueries(['estimate', estimate.id]);
         } catch (error) {
-            alert('Failed to assign users. Please try again.');
+            showAlert('Error', 'Failed to assign users. Please try again.');
         }
     };
 
     const handleUnassignUser = async (userId) => {
-        if (confirm('Remove this user from the estimate?')) {
-            try {
-                await axios.post(route('estimates.unassign', estimate.id), {
-                    user_id: userId,
-                });
-                queryClient.invalidateQueries(['estimate', estimate.id]);
-            } catch (error) {
-                alert('Failed to unassign user. Please try again.');
+        showConfirm(
+            'Remove User',
+            'Remove this user from the estimate?',
+            async () => {
+                try {
+                    await axios.post(route('estimates.unassign', estimate.id), {
+                        user_id: userId,
+                    });
+                    queryClient.invalidateQueries(['estimate', estimate.id]);
+                } catch (error) {
+                    showAlert('Error', 'Failed to unassign user. Please try again.');
+                }
             }
-        }
+        );
     };
 
     const { data: selectedEstimateData, isLoading: isLoadingSelectedEstimate, error: selectedEstimateError } = useQuery({
@@ -737,6 +758,8 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
                                         isLast={index === estimate.rows.length - 1}
                                         isAdmin={isAdminOrManager}
                                         onConfirmRow={handleConfirmRow}
+                                        showAlert={showAlert}
+                                        showConfirm={showConfirm}
                                     />
                                 ))}
                                 {estimate.rows.length === 0 && (
@@ -1000,6 +1023,20 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
                     </div>
                 </div>
             </div>
+
+            <AlertModal
+                show={alertModal.show}
+                title={alertModal.title}
+                message={alertModal.message}
+                onClose={() => setAlertModal({ ...alertModal, show: false })}
+            />
+            <ConfirmModal
+                show={confirmModal.show}
+                title={confirmModal.title}
+                message={confirmModal.message}
+                onClose={() => setConfirmModal({ ...confirmModal, show: false })}
+                onConfirm={confirmModal.onConfirm}
+            />
         </AuthenticatedLayout>
     );
 }
@@ -1100,7 +1137,7 @@ function SelectedEstimateDetails({ estimate, onImport }) {
     );
 }
 
-function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFirst, isLast, isAdmin, onConfirmRow }) {
+function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFirst, isLast, isAdmin, onConfirmRow, showAlert, showConfirm }) {
     const queryClient = useQueryClient();
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const userPrevInput = row.inputs.find(i => i.user_id === userId);
@@ -1147,21 +1184,25 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
     };
 
     const handleRemoveEstimate = () => {
-        if (confirm('Remove your estimate for this task?')) {
-            router.delete(route('inputs.destroy', row.id), {
-                preserveScroll: true,
-                onSuccess: () => {
-                    setData({
-                        ...data,
-                        hours: '',
-                        hours_from: '',
-                        hours_to: '',
-                        confidence: 4
-                    });
-                    queryClient.invalidateQueries(['estimate', row.estimate_id]);
-                }
-            });
-        }
+        showConfirm(
+            'Remove Estimate',
+            'Remove your estimate for this task?',
+            () => {
+                router.delete(route('inputs.destroy', row.id), {
+                    preserveScroll: true,
+                    onSuccess: () => {
+                        setData({
+                            ...data,
+                            hours: '',
+                            hours_from: '',
+                            hours_to: '',
+                            confidence: 4
+                        });
+                        queryClient.invalidateQueries(['estimate', row.estimate_id]);
+                    }
+                });
+            }
+        );
     };
 
     const handleUpdateRow = (e) => {
@@ -1176,12 +1217,16 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
     };
 
     const handleDelete = () => {
-        if (confirm('Delete this task?')) {
-            destroy(route('rows.destroy', row.id), {
-                preserveScroll: true,
-                onSuccess: () => queryClient.invalidateQueries(['estimate', row.estimate_id])
-            });
-        }
+        showConfirm(
+            'Delete Task',
+            'Delete this task?',
+            () => {
+                destroy(route('rows.destroy', row.id), {
+                    preserveScroll: true,
+                    onSuccess: () => queryClient.invalidateQueries(['estimate', row.estimate_id])
+                });
+            }
+        );
     };
 
     const isHighRisk = stats.avgConfidence <= 2 && stats.count > 0;

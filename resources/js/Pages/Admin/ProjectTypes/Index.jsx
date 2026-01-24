@@ -20,15 +20,27 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { Trash2, FolderPlus, Folder, Edit } from 'lucide-react';
+import AlertModal from '@/Components/AlertModal';
+import ConfirmModal from '@/Components/ConfirmModal';
 
 export default function Index({ auth, projectTypes }) {
     const [open, setOpen] = useState(false);
     const [editingType, setEditingType] = useState(null);
+    const [alertModal, setAlertModal] = useState({ show: false, title: '', message: '' });
+    const [confirmModal, setConfirmModal] = useState({ show: false, title: '', message: '', onConfirm: null });
     const { data, setData, post, processing, errors, reset } = useForm({
         name: '',
     });
+
+    const showAlert = useCallback((title, message) => {
+        setAlertModal({ show: true, title, message });
+    }, []);
+
+    const showConfirm = useCallback((title, message, onConfirm) => {
+        setConfirmModal({ show: true, title, message, onConfirm });
+    }, []);
 
     const submit = (e) => {
         e.preventDefault();
@@ -60,12 +72,16 @@ export default function Index({ auth, projectTypes }) {
 
     const deleteType = (type) => {
         if (type.estimates_count > 0) {
-            alert(`Cannot delete "${type.name}" because it is used by ${type.estimates_count} estimate(s).`);
+            showAlert('Cannot Delete', `Cannot delete "${type.name}" because it is used by ${type.estimates_count} estimate(s).`);
             return;
         }
-        if (confirm(`Are you sure you want to delete "${type.name}"?`)) {
-            router.delete(route('admin.project-types.destroy', type.id));
-        }
+        showConfirm(
+            'Delete Project Type',
+            `Are you sure you want to delete "${type.name}"?`,
+            () => {
+                router.delete(route('admin.project-types.destroy', type.id));
+            }
+        );
     };
 
     const handleOpenChange = (open) => {
@@ -182,6 +198,20 @@ export default function Index({ auth, projectTypes }) {
                     </div>
                 </div>
             </div>
+
+            <AlertModal
+                show={alertModal.show}
+                title={alertModal.title}
+                message={alertModal.message}
+                onClose={() => setAlertModal({ ...alertModal, show: false })}
+            />
+            <ConfirmModal
+                show={confirmModal.show}
+                title={confirmModal.title}
+                message={confirmModal.message}
+                onClose={() => setConfirmModal({ ...confirmModal, show: false })}
+                onConfirm={confirmModal.onConfirm}
+            />
         </AuthenticatedLayout>
     );
 }

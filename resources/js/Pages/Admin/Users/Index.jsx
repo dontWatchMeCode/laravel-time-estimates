@@ -29,11 +29,13 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { Trash2, UserPlus, Shield, Users } from 'lucide-react';
+import ConfirmModal from '@/Components/ConfirmModal';
 
 export default function Index({ auth, users }) {
     const [open, setOpen] = useState(false);
+    const [confirmModal, setConfirmModal] = useState({ show: false, title: '', message: '', onConfirm: null });
     const { data, setData, post, processing, errors, reset } = useForm({
         name: '',
         email: '',
@@ -41,6 +43,10 @@ export default function Index({ auth, users }) {
         password_confirmation: '',
         role: 'member',
     });
+
+    const showConfirm = useCallback((title, message, onConfirm) => {
+        setConfirmModal({ show: true, title, message, onConfirm });
+    }, []);
 
     const submit = (e) => {
         e.preventDefault();
@@ -65,9 +71,13 @@ export default function Index({ auth, users }) {
     };
 
     const deleteUser = (user) => {
-        if (confirm(`Are you sure you want to delete ${user.name}?`)) {
-            router.delete(route('admin.users.destroy', user.id));
-        }
+        showConfirm(
+            'Delete User',
+            `Are you sure you want to delete ${user.name}?`,
+            () => {
+                router.delete(route('admin.users.destroy', user.id));
+            }
+        );
     };
 
     const getRoleBadgeVariant = (role) => {
@@ -257,6 +267,14 @@ export default function Index({ auth, users }) {
                     </div>
                 </div>
             </div>
+
+            <ConfirmModal
+                show={confirmModal.show}
+                title={confirmModal.title}
+                message={confirmModal.message}
+                onClose={() => setConfirmModal({ ...confirmModal, show: false })}
+                onConfirm={confirmModal.onConfirm}
+            />
         </AuthenticatedLayout>
     );
 }

@@ -22,14 +22,20 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { Trash2, Archive, Filter, X } from 'lucide-react';
 import { router } from '@inertiajs/react';
 import ClientAutocomplete from '@/components/ClientAutocomplete';
+import ConfirmModal from '@/Components/ConfirmModal';
 
 export default function Index({ auth, estimates, projectTypes, tags, isAdmin, filters }) {
     const [open, setOpen] = useState(false);
+    const [confirmModal, setConfirmModal] = useState({ show: false, title: '', message: '', onConfirm: null });
     const isAdminOrManager = isAdmin || auth.user.isManager;
+
+    const showConfirm = useCallback((title, message, onConfirm) => {
+        setConfirmModal({ show: true, title, message, onConfirm });
+    }, []);
 
     const { data, setData, post, processing, errors, reset } = useForm({
         title: '',
@@ -49,9 +55,13 @@ export default function Index({ auth, estimates, projectTypes, tags, isAdmin, fi
     };
 
     const deleteEstimate = (estimate) => {
-        if (confirm(`Are you sure you want to delete ${estimate.title}? It will be moved to the archive.`)) {
-            router.delete(route('estimates.destroy', estimate.id));
-        }
+        showConfirm(
+            'Delete Estimate',
+            `Are you sure you want to delete ${estimate.title}? It will be moved to the archive.`,
+            () => {
+                router.delete(route('estimates.destroy', estimate.id));
+            }
+        );
     };
 
     return (
@@ -325,6 +335,14 @@ export default function Index({ auth, estimates, projectTypes, tags, isAdmin, fi
                     </div>
                 </div>
             </div>
+
+            <ConfirmModal
+                show={confirmModal.show}
+                title={confirmModal.title}
+                message={confirmModal.message}
+                onClose={() => setConfirmModal({ ...confirmModal, show: false })}
+                onConfirm={confirmModal.onConfirm}
+            />
         </AuthenticatedLayout>
     );
 }
