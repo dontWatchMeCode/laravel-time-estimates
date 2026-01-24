@@ -163,14 +163,35 @@ Choose one to start:
   - Toggle button: "My Assignments"
   - Filter estimates where current user is in `assignedUsers`
   - **Location:** `Estimates/Index.jsx` - Header filters
-- [ ] **TODO:** Enhance Dashboard
-  - [ ] Recently edited estimates (by current user)
+- [x] **DONE:** Enhance Dashboard
+  - [x] Recently edited estimates (by current user)
     - Query: `Estimate::whereHas('rows.inputs', fn($q) => $q->where('user_id', auth()->id()))`
-  - [ ] Estimates assigned to current user
+  - [x] Estimates assigned to current user
     - Query: `auth()->user()->assignedEstimates()->latest()->take(5)`
   - [ ] Team activity feed (recent changes across all estimates)
     - Create `activities` table to track changes
     - Show: "User X added estimate Y", "User Z updated estimate W"
+
+### Refinement Tasks
+
+**Task: Fix potential "Invalid Date" display in Dashboard.jsx**
+
+The assigned estimates table can display "Invalid Date" when `estimate.pivot?.assigned_at` is undefined.
+
+**Steps to fix:**
+
+1. Open `resources/js/Pages/Dashboard.jsx`
+2. Find line ~113 containing:
+   ```jsx
+   {new Date(estimate.pivot?.assigned_at).toLocaleDateString()}
+   ```
+3. Replace with safe date handling:
+   ```jsx
+   {estimate.pivot?.assigned_at
+       ? new Date(estimate.pivot.assigned_at).toLocaleDateString()
+       : '-'}
+   ```
+4. Run `ddev npm run build` to verify the fix compiles
 
 ---
 
