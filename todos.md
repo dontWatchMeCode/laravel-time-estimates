@@ -446,11 +446,16 @@ EstimateInput
   - Replaced all `alert()` calls with `AlertModal` component
   - Replaced all `confirm()` calls with `ConfirmModal` component
   - Updated: ProjectTypes/Index.jsx, Users/Index.jsx, Estimates/Archived.jsx, Estimates/Index.jsx, Estimates/Show.jsx
-- [x] **Modal Styling Consistency** ✅ COMPLETE (2026-01-24)
+ - [x] **Modal Styling Consistency** ✅ COMPLETE (2026-01-24)
   - Updated `AlertModal` and `ConfirmModal` to use shadcn/ui `Dialog` component
   - All modals now have consistent styling and behavior
   - Added `isDestructive` prop support to `ConfirmModal` for destructive actions
   - Fixed async callback handling in `ConfirmModal` with `await` before closing modal
+- [ ] **Similar Projects Sidebar UI Improvements**
+  - Fix project type and tag filter layout - currently too wide, should be stacked vertically below each other
+  - Add debouncing to search input to prevent unnecessary API calls on each keystroke
+  - Add loading animation/state when search is in progress to improve UX
+  - **Location:** `Estimates/Show.jsx` - Similar Projects sidebar
 
 ---
 
