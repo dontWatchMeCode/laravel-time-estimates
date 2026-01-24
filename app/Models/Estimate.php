@@ -80,6 +80,12 @@ class Estimate extends Model
             ->withPivot('role', 'assigned_at', 'assigned_by');
     }
 
+    public function activities(): HasMany
+    {
+        return $this->hasMany(Activity::class, 'subject_id')
+            ->where('subject_type', Estimate::class);
+    }
+
     // ==================
     // Query Scopes
     // ==================

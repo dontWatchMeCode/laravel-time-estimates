@@ -79,6 +79,11 @@ class User extends Authenticatable
             ->withPivot('role', 'assigned_at', 'assigned_by');
     }
 
+    public function activities(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(Activity::class);
+    }
+
     public function canChangeRoleToNonAdmin(): bool
     {
         if (! $this->isAdmin()) {

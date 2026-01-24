@@ -24,9 +24,16 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
+        $teamActivities = \App\Models\Activity::query()
+            ->with(['user', 'subject'])
+            ->latest()
+            ->limit(20)
+            ->get();
+
         return Inertia::render('Dashboard', [
             'recentlyEdited' => $recentlyEdited,
             'assignedEstimates' => $assignedEstimates,
+            'teamActivities' => $teamActivities,
         ]);
     }
 }

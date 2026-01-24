@@ -10,9 +10,73 @@ import {
     TableRow,
 } from '@/components/ui/table';
 
-export default function Dashboard({ recentlyEdited, assignedEstimates }) {
+function getActivityMessage(activity) {
+    const type = activity.activity_type;
+    const user = activity.user?.name || 'Unknown user';
+    const metadata = activity.metadata || {};
+
+    switch (type) {
+        case 'created_estimate':
+            return `${user} created estimate "${metadata.title}"`;
+        case 'deleted_estimate':
+            return `${user} deleted estimate "${metadata.title}"`;
+        case 'duplicated_estimate':
+            return `${user} duplicated "${metadata.from_estimate_title}" to "${metadata.to_estimate_title}"`;
+        case 'changed_estimate_status':
+            return `${user} changed estimate status to ${metadata.to}`;
+        case 'imported_rows':
+            return `${user} imported ${metadata.row_count} rows from "${metadata.from_estimate_title}"`;
+        case 'assigned_user':
+            return `${user} assigned ${metadata.assigned_user_name} to estimate`;
+        case 'unassigned_user':
+            return `${user} unassigned ${metadata.unassigned_user_name} from estimate`;
+        case 'created_row':
+            return `${user} added row "${metadata.row_title}" to "${metadata.estimate_title}"`;
+        case 'updated_row':
+            return `${user} updated row "${metadata.row_title}"`;
+        case 'deleted_row':
+            return `${user} deleted row "${metadata.row_title}"`;
+        default:
+            return `${user} performed an action`;
+    }
+}
+
+function getSubjectLink(activity) {
+    if (!activity.subject) return null;
+
+    if (activity.subject_type === 'App\\Models\\Estimate') {
+        return (
+            <Link
+                href={route('estimates.show', activity.subject.id)}
+                className="font-medium text-primary hover:underline"
+            >
+                {activity.subject.title}
+            </Link>
+        );
+    }
+
+    if (activity.subject_type === 'App\\Models\\EstimateRow') {
+        const estimateTitle = activity.metadata?.estimate_title || 'Estimate';
+        return (
+            <span className="text-muted-foreground">
+                "{activity.subject.title}" in{' '}
+                <Link
+                    href={route('estimates.show', activity.metadata?.estimate_id)}
+                    className="font-medium text-primary hover:underline"
+                >
+                    {estimateTitle}
+                </Link>
+            </span>
+        );
+    }
+
+    return null;
+}
+
+export default function Dashboard({ recentlyEdited, assignedEstimates, teamActivities }) {
     const hasRecentlyEdited = recentlyEdited && recentlyEdited.length > 0;
     const hasAssignedEstimates = assignedEstimates && assignedEstimates.length > 0;
+    const hasTeamActivities = teamActivities && teamActivities.length > 0;
 
     return (
         <AuthenticatedLayout
@@ -124,12 +188,59 @@ export default function Dashboard({ recentlyEdited, assignedEstimates }) {
                                                     </Badge>
                                                 </TableCell>
                                                 <TableCell className="text-muted-foreground">
-                                                    {new Date(estimate.pivot?.assigned_at).toLocaleDateString()}
+                                                    {estimate.pivot?.assigned_at
+                                                        ? new Date(estimate.pivot.assigned_at).toLocaleDateString()
+                                                        : '-'}
                                                 </TableCell>
                                             </TableRow>
                                         ))}
                                     </TableBody>
                                 </Table>
+                            </div>
+                        )}
+
+                        {hasTeamActivities && (
+                            <div className="overflow-hidden bg-card shadow-sm sm:rounded-lg border border-border">
+                                <div className="p-6 border-b border-border">
+                                    <h3 className="text-lg font-semibold text-foreground">
+                                        Team Activity
+                                    </h3>
+                                    <p className="text-sm text-muted-foreground mt-1">
+                                        Recent changes across all estimates
+                                    </p>
+                                </div>
+                                <div className="divide-y divide-border">
+                                    {teamActivities.map((activity) => (
+                                        <div key={activity.id} className="p-4 hover:bg-muted/50 transition-colors">
+                                            <div className="flex items-start justify-between gap-4">
+                                                <div className="flex-1 min-w-0">
+                                                    <p className="text-sm text-foreground mb-1">
+                                                        {getActivityMessage(activity)}
+                                                    </p>
+                                                    <div className="text-xs text-muted-foreground flex items-center gap-2">
+                                                        <span>{getSubjectLink(activity)}</span>
+                                                        <span>•</span>
+                                                        <span>{new Date(activity.created_at).toLocaleDateString()}</span>
+                                                        <span>•</span>
+                                                        <span>{new Date(activity.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                                    </div>
+                                                </div>
+                                                {activity.user && (
+                                                    <div className="flex-shrink-0">
+                                                        <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-xs font-medium text-primary">
+                                                            {activity.user.name
+                                                                .split(' ')
+                                                                .map(n => n[0])
+                                                                .join('')
+                                                                .toUpperCase()
+                                                                .slice(0, 2)}
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
                             </div>
                         )}
 

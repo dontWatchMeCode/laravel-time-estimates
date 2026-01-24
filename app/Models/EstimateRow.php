@@ -36,4 +36,10 @@ class EstimateRow extends Model
     {
         return $this->hasMany(EstimateInput::class);
     }
+
+    public function activities(): HasMany
+    {
+        return $this->hasMany(Activity::class, 'subject_id')
+            ->where('subject_type', EstimateRow::class);
+    }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\ReorderRowsRequest;
 use App\Http\Requests\StoreRowRequest;
 use App\Http\Requests\UpdateRowRequest;
+use App\Models\Activity;
 use App\Models\Estimate;
 use App\Models\EstimateRow;
 use Illuminate\Http\RedirectResponse;
@@ -17,7 +18,19 @@ class RowController extends Controller
 
         $this->authorize('create', [EstimateRow::class, $estimate]);
 
-        $estimate->rows()->create($request->validated());
+        $row = $estimate->rows()->create($request->validated());
+
+        Activity::create([
+            'user_id' => auth()->id(),
+            'activity_type' => 'created_row',
+            'subject_type' => EstimateRow::class,
+            'subject_id' => $row->id,
+            'metadata' => [
+                'estimate_id' => $estimate->id,
+                'estimate_title' => $estimate->title,
+                'row_title' => $row->title,
+            ],
+        ]);
 
         return back();
     }
@@ -27,6 +40,17 @@ class RowController extends Controller
         $this->authorize('update', $row);
 
         $row->update($request->validated());
+
+        Activity::create([
+            'user_id' => auth()->id(),
+            'activity_type' => 'updated_row',
+            'subject_type' => EstimateRow::class,
+            'subject_id' => $row->id,
+            'metadata' => [
+                'estimate_id' => $row->estimate_id,
+                'row_title' => $row->title,
+            ],
+        ]);
 
         return back();
     }
@@ -54,6 +78,17 @@ class RowController extends Controller
     public function destroy(EstimateRow $row): RedirectResponse
     {
         $this->authorize('delete', $row);
+
+        Activity::create([
+            'user_id' => auth()->id(),
+            'activity_type' => 'deleted_row',
+            'subject_type' => EstimateRow::class,
+            'subject_id' => $row->id,
+            'metadata' => [
+                'estimate_id' => $row->estimate_id,
+                'row_title' => $row->title,
+            ],
+        ]);
 
         $row->delete();
 

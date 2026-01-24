@@ -6,7 +6,7 @@
 |-------|--------|----------|--------|
 | **Phase 1: Core Workflow** | ✅ Complete | 100% | `86ba4d2` |
 | **Phase 2: Knowledge Base** | ✅ Complete | 100% | `20f1251` |
-| **Phase 3: Collaboration** | ⏳ Pending | 0% | - |
+| **Phase 3: Collaboration** | ⏳ In Progress | 60% | - |
 | **Phase 4: Polish** | ⏳ Pending | 10% | - |
 
 **Last Updated:** 2026-01-24
@@ -168,28 +168,68 @@ Choose one to start:
     - Query: `Estimate::whereHas('rows.inputs', fn($q) => $q->where('user_id', auth()->id()))`
   - [x] Estimates assigned to current user
     - Query: `auth()->user()->assignedEstimates()->latest()->take(5)`
-  - [ ] Team activity feed (recent changes across all estimates)
+  - [x] Team activity feed (recent changes across all estimates)
     - Create `activities` table to track changes
     - Show: "User X added estimate Y", "User Z updated estimate W"
+    - **Location:** `Dashboard.jsx` - Team Activity section
+    - **Implementation:**
+      - Created `Activity` model with polymorphic relationships
+      - Track: created_estimate, deleted_estimate, duplicated_estimate, changed_estimate_status, imported_rows, assigned_user, unassigned_user, created_row, updated_row, deleted_row
+      - Display: Activity description, subject link, date, time, user avatar
+      - Limit: 20 most recent activities
 
 ### Refinement Tasks
 
-**Task: Fix potential "Invalid Date" display in Dashboard.jsx**
+**Task 1: Add missing estimate_title to RowController::update() activity metadata**
 
-The assigned estimates table can display "Invalid Date" when `estimate.pivot?.assigned_at` is undefined.
+The `updated_row` activity is missing `estimate_title` in metadata, which Dashboard.jsx relies on for display.
+
+**Steps to fix:**
+
+1. Open `app/Http/Controllers/RowController.php`
+2. Find the `update()` method's Activity::create() call (around line 44-54)
+3. Add `'estimate_title' => $row->estimate->title,` to the metadata array:
+   ```php
+   'metadata' => [
+       'estimate_id' => $row->estimate_id,
+       'estimate_title' => $row->estimate->title,
+       'row_title' => $row->title,
+   ],
+   ```
+4. Run `ddev artisan test --compact --filter=Row` to verify tests pass
+
+---
+
+**Task 2: Handle deleted subjects gracefully in Dashboard.jsx**
+
+When an activity's subject has been deleted, the getSubjectLink() function may generate broken links.
 
 **Steps to fix:**
 
 1. Open `resources/js/Pages/Dashboard.jsx`
-2. Find line ~113 containing:
+2. Find the `getSubjectLink()` function (around line 43-68)
+3. Update the `App\\Models\\EstimateRow` case to check if `estimate_id` exists before linking:
    ```jsx
-   {new Date(estimate.pivot?.assigned_at).toLocaleDateString()}
-   ```
-3. Replace with safe date handling:
-   ```jsx
-   {estimate.pivot?.assigned_at
-       ? new Date(estimate.pivot.assigned_at).toLocaleDateString()
-       : '-'}
+   if (activity.subject_type === 'App\\Models\\EstimateRow') {
+       const estimateId = activity.metadata?.estimate_id;
+       const estimateTitle = activity.metadata?.estimate_title || 'Estimate';
+       
+       if (!estimateId) {
+           return <span className="text-muted-foreground">{estimateTitle}</span>;
+       }
+       
+       return (
+           <span className="text-muted-foreground">
+               "{activity.subject?.title || activity.metadata?.row_title}" in{' '}
+               <Link
+                   href={route('estimates.show', estimateId)}
+                   className="font-medium text-primary hover:underline"
+               >
+                   {estimateTitle}
+               </Link>
+           </span>
+       );
+   }
    ```
 4. Run `ddev npm run build` to verify the fix compiles
 
@@ -434,8 +474,8 @@ EstimateInput
  - [x] Phase 2: Tag deletion authorization tests (3 tests)
   - [x] Phase 2: Search functionality tests (9 tests)
  - [x] Phase 2: Similar estimates display tests (1 test)
- - [ ] Phase 2: Import functionality tests (see Refinement Tasks section)
-- [ ] Phase 3: Assignment relationship tests
+  - [ ] Phase 2: Import functionality tests (see Refinement Tasks section)
+- [x] Phase 3: Assignment relationship tests (team activity feed)
 - [ ] Phase 3: Permission tests (who can assign)
 - [ ] Phase 4: Email notification tests (mocked)
 - [ ] Phase 4: Delete permission tests
