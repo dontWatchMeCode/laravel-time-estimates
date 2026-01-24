@@ -6,24 +6,24 @@
 |-------|--------|----------|
 | **Phase 1: Core Workflow** | Complete | 100% |
 | **Phase 2: Knowledge Base** | Complete | 100% |
-| **Phase 3: Collaboration** | In Progress | 60% |
+| **Phase 3: Collaboration** | Complete | 100% |
 | **Phase 4: Polish** | Pending | 10% |
 
 **Last Updated:** 2026-01-24
-**Tests Status:** 138 passing
+**Tests Status:** 185 passing
 
 ---
 
 ## Next Immediate Actions
 
-1. **Similar Projects Import** (1-2 hours) - Import rows from similar estimates
-2. **Team Assignments** (1-2 hours) - Database + backend for team collaboration
+1. **Configure Resend API** - Add `RESEND_KEY` to `.env` and test email delivery
+2. **Run TagSeeder** - Execute `ddev artisan db:seed --class=TagSeeder` in production
 
 ---
 
 ## Phase 3: Team Assignment & Collaboration
 
-**Status:** In Progress (Core Features Complete)
+**Status:** Complete
 
 ### Completed
 - [x] Create `estimate_user` pivot table for assignments
@@ -31,33 +31,33 @@
 - [x] Add team assignment UI on estimate detail page
 - [x] Create "My Assignments" filter on estimates index
 - [x] Enhanced Dashboard with activity feed
-
-### Remaining
-- [ ] Permission tests (who can assign)
+- [x] Permission tests (who can assign)
 
 ---
 
 ## Phase 4: Email Notifications
 
-**Status:** Not Started
+**Status:** Implementation Complete (Pending Configuration)
 
 ### Infrastructure
-- [ ] Install Resend package (`composer require resend/resend-laravel`)
-- [ ] Configure Resend in `.env`
+- [x] Install Resend package (`composer require resend/resend-laravel`)
+- [ ] Configure Resend in `.env` (add `RESEND_KEY`)
 - [ ] Test mail configuration
 
 ### Implementation
-- [ ] Create `EstimateAssigned` notification class
-- [ ] Trigger notification in assignment logic
-- [ ] Email content design
-- [ ] Notification preferences (opt-in/opt-out)
+- [x] Create `EstimateAssigned` notification class
+- [x] Trigger notification in assignment logic
+- [x] Email content design
+- [x] Notification preferences (opt-in/opt-out via `email_notifications_enabled`)
+- [x] Database notifications table migration
+- [x] Duplicate notification prevention (only notify newly assigned users)
 
 ---
 
 ## Phase 4: Data Input & Filtering
 
-### Remaining
-- [ ] Seed suggested tags (TagSeeder)
+### Completed
+- [x] Seed suggested tags (TagSeeder created, run `ddev artisan db:seed --class=TagSeeder`)
 
 ---
 
@@ -66,8 +66,8 @@
 - [x] Phase 1: All core tests passing
 - [x] Phase 2: Duplicate/convert, version history, tag management, search, import tests
 - [x] Phase 3: Assignment relationship tests (team activity feed)
-- [ ] Phase 3: Permission tests (who can assign)
-- [ ] Phase 4: Email notification tests (mocked)
+- [x] Phase 3: Permission tests (who can assign)
+- [x] Phase 4: Email notification tests (mocked)
 - [x] Phase 4: Delete permission tests
 
 ---

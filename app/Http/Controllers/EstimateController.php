@@ -15,6 +15,11 @@ use Inertia\Response;
 
 class EstimateController extends Controller
 {
+    protected function isAdminOrManager(): bool
+    {
+        return auth()->user()->isAdminOrManager();
+    }
+
     public function index(Request $request): Response
     {
         $this->authorize('viewAny', Estimate::class);
@@ -37,7 +42,7 @@ class EstimateController extends Controller
             'estimates' => $query->latest()->get(),
             'projectTypes' => ProjectType::orderBy('name')->get(),
             'tags' => \App\Models\Tag::orderBy('name')->get(),
-            'isAdmin' => auth()->user()->isAdminOrManager(),
+            'isAdmin' => $this->isAdminOrManager(),
             'filters' => [
                 'tag_id' => $request->input('tag_id'),
                 'project_type_id' => $request->input('project_type_id'),
@@ -103,7 +108,7 @@ class EstimateController extends Controller
             'estimate' => (new EstimateResource($estimate))->toArray(request()),
             'tags' => \App\Models\Tag::withCount('estimates')->orderBy('name')->get(),
             'projectTypes' => ProjectType::orderBy('name')->get(),
-            'isAdmin' => auth()->user()->isAdminOrManager(),
+            'isAdmin' => $this->isAdminOrManager(),
         ]);
     }
 
@@ -326,15 +331,20 @@ class EstimateController extends Controller
         $estimate->load('assignedUsers');
 
         return response()->json([
-            'assignees' => $estimate->assignedUsers->map(fn ($user) => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'role' => $user->pivot->role,
-                'assigned_at' => $user->pivot->assigned_at,
-                'assigned_by' => $user->pivot->assigned_by,
-            ]),
+            'assignees' => $this->mapAssignedUsers($estimate->assignedUsers),
         ]);
+    }
+
+    protected function mapAssignedUsers($users): array
+    {
+        return $users->map(fn ($user) => [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'role' => $user->pivot->role,
+            'assigned_at' => $user->pivot->assigned_at,
+            'assigned_by' => $user->pivot->assigned_by,
+        ])->toArray();
     }
 
     public function assign(Request $request, Estimate $estimate): \Illuminate\Http\JsonResponse
@@ -348,7 +358,13 @@ class EstimateController extends Controller
         ]);
 
         $role = $validated['role'] ?? 'assigned';
-        $currentUserId = auth()->id();
+        $currentUser = \Illuminate\Support\Facades\Auth::user();
+        $currentUserId = $currentUser->id;
+
+        // Get currently assigned user IDs to avoid duplicate notifications
+        $existingAssigneeIds = $estimate->assignedUsers()->pluck('users.id')->toArray();
+        $newUserIds = array_diff($validated['user_ids'], $existingAssigneeIds);
+
         $syncData = [];
 
         foreach ($validated['user_ids'] as $userId) {
@@ -361,9 +377,10 @@ class EstimateController extends Controller
 
         $estimate->assignedUsers()->sync($syncData, false);
 
-        $assignedUsers = \App\Models\User::whereIn('id', $validated['user_ids'])->get();
+        // Only notify newly assigned users (not those already assigned)
+        $newlyAssignedUsers = \App\Models\User::whereIn('id', $newUserIds)->get();
 
-        foreach ($assignedUsers as $user) {
+        foreach ($newlyAssignedUsers as $user) {
             Activity::create([
                 'user_id' => auth()->id(),
                 'activity_type' => 'assigned_user',
@@ -375,19 +392,14 @@ class EstimateController extends Controller
                     'role' => $role,
                 ],
             ]);
+
+            $user->notify(new \App\Notifications\EstimateAssigned($estimate, $role, $currentUser));
         }
 
         $estimate->load('assignedUsers');
 
         return response()->json([
-            'assignees' => $estimate->assignedUsers->map(fn ($user) => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'role' => $user->pivot->role,
-                'assigned_at' => $user->pivot->assigned_at,
-                'assigned_by' => $user->pivot->assigned_by,
-            ]),
+            'assignees' => $this->mapAssignedUsers($estimate->assignedUsers),
         ]);
     }
 

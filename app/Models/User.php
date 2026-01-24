@@ -22,6 +22,8 @@ class User extends Authenticatable
         'email',
         'password',
         'is_active',
+        'role',
+        'email_notifications_enabled',
     ];
 
     /**
@@ -45,6 +47,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'role' => 'string',
+            'email_notifications_enabled' => 'boolean',
         ];
     }
 
