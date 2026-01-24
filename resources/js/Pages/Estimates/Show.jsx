@@ -11,7 +11,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Pencil, Trash2, RotateCcw, Settings, Eye, EyeOff, ArrowUp, ArrowDown, ChevronDown, ChevronUp, ArrowLeft, Copy, GitBranch, X, Tag as TagIcon, Check, Sparkles, Users, UserPlus, UserMinus } from 'lucide-react';
@@ -36,6 +36,8 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
     const [isAssignUsersModalOpen, setIsAssignUsersModalOpen] = useState(false);
     const [selectedUsersToAssign, setSelectedUsersToAssign] = useState([]);
     const [similarSearchQuery, setSimilarSearchQuery] = useState('');
+    const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
+    const searchDebounceRef = useRef(null);
     const [similarProjectTypeFilter, setSimilarProjectTypeFilter] = useState('');
     const [similarTagFilters, setSimilarTagFilters] = useState([]);
     const isAdminOrManager = isAdmin || auth.user.isManager;
@@ -68,6 +70,21 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
         }
     }, [isSettingsModalOpen]);
 
+    useEffect(() => {
+        if (searchDebounceRef.current) {
+            clearTimeout(searchDebounceRef.current);
+        }
+        searchDebounceRef.current = setTimeout(() => {
+            setDebouncedSearchQuery(similarSearchQuery);
+        }, 300);
+
+        return () => {
+            if (searchDebounceRef.current) {
+                clearTimeout(searchDebounceRef.current);
+            }
+        };
+    }, [similarSearchQuery]);
+
     const { data: pollData } = useQuery({
         queryKey: ['estimate', initialEstimate.id],
         queryFn: async () => {
@@ -80,19 +97,19 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
 
     const estimate = pollData;
 
-    const { data: similarEstimatesData } = useQuery({
-        queryKey: ['similar-estimates', estimate.id, similarSearchQuery, similarProjectTypeFilter, similarTagFilters.sort()],
+    const { data: similarEstimatesData, isLoading: isSimilarEstimatesLoading } = useQuery({
+        queryKey: ['similar-estimates', estimate.id, debouncedSearchQuery, similarProjectTypeFilter, similarTagFilters.sort()],
         queryFn: async () => {
             const params = {
                 exclude_id: estimate.id,
-                ...(similarSearchQuery && { q: similarSearchQuery }),
+                ...(debouncedSearchQuery && { q: debouncedSearchQuery }),
                 ...(similarProjectTypeFilter && { project_type_id: similarProjectTypeFilter }),
                 ...(similarTagFilters.length > 0 && { tags: similarTagFilters }),
             };
             const response = await axios.get(route('estimates.search'), { params });
             return Array.isArray(response.data.estimates) ? response.data.estimates : [];
         },
-        enabled: accordionOpen === 'similar' || similarSearchQuery !== '' || similarProjectTypeFilter !== '' || similarTagFilters.length > 0,
+        enabled: accordionOpen === 'similar' || debouncedSearchQuery !== '' || similarProjectTypeFilter !== '' || similarTagFilters.length > 0,
     });
 
     const hasSidebarContent = (similarEstimatesData && similarEstimatesData.length > 0) ||
@@ -827,7 +844,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
                                         </div>
                                         <CardContent className={accordionOpen === 'similar' ? 'p-0' : 'hidden'}>
                                             <div className="p-4 space-y-3">
-                                                <div className="space-y-2">
+                                                <div className="space-y-3">
                                                     <div className="relative">
                                                         <Input
                                                             type="text"
@@ -836,29 +853,33 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
                                                             onChange={(e) => setSimilarSearchQuery(e.target.value)}
                                                             className="text-sm"
                                                         />
+                                                        {isSimilarEstimatesLoading && (
+                                                            <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                                                                <div className="h-4 w-4 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
+                                                            </div>
+                                                        )}
                                                     </div>
-                                                    <div className="flex gap-2">
-                                                        <select
-                                                            value={similarProjectTypeFilter}
-                                                            onChange={(e) => setSimilarProjectTypeFilter(e.target.value)}
-                                                            className="flex-1 text-sm bg-background border border-border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-ring"
-                                                        >
-                                                            <option value="">All Project Types</option>
-                                                            {projectTypes?.map(pt => (
-                                                                <option key={pt.id} value={pt.id}>{pt.name}</option>
-                                                            ))}
-                                                        </select>
-                                                        <select
-                                                            value=""
-                                                            onChange={(e) => {
-                                                                const tagId = parseInt(e.target.value);
-                                                                if (tagId && !similarTagFilters.includes(tagId)) {
-                                                                    setSimilarTagFilters([...similarTagFilters, tagId]);
-                                                                }
-                                                                e.target.value = '';
-                                                            }}
-                                                            className="flex-1 text-sm bg-background border border-border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-ring"
-                                                        >
+                                                    <select
+                                                        value={similarProjectTypeFilter}
+                                                        onChange={(e) => setSimilarProjectTypeFilter(e.target.value)}
+                                                        className="w-full text-sm bg-background border border-border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-ring"
+                                                    >
+                                                        <option value="">All Project Types</option>
+                                                        {projectTypes?.map(pt => (
+                                                            <option key={pt.id} value={pt.id}>{pt.name}</option>
+                                                        ))}
+                                                    </select>
+                                                    <select
+                                                        value=""
+                                                        onChange={(e) => {
+                                                            const tagId = parseInt(e.target.value);
+                                                            if (tagId && !similarTagFilters.includes(tagId)) {
+                                                                setSimilarTagFilters([...similarTagFilters, tagId]);
+                                                            }
+                                                            e.target.value = '';
+                                                        }}
+                                                        className="w-full text-sm bg-background border border-border rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-ring"
+                                                    >
                                                             <option value="">Add Tag Filter</option>
                                                             {availableTags?.map(tag => (
                                                                 <option key={tag.id} value={tag.id} disabled={similarTagFilters.includes(tag.id)}>
@@ -893,7 +914,6 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
                                                             </Button>
                                                         </div>
                                                     )}
-                                                </div>
                                                 <div className="border-t border-border pt-3">
                                                     {similarEstimatesData && similarEstimatesData.length > 0 ? (
                                                         <div className="space-y-3">

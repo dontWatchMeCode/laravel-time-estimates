@@ -451,11 +451,11 @@ EstimateInput
   - All modals now have consistent styling and behavior
   - Added `isDestructive` prop support to `ConfirmModal` for destructive actions
   - Fixed async callback handling in `ConfirmModal` with `await` before closing modal
-- [ ] **Similar Projects Sidebar UI Improvements**
-  - Fix project type and tag filter layout - currently too wide, should be stacked vertically below each other
-  - Add debouncing to search input to prevent unnecessary API calls on each keystroke
-  - Add loading animation/state when search is in progress to improve UX
-  - **Location:** `Estimates/Show.jsx` - Similar Projects sidebar
+- [x] **Similar Projects Sidebar UI Improvements** ✅ COMPLETE (2026-01-24)
+   - Fixed project type and tag filter layout - filters now stacked vertically
+   - Added debouncing (300ms) to search input to prevent unnecessary API calls
+   - Added loading spinner when search is in progress
+   - **Location:** `Estimates/Show.jsx` - Similar Projects sidebar
 
 ---
 
