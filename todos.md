@@ -5,12 +5,12 @@
 | Phase | Status | Progress | Commit |
 |-------|--------|----------|--------|
 | **Phase 1: Core Workflow** | ✅ Complete | 100% | `86ba4d2` |
-| **Phase 2: Knowledge Base** | 🔄 In Progress | 85% | - |
+| **Phase 2: Knowledge Base** | 🔄 In Progress | 95% | - |
 | **Phase 3: Collaboration** | ⏳ Pending | 0% | - |
 | **Phase 4: Polish** | ⏳ Pending | 0% | - |
 
 **Last Updated:** 2026-01-24
-**Tests Status:** 114 passing ✅
+**Tests Status:** 138 passing ✅
 
 ---
 
@@ -18,10 +18,9 @@
 
 Choose one to start:
 
-1. **Similar Projects Search** (2-3 hours) - Full search + filter + display functionality
-2. **Admin Project Type CRUD** (1 hour) - Manage project types from admin panel
-3. **Similar Projects Import** (1-2 hours) - Import rows from similar estimates
-4. **Client Autocomplete** (30 min) - Autocomplete client names from existing values
+1. **Admin Project Type CRUD** (1 hour) - Manage project types from admin panel
+2. **Similar Projects Import** (1-2 hours) - Import rows from similar estimates
+3. **Client Autocomplete** (30 min) - Autocomplete client names from existing values
 
 ---
 
@@ -60,7 +59,7 @@ Choose one to start:
 
 ## 2. 🔄 Knowledge Base & Similar Projects Search (Phase 2)
 
-**Status:** 40% Complete
+**Status:** 95% Complete
 
 ### Database & Backend
 - [x] Create `project_types` table (id, name, slug, created_at)
@@ -91,10 +90,10 @@ Choose one to start:
   - **Location:** `Estimates/Index.jsx`
 - [x] Add "Convert to Detailed" button on rough estimate detail page
   - **Location:** `Estimates/Show.jsx` - Header actions
-- [ ] **TODO:** Add sidebar/panel on estimate detail page: "Similar Projects"
-  - **Location:** Add to `Estimates/Show.jsx`
-  - **Position:** Right sidebar or collapsible section
-  - **Auto-search:** Based on current estimate's project type and tags
+ - [x] **DONE:** Add sidebar/panel on estimate detail page: "Similar Projects"
+   - **Location:** Add to `Estimates/Show.jsx`
+   - **Position:** Right sidebar or collapsible section
+   - **Auto-search:** Based on current estimate's project type and tags
 - [ ] **TODO:** Implement search bar with filters (project type, tags)
   - Filter by project type dropdown
   - Filter by tags (multi-select)
@@ -381,11 +380,11 @@ EstimateInput
 
 ## 🚀 Recommended Implementation Order
 
-### Phase 2A: Complete Knowledge Base (Est: 4-6 hours)
-1. Tag Management UI (add/remove on estimates)
-2. "Convert to Detailed" button
-3. Similar projects search endpoint
-4. Similar projects UI panel
+### Phase 2A: Complete Knowledge Base (Est: 2-4 hours)
+1. ~~Tag Management UI (add/remove on estimates)~~ ✅
+2. ~~~"Convert to Detailed" button~~~ ✅
+3. ~~Similar projects search endpoint~~ ✅
+4. ~~Similar projects UI panel~~ ✅
 5. Row import functionality
 
 ### Phase 2B: Admin Tools (Est: 2-3 hours)
@@ -415,10 +414,11 @@ EstimateInput
 - [x] Phase 2: Duplicate/convert functionality tests (8 tests)
 - [x] Phase 2: Version history tests (5 tests)
 - [x] Phase 2: Tag management tests (11 tests)
-- [x] Phase 2: Tag filtering tests (5 tests)
-- [x] Phase 2: Tag deletion authorization tests (3 tests)
- - [x] Phase 2: Search functionality tests (9 tests)
-- [ ] Phase 2: Import functionality tests
+ - [x] Phase 2: Tag filtering tests (5 tests)
+ - [x] Phase 2: Tag deletion authorization tests (3 tests)
+  - [x] Phase 2: Search functionality tests (9 tests)
+ - [x] Phase 2: Similar estimates display tests (1 test)
+ - [ ] Phase 2: Import functionality tests
 - [ ] Phase 3: Assignment relationship tests
 - [ ] Phase 3: Permission tests (who can assign)
 - [ ] Phase 4: Email notification tests (mocked)
