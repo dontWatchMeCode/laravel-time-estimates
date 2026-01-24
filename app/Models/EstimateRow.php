@@ -17,7 +17,15 @@ class EstimateRow extends Model
         'title',
         'description',
         'order',
+        'is_suggested',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'is_suggested' => 'boolean',
+        ];
+    }
 
     public function estimate(): BelongsTo
     {

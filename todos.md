@@ -111,23 +111,85 @@ Choose one to start:
   - Save via PATCH `/estimates/{id}` with `tags: [1, 2, 3]`
 
 ### Import Functionality
-- [ ] **TODO:** "Import positions" button on similar project search results
-- [ ] **TODO:** Modal to select which rows to import (checkboxes, select all)
+- [x] **DONE:** "Import positions" button on similar project search results
+- [x] **DONE:** Modal to select which rows to import (checkboxes, select all)
   - Pass selected estimate ID and row IDs to import endpoint
-- [ ] **TODO:** Create import endpoint: `POST /estimates/{estimate}/import-rows`
+- [x] **DONE:** Create import endpoint: `POST /estimates/{estimate}/import-rows`
   - **Body:** `{source_estimate_id: 1, row_ids: [1, 2, 3]}`
   - Copy selected rows without inputs initially
-- [ ] **TODO:** Mark imported rows as "suggested" (needs confirmation)
+- [x] **DONE:** Mark imported rows as "suggested" (needs confirmation)
   - Add `is_suggested` boolean field to `estimate_rows` table
   - Migration: `$table->boolean('is_suggested')->default(false)`
-- [ ] **TODO:** Visual indicator for suggested/imported rows
+- [x] **DONE:** Visual indicator for suggested/imported rows
   - Light yellow/blue background color
   - Icon badge (e.g., lightbulb, sparkles)
   - "Imported from: [Source Estimate Title]" text
-- [ ] **TODO:** "Confirm" / "Adjust" actions on suggested rows
+- [x] **DONE:** "Confirm" / "Adjust" actions on suggested rows
   - Confirm: Set `is_suggested = false`, row becomes permanent
   - Adjust: Allow editing before confirming
   - Dismiss: Delete the suggested row
+
+---
+
+## Refinement Tasks (Code Review Fixes Required)
+
+The following issues were identified during code review and MUST be fixed before the feature is production-ready:
+
+### 1. CRITICAL - Add Authorization Check for Source Estimate
+
+**File:** `app/Http/Controllers/EstimateController.php`  
+**Method:** `importRows()` (around line 237)
+
+**Problem:** The method authorizes access to the target estimate but not the source estimate. A user could import rows from any estimate they can guess the ID of.
+
+**Fix Steps:**
+1. After line `$sourceEstimate = Estimate::findOrFail($validated['source_estimate_id']);`
+2. Add authorization check: `$this->authorize('view', $sourceEstimate);`
+
+**Expected code after fix:**
+```php
+$sourceEstimate = Estimate::findOrFail($validated['source_estimate_id']);
+$this->authorize('view', $sourceEstimate);
+```
+
+### 2. MEDIUM - Move max(order) Query Outside Loop
+
+**File:** `app/Http/Controllers/EstimateController.php`  
+**Method:** `importRows()` (around line 248)
+
+**Problem:** The `max('order')` query runs inside the foreach loop, causing N+1 queries. For 10 imported rows, this runs 10 unnecessary queries.
+
+**Fix Steps:**
+1. Move `$maxOrder = $estimate->rows()->max('order') ?? -1;` BEFORE the foreach loop
+2. Inside the loop, increment `$maxOrder` for each new row instead of re-querying
+
+**Expected code after fix:**
+```php
+$maxOrder = $estimate->rows()->max('order') ?? -1;
+$importedRows = [];
+foreach ($validated['row_ids'] as $rowId) {
+    $sourceRow = $sourceEstimate->rows()->findOrFail($rowId);
+    $maxOrder++;
+    
+    $newRow = $sourceRow->replicate();
+    $newRow->estimate_id = $estimate->id;
+    $newRow->order = $maxOrder;
+    $newRow->is_suggested = true;
+    $newRow->save();
+    // ... rest of loop
+}
+```
+
+### 3. LOW - Add Tests for Import Functionality
+
+**File to create:** `tests/Feature/EstimateImportRowsTest.php`
+
+**Test cases needed:**
+1. User can import rows from an estimate they have access to
+2. User CANNOT import rows from an estimate they don't have access to (403 response)
+3. Imported rows have `is_suggested = true`
+4. Imported rows have correct sequential order values
+5. User can confirm a suggested row (set `is_suggested = false`)
 
 ---
 
@@ -422,7 +484,7 @@ EstimateInput
  - [x] Phase 2: Tag deletion authorization tests (3 tests)
   - [x] Phase 2: Search functionality tests (9 tests)
  - [x] Phase 2: Similar estimates display tests (1 test)
- - [ ] Phase 2: Import functionality tests
+ - [ ] Phase 2: Import functionality tests (see Refinement Tasks section)
 - [ ] Phase 3: Assignment relationship tests
 - [ ] Phase 3: Permission tests (who can assign)
 - [ ] Phase 4: Email notification tests (mocked)

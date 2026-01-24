@@ -14,7 +14,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, useMemo, useEffect } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { Pencil, Trash2, RotateCcw, Settings, Eye, EyeOff, ArrowUp, ArrowDown, ChevronDown, ChevronUp, ArrowLeft, Copy, GitBranch, X, Tag as TagIcon } from 'lucide-react';
+import { Pencil, Trash2, RotateCcw, Settings, Eye, EyeOff, ArrowUp, ArrowDown, ChevronDown, ChevronUp, ArrowLeft, Copy, GitBranch, X, Tag as TagIcon, Check, Sparkles } from 'lucide-react';
 import axios from 'axios';
 import { cn } from '@/lib/utils';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
@@ -25,9 +25,11 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
     const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
     const [isFinalizeModalOpen, setIsFinalizeModalOpen] = useState(false);
     const [isUndoFinalizeModalOpen, setIsUndoFinalizeModalOpen] = useState(false);
+    const [isImportModalOpen, setIsImportModalOpen] = useState(false);
     const [availableTags, setAvailableTags] = useState(initialAvailableTags);
     const [selectedSimilarEstimate, setSelectedSimilarEstimate] = useState(null);
     const [accordionOpen, setAccordionOpen] = useState(null);
+    const [selectedRowsToImport, setSelectedRowsToImport] = useState([]);
     const isAdminOrManager = isAdmin || auth.user.isManager;
 
     const [isLocalBlind, setIsLocalBlind] = useLocalStorage('isLocalBlind', true);
@@ -225,6 +227,48 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
             } else {
                 alert('Failed to create tag. Please try again.');
             }
+        }
+    };
+
+    const handleImportRows = async () => {
+        try {
+            await axios.post(route('estimates.import-rows', estimate.id), {
+                source_estimate_id: selectedSimilarEstimate.id,
+                row_ids: selectedRowsToImport,
+            });
+            setIsImportModalOpen(false);
+            setSelectedRowsToImport([]);
+            setSelectedSimilarEstimate(null);
+            queryClient.invalidateQueries(['estimate', estimate.id]);
+        } catch (error) {
+            alert('Failed to import rows. Please try again.');
+        }
+    };
+
+    const handleConfirmRow = async (rowId) => {
+        try {
+            await axios.patch(route('rows.update', rowId), {
+                is_suggested: false,
+            });
+            queryClient.invalidateQueries(['estimate', estimate.id]);
+        } catch (error) {
+            alert('Failed to confirm row. Please try again.');
+        }
+    };
+
+    const handleToggleRowToImport = (rowId, deselectAll) => {
+        if (deselectAll) {
+            setSelectedRowsToImport([]);
+        } else if (rowId === null) {
+            setSelectedRowsToImport(selectedSimilarEstimate?.rows?.map(r => r.id) || []);
+        } else {
+            setSelectedRowsToImport(prev => {
+                if (prev.includes(rowId)) {
+                    return prev.filter(id => id !== rowId);
+                } else {
+                    return [...prev, rowId];
+                }
+            });
         }
     };
 
@@ -459,6 +503,15 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
                                 </DialogFooter>
                             </DialogContent>
                         </Dialog>
+                        <ImportRowsModal
+                            estimate={estimate}
+                            sourceEstimate={selectedEstimateData}
+                            isOpen={isImportModalOpen}
+                            onClose={() => setIsImportModalOpen(false)}
+                            onImport={handleImportRows}
+                            selectedRows={selectedRowsToImport}
+                            onToggleRow={handleToggleRowToImport}
+                        />
                         {estimate.estimate_type === 'rough' && (
                             <Button variant="outline" onClick={handleConvertToDetailed}>
                                 <Copy className="h-4 w-4 mr-2" />
@@ -630,6 +683,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
                                         isFirst={index === 0}
                                         isLast={index === estimate.rows.length - 1}
                                         isAdmin={isAdminOrManager}
+                                        onConfirmRow={handleConfirmRow}
                                     />
                                 ))}
                                 {estimate.rows.length === 0 && (
@@ -664,7 +718,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
                                             {isLoadingSelectedEstimate ? (
                                                 <div className="text-center py-8 text-muted-foreground">Loading...</div>
                                             ) : selectedEstimateData ? (
-                                                <SelectedEstimateDetails estimate={selectedEstimateData} />
+                                                <SelectedEstimateDetails estimate={selectedEstimateData} onImport={() => setIsImportModalOpen(true)} />
                                             ) : selectedEstimateError ? (
                                                 <div className="text-center py-8 text-destructive text-xs">
                                                     Error: {selectedEstimateError.message || 'Failed to load estimate'}
@@ -834,7 +888,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
     );
 }
 
-function SelectedEstimateDetails({ estimate }) {
+function SelectedEstimateDetails({ estimate, onImport }) {
     const totalHours = Array.isArray(estimate.rows) ? estimate.rows.reduce((sum, row) => {
         const inputs = Array.isArray(row.inputs) ? row.inputs : [];
         const sumHours = inputs.reduce((acc, input) => acc + (parseFloat(input.hours) || 0), 0);
@@ -900,6 +954,15 @@ function SelectedEstimateDetails({ estimate }) {
             )}
 
             <Button
+                variant="default"
+                className="w-full text-xs"
+                onClick={onImport}
+            >
+                <Copy className="h-3 w-3 mr-2" />
+                Import Tasks
+            </Button>
+
+            <Button
                 variant="outline"
                 className="w-full text-xs"
                 asChild
@@ -912,7 +975,7 @@ function SelectedEstimateDetails({ estimate }) {
     );
 }
 
-function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFirst, isLast, isAdmin }) {
+function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFirst, isLast, isAdmin, onConfirmRow }) {
     const queryClient = useQueryClient();
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const userPrevInput = row.inputs.find(i => i.user_id === userId);
@@ -999,13 +1062,23 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
     const isHighRisk = stats.avgConfidence <= 2 && stats.count > 0;
 
     return (
-        <TableRow className={cn(isHighRisk && 'bg-destructive/5')}>
-            <TableCell 
+        <TableRow className={cn(isHighRisk && 'bg-destructive/5', row.is_suggested && 'bg-yellow-50 dark:bg-yellow-950/20')}>
+            <TableCell
                 className={cn(estimateStatus === 'draft' && 'cursor-pointer hover:bg-secondary/20 transition-colors')}
                 onClick={() => estimateStatus === 'draft' && setIsEditModalOpen(true)}
             >
-                <div className="font-medium text-sm text-foreground">{row.title}</div>
+                <div className="flex items-center gap-2">
+                    {row.is_suggested && (
+                        <Sparkles className="h-3 w-3 text-yellow-600 dark:text-yellow-400" />
+                    )}
+                    <div className="font-medium text-sm text-foreground">{row.title}</div>
+                </div>
                 <div className="text-[11px] text-muted-foreground whitespace-pre-wrap max-w-[300px]">{row.description}</div>
+                {row.is_suggested && (
+                    <div className="text-[10px] text-yellow-700 dark:text-yellow-400 font-medium mt-1">
+                        Suggested from similar project
+                    </div>
+                )}
             </TableCell>
             <TableCell>
                 {estimateStatus === 'draft' ? (
@@ -1319,9 +1392,9 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
                             <TooltipProvider>
                                 <Tooltip>
                                     <TooltipTrigger asChild>
-                                        <Button 
-                                            variant="ghost" 
-                                            size="sm" 
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
                                             className="text-muted-foreground hover:text-destructive h-8 w-8 p-0"
                                             onClick={handleRemoveEstimate}
                                         >
@@ -1333,9 +1406,118 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
                                 </Tooltip>
                             </TooltipProvider>
                         )}
+                        {row.is_suggested && onConfirmRow && (
+                            <TooltipProvider>
+                                <Tooltip>
+                                    <TooltipTrigger asChild>
+                                        <Button
+                                            variant="ghost"
+                                            size="sm"
+                                            className="text-yellow-700 dark:text-yellow-400 hover:text-yellow-900 dark:hover:text-yellow-300 h-8 w-8 p-0"
+                                            onClick={() => onConfirmRow(row.id)}
+                                        >
+                                            <Check className="h-4 w-4" />
+                                            <span className="sr-only">Confirm</span>
+                                        </Button>
+                                    </TooltipTrigger>
+                                    <TooltipContent>Confirm suggested task</TooltipContent>
+                                </Tooltip>
+                            </TooltipProvider>
+                        )}
                     </div>
                 </TableCell>
             )}
         </TableRow>
+    );
+}
+
+function ImportRowsModal({ estimate, sourceEstimate, isOpen, onClose, onImport, selectedRows, onToggleRow }) {
+    const [selectAll, setSelectAll] = useState(false);
+
+    useEffect(() => {
+        setSelectAll(sourceEstimate?.rows?.length > 0 && selectedRows.length === sourceEstimate.rows.length);
+    }, [selectedRows, sourceEstimate?.rows]);
+
+    const handleSelectAll = () => {
+        if (selectAll) {
+            onToggleRow(null, true);
+        } else {
+            onToggleRow(null, false);
+        }
+    };
+
+    const handleToggleRow = (rowId) => {
+        if (rowId === null) {
+            onToggleRow(null, selectAll);
+        } else {
+            onToggleRow(rowId);
+        }
+    };
+
+    return (
+        <Dialog open={isOpen} onOpenChange={onClose}>
+            <DialogContent className="max-w-2xl max-h-[80vh] overflow-hidden flex flex-col">
+                <DialogHeader>
+                    <DialogTitle>Import Tasks from {sourceEstimate?.title}</DialogTitle>
+                    <DialogDescription>
+                        Select the tasks you want to import from this similar project.
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="flex-1 overflow-y-auto py-4 space-y-2">
+                    <div className="flex items-center gap-2 mb-4 pb-2 border-b">
+                        <input
+                            type="checkbox"
+                            id="select-all"
+                            checked={selectAll}
+                            onChange={handleSelectAll}
+                            className="rounded border-gray-300"
+                        />
+                        <label htmlFor="select-all" className="text-sm font-medium cursor-pointer">
+                            Select All ({sourceEstimate?.rows?.length || 0} tasks)
+                        </label>
+                    </div>
+                    {sourceEstimate?.rows?.map(row => (
+                        <div
+                            key={row.id}
+                            className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
+                                selectedRows.includes(row.id)
+                                    ? 'bg-blue-50 dark:bg-blue-950/30 border-blue-200 dark:border-blue-800'
+                                    : 'bg-secondary/20 border-border hover:bg-secondary/30'
+                            }`}
+                            onClick={() => handleToggleRow(row.id)}
+                        >
+                            <input
+                                type="checkbox"
+                                checked={selectedRows.includes(row.id)}
+                                onChange={() => handleToggleRow(row.id)}
+                                className="mt-0.5 rounded border-gray-300"
+                            />
+                            <div className="flex-1 min-w-0">
+                                <div className="font-medium text-sm text-foreground truncate">{row.title}</div>
+                                {row.description && (
+                                    <div className="text-xs text-muted-foreground line-clamp-2 mt-1">
+                                        {row.description}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    ))}
+                    {(!sourceEstimate?.rows || sourceEstimate.rows.length === 0) && (
+                        <div className="text-center py-8 text-muted-foreground text-sm">
+                            No tasks available to import.
+                        </div>
+                    )}
+                </div>
+                <DialogFooter>
+                    <Button variant="outline" onClick={onClose}>Cancel</Button>
+                    <Button
+                        onClick={onImport}
+                        disabled={selectedRows.length === 0}
+                    >
+                        Import {selectedRows.length} Task{selectedRows.length !== 1 ? 's' : ''}
+                    </Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
     );
 }

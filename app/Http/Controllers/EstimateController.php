@@ -223,4 +223,41 @@ class EstimateController extends Controller
             'estimates' => EstimateResource::collection($estimates)->toArray(request()),
         ]);
     }
+
+    public function importRows(Request $request, Estimate $estimate): \Illuminate\Http\JsonResponse
+    {
+        $this->authorize('update', $estimate);
+
+        $validated = $request->validate([
+            'source_estimate_id' => 'required|exists:estimates,id',
+            'row_ids' => 'required|array',
+            'row_ids.*' => 'exists:estimate_rows,id',
+        ]);
+
+        $sourceEstimate = Estimate::findOrFail($validated['source_estimate_id']);
+
+        $importedRows = [];
+        foreach ($validated['row_ids'] as $rowId) {
+            $sourceRow = $sourceEstimate->rows()->findOrFail($rowId);
+
+            $maxOrder = $estimate->rows()->max('order') ?? -1;
+
+            $newRow = $sourceRow->replicate();
+            $newRow->estimate_id = $estimate->id;
+            $newRow->order = $maxOrder + 1;
+            $newRow->is_suggested = true;
+            $newRow->save();
+
+            $importedRows[] = [
+                'id' => $newRow->id,
+                'title' => $newRow->title,
+                'description' => $newRow->description,
+                'is_suggested' => $newRow->is_suggested,
+            ];
+        }
+
+        return response()->json([
+            'imported_rows' => $importedRows,
+        ]);
+    }
 }
