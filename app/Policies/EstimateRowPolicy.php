@@ -10,36 +10,46 @@ class EstimateRowPolicy
 {
     public function create(User $user, Estimate|EstimateRow|null $target = null): bool
     {
-        $estimate = null;
+        $estimate = $this->resolveEstimate($target);
 
+        if (! $estimate) {
+            return true;
+        }
+
+        return $this->canModifyRows($user, $estimate);
+    }
+
+    public function update(User $user, EstimateRow $row): bool
+    {
+        return $this->canModifyRows($user, $row->estimate);
+    }
+
+    public function delete(User $user, EstimateRow $row): bool
+    {
+        return $this->canModifyRows($user, $row->estimate);
+    }
+
+    /**
+     * Check if user can modify rows on the estimate.
+     */
+    protected function canModifyRows(User $user, Estimate $estimate): bool
+    {
+        if ($estimate->isFinalized() && ! $user->isAdminOrManager()) {
+            return false;
+        }
+
+        return $estimate->isOwnedBy($user) || $user->isAdminOrManager();
+    }
+
+    /**
+     * Resolve the estimate from the target.
+     */
+    protected function resolveEstimate(Estimate|EstimateRow|null $target): ?Estimate
+    {
         if ($target instanceof EstimateRow) {
-            $estimate = $target->estimate;
-        } elseif ($target instanceof Estimate) {
-            $estimate = $target;
+            return $target->estimate;
         }
 
-        if ($estimate && $estimate->status === 'finalized' && ! $user->isAdminOrManager()) {
-            return false;
-        }
-
-        return $estimate === null || $estimate->user_id === $user->id || $user->isAdminOrManager();
-    }
-
-    public function update(User $user, EstimateRow $estimateRow): bool
-    {
-        if ($estimateRow->estimate->status === 'finalized' && ! $user->isAdminOrManager()) {
-            return false;
-        }
-
-        return $estimateRow->estimate->user_id === $user->id || $user->isAdminOrManager();
-    }
-
-    public function delete(User $user, EstimateRow $estimateRow): bool
-    {
-        if ($estimateRow->estimate->status === 'finalized' && ! $user->isAdminOrManager()) {
-            return false;
-        }
-
-        return $estimateRow->estimate->user_id === $user->id || $user->isAdminOrManager();
+        return $target;
     }
 }

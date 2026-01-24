@@ -14,9 +14,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, useMemo, useEffect } from 'react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { Pencil, Trash2, RotateCcw, Settings, Eye, EyeOff, ArrowUp, ArrowDown, ChevronDown, ChevronUp, ArrowLeft, Copy, GitBranch, X, Plus, Tag as TagIcon } from 'lucide-react';
+import { Pencil, Trash2, RotateCcw, Settings, Eye, EyeOff, ArrowUp, ArrowDown, ChevronDown, ChevronUp, ArrowLeft, Copy, GitBranch, X, Tag as TagIcon } from 'lucide-react';
 import axios from 'axios';
 import { cn } from '@/lib/utils';
+import { useLocalStorage } from '@/hooks/useLocalStorage';
 
 export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: initialAvailableTags }) {
     const queryClient = useQueryClient();
@@ -29,31 +30,16 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
     const [accordionOpen, setAccordionOpen] = useState(null);
     const isAdminOrManager = isAdmin || auth.user.isManager;
 
-    const [isLocalBlind, setIsLocalBlind] = useState(() => {
-        const saved = localStorage.getItem('isLocalBlind');
-        return saved !== null ? JSON.parse(saved) : true;
-    });
-    
-    const [showSummary, setShowSummary] = useState(() => {
-        const saved = localStorage.getItem('showSummary');
-        return saved !== null ? JSON.parse(saved) : true;
-    });
-
-    useEffect(() => {
-        localStorage.setItem('isLocalBlind', JSON.stringify(isLocalBlind));
-    }, [isLocalBlind]);
-
-    useEffect(() => {
-        localStorage.setItem('showSummary', JSON.stringify(showSummary));
-    }, [showSummary]);
+    const [isLocalBlind, setIsLocalBlind] = useLocalStorage('isLocalBlind', true);
+    const [showSummary, setShowSummary] = useLocalStorage('showSummary', true);
 
     useEffect(() => {
         if (isSettingsModalOpen) {
             settingsForm.setData({
                 title: estimate.title,
                 client_name: estimate.client_name,
-                hourly_rate: estimate.hourly_rate,
-                buffer_factor: estimate.buffer_factor,
+                hourly_rate: estimate.hourly_rate || '',
+                buffer_factor: estimate.buffer_factor || '',
                 is_blind: estimate.is_blind,
                 tags: estimate.tags?.map(tag => tag.id) || [],
                 new_tag_name: '',
@@ -103,8 +89,8 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
     const settingsForm = useForm({
         title: estimate.title,
         client_name: estimate.client_name,
-        hourly_rate: estimate.hourly_rate,
-        buffer_factor: estimate.buffer_factor,
+        hourly_rate: estimate.hourly_rate || '',
+        buffer_factor: estimate.buffer_factor || '',
         is_blind: estimate.is_blind,
         tags: estimate.tags?.map(tag => tag.id) || [],
         new_tag_name: '',
@@ -114,18 +100,19 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
         let totalMeanHours = 0;
         const isBlind = ((estimate.is_blind && !isAdminOrManager) || isLocalBlind) && estimate.status === 'draft';
 
-        const rowStats = estimate.rows.map(row => {
+        const rowStats = (estimate.rows || []).map(row => {
             const inputs = row.inputs || [];
             const count = inputs.length;
             
+            // Filter inputs based on blind mode - only count inputs that have hours data
             const visibleInputs = isBlind 
-                ? inputs.filter(i => i.user_id === auth.user.id)
-                : inputs;
+                ? inputs.filter(i => i.user_id === auth.user.id && i.hours !== undefined)
+                : inputs.filter(i => i.hours !== undefined);
 
             const vCount = visibleInputs.length;
-            const sum = visibleInputs.reduce((acc, input) => acc + parseFloat(input.hours), 0);
+            const sum = visibleInputs.reduce((acc, input) => acc + parseFloat(input.hours || 0), 0);
             const mean = vCount > 0 ? sum / vCount : 0;
-            const avgConfidence = vCount > 0 ? visibleInputs.reduce((acc, input) => acc + input.confidence, 0) / vCount : 0;
+            const avgConfidence = vCount > 0 ? visibleInputs.reduce((acc, input) => acc + (input.confidence || 0), 0) / vCount : 0;
             
             totalMeanHours += mean;
 
@@ -138,15 +125,19 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
             };
         });
 
-        const bufferedHours = totalMeanHours * estimate.buffer_factor;
-        const totalCost = bufferedHours * parseFloat(estimate.hourly_rate);
+        // Only calculate financial data if user has access to sensitive fields
+        const bufferFactor = estimate.buffer_factor || 1;
+        const hourlyRate = estimate.hourly_rate ? parseFloat(estimate.hourly_rate) : 0;
+        const bufferedHours = totalMeanHours * bufferFactor;
+        const totalCost = bufferedHours * hourlyRate;
 
         return {
             rowStats,
             totalMeanHours,
             bufferedHours,
             totalCost,
-            isBlind
+            isBlind,
+            hasSensitiveData: estimate.buffer_factor !== undefined && estimate.hourly_rate !== undefined
         };
     }, [estimate, auth.user.id, isLocalBlind, isAdminOrManager]);
 
@@ -494,7 +485,7 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
             <div className="py-12">
                 <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
                     {showSummary && (
-                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6 transition-all animate-in fade-in slide-in-from-top-2 duration-300">
+                        <div className={`grid grid-cols-1 gap-4 mb-6 transition-all animate-in fade-in slide-in-from-top-2 duration-300 ${stats.hasSensitiveData ? 'md:grid-cols-4' : 'md:grid-cols-1'}`}>
                             <Card className="bg-card border-border">
                                 <CardHeader className="pb-2">
                                     <CardTitle className="text-xs font-medium text-muted-foreground uppercase">
@@ -505,32 +496,36 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
                                     <div className="text-2xl font-bold text-foreground">{stats.totalMeanHours.toFixed(1)}h</div>
                                 </CardContent>
                             </Card>
-                            <Card className="bg-card border-border">
-                                <CardHeader className="pb-2">
-                                    <CardTitle className="text-xs font-medium text-muted-foreground uppercase">Buffer ({estimate.buffer_factor}x)</CardTitle>
-                                </CardHeader>
-                                <CardContent>
-                                    <div className="text-2xl font-bold text-foreground">{stats.bufferedHours.toFixed(1)}h</div>
-                                </CardContent>
-                            </Card>
-                            <Card className="bg-card border-border">
-                                <CardHeader className="pb-2">
-                                    <CardTitle className="text-xs font-medium text-muted-foreground uppercase">Hourly Rate</CardTitle>
-                                </CardHeader>
-                                <CardContent>
-                                    <div className="text-2xl font-bold text-foreground">${parseFloat(estimate.hourly_rate).toFixed(0)}</div>
-                                </CardContent>
-                            </Card>
-                            <Card className="bg-blue-50 dark:bg-blue-950 border-blue-200 dark:border-blue-800">
-                                <CardHeader className="pb-2">
-                                    <CardTitle className="text-xs font-medium text-blue-600 dark:text-blue-400 uppercase">
-                                        {stats.isBlind ? 'My Quote Estimate' : 'Total Quote'}
-                                    </CardTitle>
-                                </CardHeader>
-                                <CardContent>
-                                    <div className="text-2xl font-bold text-blue-700 dark:text-blue-300">${stats.totalCost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-                                </CardContent>
-                            </Card>
+                            {stats.hasSensitiveData && (
+                                <>
+                                    <Card className="bg-card border-border">
+                                        <CardHeader className="pb-2">
+                                            <CardTitle className="text-xs font-medium text-muted-foreground uppercase">Buffer ({estimate.buffer_factor}x)</CardTitle>
+                                        </CardHeader>
+                                        <CardContent>
+                                            <div className="text-2xl font-bold text-foreground">{stats.bufferedHours.toFixed(1)}h</div>
+                                        </CardContent>
+                                    </Card>
+                                    <Card className="bg-card border-border">
+                                        <CardHeader className="pb-2">
+                                            <CardTitle className="text-xs font-medium text-muted-foreground uppercase">Hourly Rate</CardTitle>
+                                        </CardHeader>
+                                        <CardContent>
+                                            <div className="text-2xl font-bold text-foreground">${parseFloat(estimate.hourly_rate).toFixed(0)}</div>
+                                        </CardContent>
+                                    </Card>
+                                    <Card className="bg-blue-50 dark:bg-blue-950 border-blue-200 dark:border-blue-800">
+                                        <CardHeader className="pb-2">
+                                            <CardTitle className="text-xs font-medium text-blue-600 dark:text-blue-400 uppercase">
+                                                {stats.isBlind ? 'My Quote Estimate' : 'Total Quote'}
+                                            </CardTitle>
+                                        </CardHeader>
+                                        <CardContent>
+                                            <div className="text-2xl font-bold text-blue-700 dark:text-blue-300">${stats.totalCost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+                                        </CardContent>
+                                    </Card>
+                                </>
+                            )}
                         </div>
                     )}
 
@@ -1230,7 +1225,7 @@ function RowItem({ row, estimateStatus, userId, stats, isBlind, onReorder, isFir
                                 </TooltipTrigger>
                                 <TooltipContent>
                                     <p className="text-xs font-bold">{input.user.name}</p>
-                                    {isBlind && input.user_id !== userId ? (
+                                    {(isBlind && input.user_id !== userId) || input.hours === undefined ? (
                                         <p className="text-[10px] italic text-muted-foreground">Hidden (Privacy mode active)</p>
                                     ) : (
                                         <div className="text-[10px]">

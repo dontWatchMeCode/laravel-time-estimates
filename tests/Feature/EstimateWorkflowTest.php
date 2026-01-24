@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Enums\EstimateStatus;
+use App\Enums\EstimateType;
 use App\Models\Estimate;
 use App\Models\EstimateInput;
 use App\Models\EstimateRow;
@@ -108,7 +110,7 @@ class EstimateWorkflowTest extends TestCase
             'status' => 'finalized',
         ]);
         $response->assertRedirect();
-        $this->assertEquals('finalized', $estimate->fresh()->status);
+        $this->assertEquals(EstimateStatus::Finalized, $estimate->fresh()->status);
     }
 
     public function test_manager_can_finalize_estimate()
@@ -122,7 +124,7 @@ class EstimateWorkflowTest extends TestCase
             'status' => 'finalized',
         ]);
         $response->assertRedirect();
-        $this->assertEquals('finalized', $estimate->fresh()->status);
+        $this->assertEquals(EstimateStatus::Finalized, $estimate->fresh()->status);
     }
 
     public function test_manager_can_unlock_estimate()
@@ -136,7 +138,7 @@ class EstimateWorkflowTest extends TestCase
             'status' => 'draft',
         ]);
         $response->assertRedirect();
-        $this->assertEquals('draft', $estimate->fresh()->status);
+        $this->assertEquals(EstimateStatus::Draft, $estimate->fresh()->status);
     }
 
     public function test_manager_cannot_access_user_management()
@@ -233,7 +235,7 @@ class EstimateWorkflowTest extends TestCase
             'status' => 'finalized',
         ]);
         $response->assertRedirect();
-        $this->assertEquals('finalized', $estimate->fresh()->status);
+        $this->assertEquals(EstimateStatus::Finalized, $estimate->fresh()->status);
     }
 
     public function test_admin_can_unlock_estimate()
@@ -247,7 +249,7 @@ class EstimateWorkflowTest extends TestCase
             'status' => 'draft',
         ]);
         $response->assertRedirect();
-        $this->assertEquals('draft', $estimate->fresh()->status);
+        $this->assertEquals(EstimateStatus::Draft, $estimate->fresh()->status);
     }
 
     public function test_admin_can_access_user_management()
@@ -746,8 +748,8 @@ class EstimateWorkflowTest extends TestCase
 
         $newEstimate = Estimate::where('title', $roughEstimate->title.' (Detail)')->first();
 
-        $this->assertEquals('detailed', $newEstimate->estimate_type);
-        $this->assertEquals('draft', $newEstimate->status);
+        $this->assertEquals(EstimateType::Detailed, $newEstimate->estimate_type);
+        $this->assertEquals(EstimateStatus::Draft, $newEstimate->status);
         $this->assertEquals($user->id, $newEstimate->user_id);
         $this->assertEquals($roughEstimate->id, $newEstimate->parent_estimate_id);
         $this->assertTrue($newEstimate->is_blind);

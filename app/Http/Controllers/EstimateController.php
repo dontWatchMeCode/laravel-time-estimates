@@ -80,8 +80,10 @@ class EstimateController extends Controller
     {
         $this->authorize('view', $estimate);
 
+        $this->loadEstimateData($estimate);
+
         return Inertia::render('Estimates/Show', [
-            'estimate' => $this->loadEstimateData($estimate),
+            'estimate' => (new EstimateResource($estimate))->toArray(request()),
             'tags' => \App\Models\Tag::withCount('estimates')->orderBy('name')->get(),
             'isAdmin' => auth()->user()->isAdminOrManager(),
         ]);
@@ -91,22 +93,14 @@ class EstimateController extends Controller
     {
         $this->authorize('view', $estimate);
 
-        $estimate->load([
-            'user',
-            'projectType',
-            'tags',
-            'parent' => fn ($query) => $query->withoutTrashed(),
-            'children' => fn ($query) => $query->withoutTrashed(),
-            'rows',
-            'rows.inputs.user',
-        ]);
+        $this->loadEstimateData($estimate);
 
         return response()->json([
             'estimate' => (new EstimateResource($estimate))->toArray(request()),
         ]);
     }
 
-    protected function loadEstimateData(Estimate $estimate): Estimate
+    protected function loadEstimateData(Estimate $estimate): void
     {
         $estimate->load([
             'user',
@@ -117,18 +111,6 @@ class EstimateController extends Controller
             'rows' => fn ($query) => $query->orderBy('order'),
             'rows.inputs.user',
         ]);
-
-        if ($estimate->is_blind && $estimate->status === 'draft' && ! auth()->user()->isAdminOrManager()) {
-            $estimate->rows->each(function ($row) {
-                $row->inputs->each(function ($input) {
-                    if ($input->user_id !== auth()->id()) {
-                        $input->makeHidden(['hours', 'hours_from', 'hours_to', 'confidence', 'unit', 'is_range']);
-                    }
-                });
-            });
-        }
-
-        return $estimate;
     }
 
     public function update(UpdateEstimateRequest $request, Estimate $estimate): RedirectResponse
@@ -169,7 +151,7 @@ class EstimateController extends Controller
 
     protected function cleanupUnusedTags(): void
     {
-        \App\Models\Tag::whereDoesntHave('estimates')->get()->each->cleanupIfUnused();
+        \App\Models\Tag::whereDoesntHave('estimates')->delete();
     }
 
     public function duplicate(Estimate $estimate): RedirectResponse
@@ -216,7 +198,7 @@ class EstimateController extends Controller
         }
 
         if ($request->filled('q')) {
-            $searchTerm = $request->input('q');
+            $searchTerm = str_replace(['%', '_'], ['\\%', '\\_'], $request->input('q'));
             $query->where(function ($q) use ($searchTerm) {
                 $q->where('title', 'like', "%{$searchTerm}%")
                     ->orWhere('client_name', 'like', "%{$searchTerm}%");

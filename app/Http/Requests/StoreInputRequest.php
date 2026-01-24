@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\EstimateStatus;
 use App\Models\EstimateRow;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -15,17 +16,9 @@ class StoreInputRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        $rowId = $this->input('estimate_row_id');
-        if (! $rowId) {
-            return false;
-        }
+        $row = EstimateRow::find($this->input('estimate_row_id'));
 
-        $row = EstimateRow::find($rowId);
-        if (! $row) {
-            return false;
-        }
-
-        return $row->estimate->status !== 'finalized';
+        return $row && $row->estimate->status === EstimateStatus::Draft;
     }
 
     /**
@@ -43,6 +36,29 @@ class StoreInputRequest extends FormRequest
             'unit' => ['required', 'string', 'in:hour,day'],
             'is_range' => ['required', 'boolean'],
             'confidence' => ['required', 'integer', 'min:1', 'max:5'],
+        ];
+    }
+
+    /**
+     * Get custom messages for validator errors.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'estimate_row_id.required' => 'A task must be selected.',
+            'estimate_row_id.exists' => 'The selected task does not exist.',
+            'hours_from.required' => 'Please enter an estimate.',
+            'hours_from.numeric' => 'The estimate must be a number.',
+            'hours_from.min' => 'The estimate cannot be negative.',
+            'hours_to.required_if' => 'Please enter a maximum estimate for ranges.',
+            'hours_to.gte' => 'The maximum must be greater than or equal to the minimum.',
+            'unit.required' => 'Please select a unit (hours or days).',
+            'unit.in' => 'The unit must be either hours or days.',
+            'confidence.required' => 'Please select a confidence level.',
+            'confidence.min' => 'Confidence must be between 1 and 5.',
+            'confidence.max' => 'Confidence must be between 1 and 5.',
         ];
     }
 }

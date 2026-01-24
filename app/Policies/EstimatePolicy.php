@@ -24,20 +24,12 @@ class EstimatePolicy
 
     public function update(User $user, Estimate $estimate): bool
     {
-        if ($estimate->status === 'finalized' && ! $user->isAdminOrManager()) {
-            return false;
-        }
-
-        return $estimate->user_id === $user->id || $user->isAdminOrManager();
+        return $this->canModify($user, $estimate);
     }
 
     public function delete(User $user, Estimate $estimate): bool
     {
-        if ($estimate->status === 'finalized' && ! $user->isAdminOrManager()) {
-            return false;
-        }
-
-        return $estimate->user_id === $user->id || $user->isAdminOrManager();
+        return $this->canModify($user, $estimate);
     }
 
     public function restore(User $user, Estimate $estimate): bool
@@ -55,13 +47,34 @@ class EstimatePolicy
         return $user->isAdminOrManager();
     }
 
-    public function updateSensitiveSettings(User $user): bool
+    public function updateSensitiveSettings(User $user, Estimate $estimate): bool
     {
         return $user->isAdminOrManager();
     }
 
-    public function changeStatus(User $user): bool
+    public function changeStatus(User $user, Estimate $estimate): bool
     {
         return $user->isAdminOrManager();
+    }
+
+    /**
+     * Check if user can modify (update/delete) the estimate.
+     */
+    protected function canModify(User $user, Estimate $estimate): bool
+    {
+        // Finalized estimates can only be modified by admin/manager
+        if ($estimate->isFinalized() && ! $user->isAdminOrManager()) {
+            return false;
+        }
+
+        return $this->isOwnerOrAdmin($user, $estimate);
+    }
+
+    /**
+     * Check if user is the owner or an admin/manager.
+     */
+    protected function isOwnerOrAdmin(User $user, Estimate $estimate): bool
+    {
+        return $estimate->isOwnedBy($user) || $user->isAdminOrManager();
     }
 }

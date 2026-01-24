@@ -5,11 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\Tag;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class TagController extends Controller
 {
     public function index(): JsonResponse
     {
+        $this->authorize('viewAny', Tag::class);
+
         $tags = Tag::withCount('estimates')
             ->orderBy('name')
             ->get();
@@ -21,13 +24,15 @@ class TagController extends Controller
 
     public function store(Request $request): JsonResponse
     {
-        $request->validate([
+        $this->authorize('create', Tag::class);
+
+        $validated = $request->validate([
             'name' => ['required', 'string', 'max:255', 'unique:tags,name'],
         ]);
 
         $tag = Tag::create([
-            'name' => $request->name,
-            'slug' => \Illuminate\Support\Str::slug($request->name),
+            'name' => $validated['name'],
+            'slug' => Str::slug($validated['name']),
         ]);
 
         return response()->json([
@@ -35,11 +40,9 @@ class TagController extends Controller
         ]);
     }
 
-    public function destroy(Request $request, Tag $tag): JsonResponse
+    public function destroy(Tag $tag): JsonResponse
     {
-        if (! auth()->user()->isAdminOrManager()) {
-            abort(403, 'Only admins and managers can delete tags.');
-        }
+        $this->authorize('delete', $tag);
 
         if ($tag->estimates()->exists()) {
             abort(400, 'Cannot delete a tag that is in use by estimates.');

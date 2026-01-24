@@ -20,11 +20,11 @@ class EstimateResource extends JsonResource
             'estimate_type' => $this->estimate_type,
             'is_blind' => $this->is_blind,
             'total_hours' => $this->when($this->relationLoaded('rows'), fn () => $this->total_hours),
-            'user' => [
+            'user' => $this->whenLoaded('user', fn () => [
                 'id' => $this->user->id,
                 'name' => $this->user->name,
                 'email' => $this->user->email,
-            ],
+            ]),
             'project_type' => $this->whenLoaded('projectType', fn () => [
                 'id' => $this->projectType->id,
                 'name' => $this->projectType->name,
@@ -42,7 +42,7 @@ class EstimateResource extends JsonResource
                 'id' => $child->id,
                 'title' => $child->title,
             ])),
-            'rows' => EstimateRowResource::collection($this->whenLoaded('rows', fn () => $this->rows)),
+            'rows' => $this->whenLoaded('rows', fn () => EstimateRowResource::collectionWithEstimate($this->rows, $this->resource)),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

@@ -35,7 +35,7 @@ Route::middleware('auth')->group(function () {
     Route::post('inputs', [InputController::class, 'store'])->name('inputs.store');
     Route::delete('inputs/{estimateRow}', [InputController::class, 'destroy'])->name('inputs.destroy');
     Route::get('tags', [TagController::class, 'index'])->name('tags.index');
-    Route::post('tags', [TagController::class, 'store'])->name('tags.store');
+    Route::post('tags', [TagController::class, 'store'])->middleware('throttle:tags')->name('tags.store');
     Route::delete('tags/{tag}', [TagController::class, 'destroy'])->name('tags.destroy');
 
     Route::prefix('admin')->name('admin.')->group(function () {
