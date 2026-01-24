@@ -536,78 +536,6 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
                     <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
                         <div className="lg:col-span-3 space-y-6">
 
-                    {(estimate.parent || estimate.children?.length > 0) && (
-                        <Card className="bg-card border-border">
-                            <CardHeader>
-                                <CardTitle className="text-base font-medium flex items-center gap-2">
-                                    <GitBranch className="h-4 w-4 text-muted-foreground" />
-                                    Version History
-                                </CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <div className="space-y-4">
-                                    {estimate.parent && (
-                                        <div className="flex items-start gap-3 p-3 rounded-lg bg-secondary/30 border border-border/50">
-                                            <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center text-xs font-bold text-muted-foreground">
-                                                R
-                                            </div>
-                                            <div className="flex-1">
-                                                <div className="flex items-center gap-2 mb-1">
-                                                    <span className="text-sm font-semibold text-foreground">Parent: {estimate.parent.title}</span>
-                                                    <Badge variant="secondary" className="text-[10px]">Rough</Badge>
-                                                </div>
-                                                <div className="text-xs text-muted-foreground mb-2">
-                                                    By {estimate.parent.user?.name} • {new Date(estimate.parent.created_at).toLocaleDateString()}
-                                                </div>
-                                                <Link
-                                                    href={route('estimates.show', estimate.parent.id)}
-                                                    className="text-xs text-primary hover:underline"
-                                                >
-                                                    View Original Estimate →
-                                                </Link>
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {estimate.children?.length > 0 && (
-                                        <div>
-                                            <div className="text-xs font-semibold text-muted-foreground uppercase mb-2">
-                                                Detailed Versions ({estimate.children.length})
-                                            </div>
-                                            <div className="space-y-2">
-                                                {estimate.children.map((child) => (
-                                                    <div key={child.id} className="flex items-start gap-3 p-3 rounded-lg bg-blue-50/50 dark:bg-blue-950/20 border border-blue-100 dark:border-blue-900/30">
-                                                        <div className="h-8 w-8 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center text-xs font-bold text-blue-700 dark:text-blue-300">
-                                                            D
-                                                        </div>
-                                                        <div className="flex-1">
-                                                            <div className="flex items-center gap-2 mb-1">
-                                                                <span className="text-sm font-semibold text-foreground">{child.title}</span>
-                                                                <Badge variant="secondary" className="text-[10px]">Detailed</Badge>
-                                                                {child.status === 'finalized' && (
-                                                                    <Badge className="text-[10px]">Finalized</Badge>
-                                                                )}
-                                                            </div>
-                                                            <div className="text-xs text-muted-foreground mb-2">
-                                                                By {child.user?.name} • {new Date(child.created_at).toLocaleDateString()}
-                                                            </div>
-                                                            <Link
-                                                                href={route('estimates.show', child.id)}
-                                                                className="text-xs text-primary hover:underline"
-                                                            >
-                                                                View Detailed Estimate →
-                                                            </Link>
-                                                        </div>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-                            </CardContent>
-                        </Card>
-                    )}
-
                     <div className="bg-card overflow-hidden shadow-sm sm:rounded-lg p-6 border border-border">
                         <div className="flex justify-between items-center mb-6">
                             <h3 className="text-lg font-medium">Tasks & Calculations</h3>
@@ -754,9 +682,9 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
                                     <CardHeader className="pb-3">
                                         <CardTitle className="text-base font-medium">Similar Projects</CardTitle>
                                     </CardHeader>
-                                    <CardContent>
+                                    <CardContent className="p-0">
                                         {similarEstimatesData && similarEstimatesData.length > 0 ? (
-                                            <div className="space-y-3">
+                                            <div className="space-y-3 max-h-[400px] overflow-y-auto p-4">
                                                 {similarEstimatesData.map((similarEstimate) => (
                                                     <div
                                                         key={similarEstimate.id}
@@ -803,6 +731,77 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
                                             </div>
                                         )}
                                     </CardContent>
+
+                                    {(estimate.parent || estimate.children?.length > 0) && (
+                                        <>
+                                            <div className="border-t border-border" />
+                                            <CardHeader className="pb-3 pt-4">
+                                                <CardTitle className="text-base font-medium flex items-center gap-2">
+                                                    <GitBranch className="h-4 w-4 text-muted-foreground" />
+                                                    Version History
+                                                </CardTitle>
+                                            </CardHeader>
+                                            <CardContent className="space-y-4">
+                                                {estimate.parent && (
+                                                    <div className="flex items-start gap-3 p-3 rounded-lg bg-secondary/30 border border-border/50">
+                                                        <div className="h-8 w-8 rounded-full bg-muted flex items-center justify-center text-xs font-bold text-muted-foreground">
+                                                            R
+                                                        </div>
+                                                        <div className="flex-1">
+                                                            <div className="flex items-center gap-2 mb-1">
+                                                                <span className="text-sm font-semibold text-foreground">Parent: {estimate.parent.title}</span>
+                                                                <Badge variant="secondary" className="text-[10px]">Rough</Badge>
+                                                            </div>
+                                                            <div className="text-xs text-muted-foreground mb-2">
+                                                                By {estimate.parent.user?.name} • {new Date(estimate.parent.created_at).toLocaleDateString()}
+                                                            </div>
+                                                            <Link
+                                                                href={route('estimates.show', estimate.parent.id)}
+                                                                className="text-xs text-primary hover:underline"
+                                                            >
+                                                                View Original Estimate →
+                                                            </Link>
+                                                        </div>
+                                                    </div>
+                                                )}
+
+                                                {estimate.children?.length > 0 && (
+                                                    <div>
+                                                        <div className="text-xs font-semibold text-muted-foreground uppercase mb-2">
+                                                            Detailed Versions ({estimate.children.length})
+                                                        </div>
+                                                        <div className="space-y-2">
+                                                            {estimate.children.map((child) => (
+                                                                <div key={child.id} className="flex items-start gap-3 p-3 rounded-lg bg-blue-50/50 dark:bg-blue-950/20 border border-blue-100 dark:border-blue-900/30">
+                                                                    <div className="h-8 w-8 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center text-xs font-bold text-blue-700 dark:text-blue-300">
+                                                                        D
+                                                                    </div>
+                                                                    <div className="flex-1">
+                                                                        <div className="flex items-center gap-2 mb-1">
+                                                                            <span className="text-sm font-semibold text-foreground">{child.title}</span>
+                                                                            <Badge variant="secondary" className="text-[10px]">Detailed</Badge>
+                                                                            {child.status === 'finalized' && (
+                                                                                <Badge className="text-[10px]">Finalized</Badge>
+                                                                            )}
+                                                                        </div>
+                                                                        <div className="text-xs text-muted-foreground mb-2">
+                                                                            By {child.user?.name} • {new Date(child.created_at).toLocaleDateString()}
+                                                                        </div>
+                                                                        <Link
+                                                                            href={route('estimates.show', child.id)}
+                                                                            className="text-xs text-primary hover:underline"
+                                                                        >
+                                                                            View Detailed Estimate →
+                                                                        </Link>
+                                                                    </div>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                )}
+                                            </CardContent>
+                                        </>
+                                    )}
                                 </>
                             )}
                         </Card>
