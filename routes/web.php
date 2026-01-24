@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ProjectTypeController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\EstimateController;
 use App\Http\Controllers\InputController;
@@ -39,6 +40,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('tags/{tag}', [TagController::class, 'destroy'])->name('tags.destroy');
 
     Route::prefix('admin')->name('admin.')->group(function () {
+        Route::resource('project-types', ProjectTypeController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::resource('users', UserController::class)->only(['index', 'store', 'update', 'destroy']);
     });
 });

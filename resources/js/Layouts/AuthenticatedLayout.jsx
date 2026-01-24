@@ -52,12 +52,20 @@ export default function AuthenticatedLayout({ header, children }) {
                                     Estimates
                                 </NavLink>
                                 {user.isAdmin && (
-                                    <NavLink
-                                        href={route('admin.users.index')}
-                                        active={route().current('admin.users.*')}
-                                    >
-                                        Users
-                                    </NavLink>
+                                    <>
+                                        <NavLink
+                                            href={route('admin.project-types.index')}
+                                            active={route().current('admin.project-types.*')}
+                                        >
+                                            Project Types
+                                        </NavLink>
+                                        <NavLink
+                                            href={route('admin.users.index')}
+                                            active={route().current('admin.users.*')}
+                                        >
+                                            Users
+                                        </NavLink>
+                                    </>
                                 )}
                             </div>
                         </div>
@@ -175,12 +183,20 @@ export default function AuthenticatedLayout({ header, children }) {
                             Estimates
                         </ResponsiveNavLink>
                         {user.isAdmin && (
-                            <ResponsiveNavLink
-                                href={route('admin.users.index')}
-                                active={route().current('admin.users.*')}
-                            >
-                                Users
-                            </ResponsiveNavLink>
+                            <>
+                                <ResponsiveNavLink
+                                    href={route('admin.project-types.index')}
+                                    active={route().current('admin.project-types.*')}
+                                >
+                                    Project Types
+                                </ResponsiveNavLink>
+                                <ResponsiveNavLink
+                                    href={route('admin.users.index')}
+                                    active={route().current('admin.users.*')}
+                                >
+                                    Users
+                                </ResponsiveNavLink>
+                            </>
                         )}
                     </div>
 

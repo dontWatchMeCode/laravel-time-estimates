@@ -1,0 +1,187 @@
+import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { Head, useForm, router } from '@inertiajs/react';
+import { Button } from '@/components/ui/button';
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from '@/components/ui/table';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useState } from 'react';
+import { Trash2, FolderPlus, Folder, Edit } from 'lucide-react';
+
+export default function Index({ auth, projectTypes }) {
+    const [open, setOpen] = useState(false);
+    const [editingType, setEditingType] = useState(null);
+    const { data, setData, post, processing, errors, reset } = useForm({
+        name: '',
+    });
+
+    const submit = (e) => {
+        e.preventDefault();
+        if (editingType) {
+            router.patch(route('admin.project-types.update', editingType.id), {
+                name: data.name,
+            }, {
+                onSuccess: () => {
+                    setOpen(false);
+                    setEditingType(null);
+                    reset();
+                },
+            });
+        } else {
+            post(route('admin.project-types.store'), {
+                onSuccess: () => {
+                    setOpen(false);
+                    reset();
+                },
+            });
+        }
+    };
+
+    const openEdit = (type) => {
+        setEditingType(type);
+        setData('name', type.name);
+        setOpen(true);
+    };
+
+    const deleteType = (type) => {
+        if (type.estimates_count > 0) {
+            alert(`Cannot delete "${type.name}" because it is used by ${type.estimates_count} estimate(s).`);
+            return;
+        }
+        if (confirm(`Are you sure you want to delete "${type.name}"?`)) {
+            router.delete(route('admin.project-types.destroy', type.id));
+        }
+    };
+
+    const handleOpenChange = (open) => {
+        setOpen(open);
+        if (!open) {
+            setEditingType(null);
+            reset();
+        }
+    };
+
+    return (
+        <AuthenticatedLayout
+            header={
+                <div className="flex justify-between items-center">
+                    <h2 className="text-xl font-semibold leading-tight text-foreground">
+                        Project Types
+                    </h2>
+                    <Dialog open={open} onOpenChange={handleOpenChange}>
+                        <DialogTrigger asChild>
+                            <Button>
+                                <FolderPlus className="mr-2 h-4 w-4" />
+                                {editingType ? 'Edit Project Type' : 'Create Project Type'}
+                            </Button>
+                        </DialogTrigger>
+                        <DialogContent>
+                            <form onSubmit={submit}>
+                                <DialogHeader>
+                                    <DialogTitle>
+                                        {editingType ? 'Edit Project Type' : 'Create New Project Type'}
+                                    </DialogTitle>
+                                    <DialogDescription>
+                                        {editingType
+                                            ? 'Update the project type name.'
+                                            : 'Add a new project type for categorizing estimates.'}
+                                    </DialogDescription>
+                                </DialogHeader>
+                                <div className="grid gap-4 py-4">
+                                    <div className="grid gap-2 text-left">
+                                        <Label htmlFor="name">Name</Label>
+                                        <Input
+                                            id="name"
+                                            value={data.name}
+                                            onChange={(e) => setData('name', e.target.value)}
+                                            required
+                                        />
+                                        {errors.name && <div className="text-destructive text-xs">{errors.name}</div>}
+                                    </div>
+                                </div>
+                                <DialogFooter>
+                                    <Button type="submit" disabled={processing}>
+                                        {editingType ? 'Update' : 'Create'}
+                                    </Button>
+                                </DialogFooter>
+                            </form>
+                        </DialogContent>
+                    </Dialog>
+                </div>
+            }
+        >
+            <Head title="Project Types" />
+
+            <div className="py-12">
+                <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
+                    <div className="bg-card overflow-hidden shadow-sm sm:rounded-lg p-6 border border-border">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Name</TableHead>
+                                    <TableHead>Slug</TableHead>
+                                    <TableHead>Estimates</TableHead>
+                                    <TableHead className="text-right">Actions</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {projectTypes.map((type) => (
+                                    <TableRow key={type.id}>
+                                        <TableCell className="font-medium text-foreground">
+                                            {type.name}
+                                        </TableCell>
+                                        <TableCell className="text-muted-foreground">{type.slug}</TableCell>
+                                        <TableCell>
+                                            <span
+                                                className={`px-2 py-1 rounded-full text-xs font-medium ${
+                                                    type.estimates_count > 0
+                                                        ? 'bg-primary text-primary-foreground'
+                                                        : 'bg-secondary text-secondary-foreground'
+                                                }`}
+                                            >
+                                                {type.estimates_count}
+                                            </span>
+                                        </TableCell>
+                                        <TableCell className="text-right">
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                onClick={() => openEdit(type)}
+                                                className="mr-2"
+                                            >
+                                                <Edit className="h-4 w-4" />
+                                            </Button>
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                className="text-destructive hover:text-destructive"
+                                                onClick={() => deleteType(type)}
+                                            >
+                                                <Trash2 className="h-4 w-4" />
+                                            </Button>
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </div>
+                </div>
+            </div>
+        </AuthenticatedLayout>
+    );
+}

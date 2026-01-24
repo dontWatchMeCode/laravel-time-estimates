@@ -37,14 +37,14 @@ class RowController extends Controller
 
         $this->authorize('create', [EstimateRow::class, $estimate]);
 
-        $estimateRowIds = $estimate->rows()->pluck('id')->toArray();
-        $requestedIds = $request->ids;
+        $estimateRowIds = $estimate->rows()->pluck('id')->sort()->values()->toArray();
+        $requestedIds = collect($request->ids)->sort()->values()->toArray();
 
-        if (array_diff($requestedIds, $estimateRowIds) !== [] || array_diff($estimateRowIds, $requestedIds) !== []) {
+        if ($estimateRowIds !== $requestedIds) {
             abort(422, 'Row IDs must match exactly the rows belonging to this estimate.');
         }
 
-        foreach ($requestedIds as $index => $id) {
+        foreach ($request->ids as $index => $id) {
             $estimate->rows()->where('id', $id)->update(['order' => $index]);
         }
 
