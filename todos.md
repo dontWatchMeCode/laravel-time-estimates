@@ -2,7 +2,10 @@
 
 ## Priority Tasks
 
-None currently.
+- Project Types improvements
+  - Remove slug column (not used - only displayed in admin UI, not used for routing or API)
+  - Allow managers to access Project Types page (currently admin-only)
+  - Make project type name clickable to open the "Update the project type name" modal
 
 ## Completed
 
