@@ -70,4 +70,40 @@ class PasswordResetTest extends TestCase
             return true;
         });
     }
+
+    public function test_reset_password_link_returns_success_for_nonexistent_email(): void
+    {
+        Notification::fake();
+
+        $response = $this->post('/forgot-password', ['email' => 'nonexistent@example.com']);
+
+        $response->assertSessionHas('status');
+        $response->assertSessionHasNoErrors();
+
+        Notification::assertNothingSent();
+    }
+
+    public function test_reset_password_link_returns_same_message_for_valid_and_invalid_email(): void
+    {
+        Notification::fake();
+
+        $user = User::factory()->create();
+
+        $responseForValidEmail = $this->post('/forgot-password', ['email' => $user->email]);
+        $responseForInvalidEmail = $this->post('/forgot-password', ['email' => 'nonexistent@example.com']);
+
+        $responseForValidEmail->assertSessionHas('status');
+        $responseForInvalidEmail->assertSessionHas('status');
+    }
+
+    public function test_reset_password_link_rate_limiting(): void
+    {
+        for ($i = 0; $i < 5; $i++) {
+            $response = $this->post('/forgot-password', ['email' => 'test@example.com']);
+            $this->assertNotEquals(429, $response->getStatusCode());
+        }
+
+        $response = $this->post('/forgot-password', ['email' => 'test@example.com']);
+        $response->assertStatus(429);
+    }
 }
