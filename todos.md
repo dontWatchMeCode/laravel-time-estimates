@@ -7,3 +7,10 @@
     - Self-assignment does not trigger email notification
     - Activity is logged when self-assigning
     - User can also unassign themselves
+
+## Pending Tasks
+
+- [ ] Improve similar projects and task display
+    - Make similar projects accordion always visible when no similar projects exist
+    - When searching with no similar projects, search should find all projects
+    - When opening a project, display tasks with raw time (without buffer)
