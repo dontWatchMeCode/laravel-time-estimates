@@ -72,10 +72,7 @@ REQUIRED ACTIONS:
 5. Clean up @todos.md: Remove redundant notes, finished items, or unnecessary noise while preserving the priority list.
 6. Build & Test: Run 'ddev npm test', 'ddev npm run format', and 'ddev npm run build'.
 
-FINAL VERIFICATION:
-- Use the browser MCP tool to visit https://laravel-time-estimates.ddev.site/
-- Credentials: mcp@example.com / password
-- After all planned tasks are done, test ALL features together to ensure the entire application works as a cohesive whole.
+DO NOT USE BROWSER OR PLAYWRIGHT TOOLS.
 
 IF THE BUILD SUCCEEDS:
 Commit the changes with a descriptive, conventional commit message.
