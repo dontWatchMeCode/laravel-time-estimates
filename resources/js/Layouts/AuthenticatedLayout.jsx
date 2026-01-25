@@ -6,9 +6,11 @@ import { Link, usePage } from '@inertiajs/react';
 import { useState, useEffect } from 'react';
 import { ModeToggle } from '@/components/mode-toggle';
 import { useTheme } from '@/components/theme-provider';
+import { Badge } from '@/components/ui/badge';
 
 export default function AuthenticatedLayout({ header, children }) {
-    const user = usePage().props.auth.user;
+    const { auth } = usePage().props;
+    const user = auth.user;
     const { theme } = useTheme();
 
     const [showingNavigationDropdown, setShowingNavigationDropdown] =
@@ -71,6 +73,11 @@ export default function AuthenticatedLayout({ header, children }) {
                         </div>
 
                         <div className="hidden sm:ms-6 sm:flex sm:items-center space-x-4">
+                            {auth.isImpersonating && (
+                                <Badge variant="destructive" className="animate-pulse">
+                                    Impersonating
+                                </Badge>
+                            )}
                             <ModeToggle />
                             <div className="relative">
                                 <Dropdown>
@@ -104,13 +111,23 @@ export default function AuthenticatedLayout({ header, children }) {
                                         >
                                             Profile
                                         </Dropdown.Link>
-                                        <Dropdown.Link
-                                            href={route('logout')}
-                                            method="post"
-                                            as="button"
-                                        >
-                                            Log Out
-                                        </Dropdown.Link>
+                                        {auth.isImpersonating ? (
+                                            <Dropdown.Link
+                                                href={route('admin.impersonate.stop')}
+                                                method="post"
+                                                as="button"
+                                            >
+                                                Exit Impersonation
+                                            </Dropdown.Link>
+                                        ) : (
+                                            <Dropdown.Link
+                                                href={route('logout')}
+                                                method="post"
+                                                as="button"
+                                            >
+                                                Log Out
+                                            </Dropdown.Link>
+                                        )}
                                     </Dropdown.Content>
                                 </Dropdown>
                             </div>
@@ -159,16 +176,23 @@ export default function AuthenticatedLayout({ header, children }) {
                     </div>
                 </div>
 
-                <div
-                    className={
-                        (showingNavigationDropdown ? 'block' : 'hidden') +
-                        ' sm:hidden'
-                    }
-                >
-                    <div className="flex items-center justify-between px-4 py-2 border-b border-border">
-                        <span className="text-sm font-medium text-muted-foreground">Theme</span>
-                        <ModeToggle />
-                    </div>
+                    <div
+                        className={
+                            (showingNavigationDropdown ? 'block' : 'hidden') +
+                            ' sm:hidden'
+                        }
+                    >
+                        {auth.isImpersonating && (
+                            <div className="px-4 py-2 border-b border-border">
+                                <Badge variant="destructive" className="animate-pulse">
+                                    Impersonating
+                                </Badge>
+                            </div>
+                        )}
+                        <div className="flex items-center justify-between px-4 py-2 border-b border-border">
+                            <span className="text-sm font-medium text-muted-foreground">Theme</span>
+                            <ModeToggle />
+                        </div>
                     <div className="space-y-1 pb-3 pt-2">
                         <ResponsiveNavLink
                             href={route('dashboard')}
@@ -214,13 +238,23 @@ export default function AuthenticatedLayout({ header, children }) {
                             <ResponsiveNavLink href={route('profile.edit')}>
                                 Profile
                             </ResponsiveNavLink>
-                            <ResponsiveNavLink
-                                method="post"
-                                href={route('logout')}
-                                as="button"
-                            >
-                                Log Out
-                            </ResponsiveNavLink>
+                            {auth.isImpersonating ? (
+                                <ResponsiveNavLink
+                                    method="post"
+                                    href={route('admin.impersonate.stop')}
+                                    as="button"
+                                >
+                                    Exit Impersonation
+                                </ResponsiveNavLink>
+                            ) : (
+                                <ResponsiveNavLink
+                                    method="post"
+                                    href={route('logout')}
+                                    as="button"
+                                >
+                                    Log Out
+                                </ResponsiveNavLink>
+                            )}
                         </div>
                     </div>
                 </div>

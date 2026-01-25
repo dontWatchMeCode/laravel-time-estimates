@@ -30,7 +30,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { useState, useCallback } from 'react';
-import { Trash2, UserPlus, Shield, Users } from 'lucide-react';
+import { Trash2, UserPlus, Shield, Users, UserCheck } from 'lucide-react';
 import ConfirmModal from '@/Components/ConfirmModal';
 
 export default function Index({ auth, users }) {
@@ -78,6 +78,10 @@ export default function Index({ auth, users }) {
                 router.delete(route('admin.users.destroy', user.id));
             }
         );
+    };
+
+    const impersonateUser = (user) => {
+        router.post(route('admin.impersonate.start', user.id));
     };
 
     const getRoleBadgeVariant = (role) => {
@@ -250,15 +254,25 @@ export default function Index({ auth, users }) {
                                             </div>
                                         </TableCell>
                                         <TableCell className="text-right">
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                className="text-destructive hover:text-destructive"
-                                                onClick={() => deleteUser(user)}
-                                                disabled={user.email === auth.user.email}
-                                            >
-                                                <Trash2 className="h-4 w-4" />
-                                            </Button>
+                                            <div className="flex justify-end gap-2">
+                                                <Button
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    onClick={() => impersonateUser(user)}
+                                                    disabled={user.email === auth.user.email}
+                                                >
+                                                    <UserCheck className="h-4 w-4" />
+                                                </Button>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    className="text-destructive hover:text-destructive"
+                                                    onClick={() => deleteUser(user)}
+                                                    disabled={user.email === auth.user.email}
+                                                >
+                                                    <Trash2 className="h-4 w-4" />
+                                                </Button>
+                                            </div>
                                         </TableCell>
                                     </TableRow>
                                 ))}

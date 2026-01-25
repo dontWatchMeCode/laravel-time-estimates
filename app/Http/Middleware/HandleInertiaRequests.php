@@ -38,7 +38,9 @@ class HandleInertiaRequests extends Middleware
                     'email' => $request->user()->email,
                     'isAdmin' => $request->user()->isAdmin(),
                     'isManager' => $request->user()->isManager(),
+                    'impersonatedBy' => $request->user()->impersonated_by,
                 ] : null,
+                'isImpersonating' => session()->has('impersonator_id'),
             ],
         ];
     }

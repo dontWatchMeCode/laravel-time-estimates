@@ -1,17 +1,19 @@
 # Feature Roadmap - Laravel Time Estimates
 
-## Priority Tasks
+## Completed
 
-1. **Impersonation Feature** - Allow admins to impersonate users
-   - Add impersonate button in user management
-   - Show red pill indicator when impersonating
-   - Replace logout with "Exit Impersonation" button during impersonation
+- [x] **Impersonation Feature** - Allow admins to impersonate users
+  - Impersonate button in user management (admin only)
+  - Visual indicator (red "Impersonating" badge) when active
+  - "Exit Impersonation" replaces logout during impersonation
+  - Session-based with database tracking via `impersonated_by` column
+  - Full test coverage (12 tests)
 
 ---
 
 ## Testing Status
 
-217 tests passing (including 11 new ActivityService tests and 15 new feature tests)
+229 tests passing
 
 ---
 
@@ -25,3 +27,4 @@
 | Client Management | Autocomplete | Simpler than separate table |
 | Tags | Free-form with suggestions | Balance structure and flexibility |
 | Estimate Types | Enum (rough/detailed) | Simple 2-state system |
+| Impersonation | Session + DB tracking | Secure admin-only feature |

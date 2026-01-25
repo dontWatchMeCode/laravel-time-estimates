@@ -49,6 +49,8 @@ Route::middleware('auth')->group(function () {
         Route::resource('project-types', ProjectTypeController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::get('users/api', [UserController::class, 'indexApi'])->name('users.api');
         Route::resource('users', UserController::class)->only(['index', 'store', 'update', 'destroy']);
+        Route::post('impersonate/stop', [\App\Http\Controllers\Admin\ImpersonateController::class, 'stop'])->name('impersonate.stop');
+        Route::post('impersonate/{user}', [\App\Http\Controllers\Admin\ImpersonateController::class, 'start'])->name('impersonate.start');
     });
 });
 
