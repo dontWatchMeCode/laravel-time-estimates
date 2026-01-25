@@ -4,12 +4,9 @@
 
 - Add user edit modal for admins (edit name, email, role, notifications)
 
-## Priority Tasks
-
-- [ ] Add toast notification feedback when sending password reset link in user edit view
-
 ## Completed
 
+- [x] Add toast notification feedback when sending password reset link in user edit view
 - [x] Add focus ring styles to import modal checkboxes (accessibility)
 - [x] Allow users to assign themselves to estimates
 - [x] Improve similar projects and task display

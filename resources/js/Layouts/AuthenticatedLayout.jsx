@@ -7,6 +7,7 @@ import { useState, useEffect } from 'react';
 import { ModeToggle } from '@/components/mode-toggle';
 import { useTheme } from '@/components/theme-provider';
 import { Badge } from '@/components/ui/badge';
+import Toaster from '@/components/ui/sonner';
 
 export default function AuthenticatedLayout({ header, children }) {
     const { auth } = usePage().props;
@@ -265,6 +266,7 @@ export default function AuthenticatedLayout({ header, children }) {
             )}
 
             <main>{children}</main>
+            <Toaster />
         </div>
     );
 }

@@ -131,7 +131,11 @@ export default function Index({ auth, users }) {
         router.post(route('admin.impersonate.start', user.id));
     };
 
-    const sendPasswordReset = (user) => {
+    const sendPasswordReset = (user, event) => {
+        if (event) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
         router.post(route('admin.users.send-password-reset', user.id));
     };
 
@@ -492,8 +496,11 @@ export default function Index({ auth, users }) {
                                                                 <Button
                                                                     variant="ghost"
                                                                     size="sm"
-                                                                    onClick={() =>
-                                                                        sendPasswordReset(user)
+                                                                    onClick={(event) =>
+                                                                        sendPasswordReset(
+                                                                            user,
+                                                                            event
+                                                                        )
                                                                     }
                                                                     disabled={
                                                                         user.email ===
