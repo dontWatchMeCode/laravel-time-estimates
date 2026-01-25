@@ -27,6 +27,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import {
@@ -1306,23 +1307,27 @@ Design and implement the main dashboard view`}</pre>
                                         </TableRow>
                                     </TableHeader>
                                     <TableBody>
-                                        {estimate.rows.map((row, index) => (
-                                            <RowItem
-                                                key={row.id}
-                                                row={row}
-                                                estimateStatus={estimate.status}
-                                                userId={auth.user.id}
-                                                stats={stats.rowStats.find((s) => s.id === row.id)}
-                                                isBlind={stats.isBlind}
-                                                onReorder={handleReorder}
-                                                isFirst={index === 0}
-                                                isLast={index === estimate.rows.length - 1}
-                                                isAdmin={isAdminOrManager}
-                                                onConfirmRow={handleConfirmRow}
-                                                showAlert={showAlert}
-                                                showConfirm={showConfirm}
-                                            />
-                                        ))}
+                                        <AnimatePresence mode="popLayout">
+                                            {estimate.rows.map((row, index) => (
+                                                <RowItem
+                                                    key={row.id}
+                                                    row={row}
+                                                    estimateStatus={estimate.status}
+                                                    userId={auth.user.id}
+                                                    stats={stats.rowStats.find(
+                                                        (s) => s.id === row.id
+                                                    )}
+                                                    isBlind={stats.isBlind}
+                                                    onReorder={handleReorder}
+                                                    isFirst={index === 0}
+                                                    isLast={index === estimate.rows.length - 1}
+                                                    isAdmin={isAdminOrManager}
+                                                    onConfirmRow={handleConfirmRow}
+                                                    showAlert={showAlert}
+                                                    showConfirm={showConfirm}
+                                                />
+                                            ))}
+                                        </AnimatePresence>
                                         {estimate.rows.length === 0 && (
                                             <TableRow>
                                                 <TableCell
@@ -2130,8 +2135,14 @@ function RowItem({
     const isHighRisk = stats.avgConfidence <= 2 && stats.count > 0;
 
     return (
-        <TableRow
+        <motion.tr
+            layout
+            transition={{
+                layout: { duration: 0.2, ease: [0.4, 0, 0.2, 1] },
+            }}
+            style={{ position: 'relative' }}
             className={cn(
+                'border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted',
                 isHighRisk && 'bg-destructive/5',
                 row.is_suggested && 'bg-yellow-50 dark:bg-yellow-950/20'
             )}
@@ -2562,7 +2573,7 @@ function RowItem({
                     </div>
                 </TableCell>
             )}
-        </TableRow>
+        </motion.tr>
     );
 }
 
