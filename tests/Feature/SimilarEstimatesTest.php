@@ -421,4 +421,51 @@ class SimilarEstimatesTest extends TestCase
             ->where('estimates.0.client_name', 'Acme Corp')
         );
     }
+
+    public function test_search_returns_all_estimates_when_no_filters_provided()
+    {
+        $user = User::factory()->create();
+
+        Estimate::factory()->count(3)->create(['title' => 'Project']);
+
+        $response = $this->actingAs($user)->get('/api/estimates/search');
+
+        $response->assertOk();
+        $response->assertJson(fn ($json) => $json->has('estimates', 3));
+    }
+
+    public function test_search_returns_estimates_with_row_time_calculations()
+    {
+        $user = User::factory()->create();
+
+        $estimate = Estimate::factory()->create(['title' => 'Test Project']);
+        $row = EstimateRow::factory()->create(['estimate_id' => $estimate->id]);
+        EstimateInput::factory()->create(['estimate_row_id' => $row->id, 'hours' => 10]);
+        EstimateInput::factory()->create(['estimate_row_id' => $row->id, 'hours' => 20]);
+
+        $response = $this->actingAs($user)->get('/api/estimates/search');
+
+        $response->assertOk();
+        $response->assertJson(fn ($json) => $json
+            ->has('estimates', 1)
+            ->where('estimates.0.id', $estimate->id)
+            ->where('estimates.0.rows.0.id', $row->id)
+        );
+    }
+
+    public function test_search_excludes_current_estimate()
+    {
+        $user = User::factory()->create();
+
+        $estimate1 = Estimate::factory()->create(['title' => 'Project 1']);
+        $estimate2 = Estimate::factory()->create(['title' => 'Project 2']);
+
+        $response = $this->actingAs($user)->get('/api/estimates/search?exclude_id='.$estimate1->id);
+
+        $response->assertOk();
+        $response->assertJson(fn ($json) => $json
+            ->has('estimates', 1)
+            ->where('estimates.0.id', $estimate2->id)
+        );
+    }
 }

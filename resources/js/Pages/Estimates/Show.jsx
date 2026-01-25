@@ -162,21 +162,9 @@ export default function Show({
             const response = await axios.get(route('estimates.search'), { params });
             return Array.isArray(response.data.estimates) ? response.data.estimates : [];
         },
-        enabled:
-            accordionOpen === 'similar' ||
-            debouncedSearchQuery !== '' ||
-            similarProjectTypeFilter !== '' ||
-            similarTagFilters.length > 0,
     });
 
-    const hasSidebarContent =
-        (similarEstimatesData && similarEstimatesData.length > 0) ||
-        similarSearchQuery !== '' ||
-        similarProjectTypeFilter !== '' ||
-        similarTagFilters.length > 0 ||
-        estimate.parent !== null ||
-        estimate.children?.length > 0 ||
-        selectedSimilarEstimate;
+    const hasSidebarContent = true;
 
     const rowForm = useForm({
         estimate_id: estimate.id,
@@ -1648,6 +1636,14 @@ const calculateEstimateTotals = (estimate) => {
     return { totalHours, bufferedHours, totalCost };
 };
 
+const calculateRowRawTime = (row) => {
+    const inputs = row.inputs || [];
+    if (inputs.length === 0) return 0;
+
+    const sumHours = inputs.reduce((acc, input) => acc + (parseFloat(input.hours) || 0), 0);
+    return sumHours / inputs.length;
+};
+
 function SelectedEstimateDetails({ estimate, onImport }) {
     const { totalHours, bufferedHours, totalCost } = calculateEstimateTotals(estimate);
 
@@ -2305,46 +2301,60 @@ function ImportRowsModal({
                     </DialogDescription>
                 </DialogHeader>
                 <div className="flex-1 space-y-2 overflow-y-auto py-4">
-                    <div className="mb-4 flex items-center gap-2 border-b pb-2">
-                        <input
-                            type="checkbox"
-                            id="select-all"
-                            checked={selectAll}
-                            onChange={() => onToggleRow(null)}
-                            className="rounded border-gray-300"
-                        />
-                        <label htmlFor="select-all" className="cursor-pointer text-sm font-medium">
-                            Select All ({allRows.length} tasks)
-                        </label>
-                    </div>
-                    {allRows.map((row) => (
-                        <div
-                            key={row.id}
-                            className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors ${
-                                selectedRows.includes(row.id)
-                                    ? 'border-blue-200 bg-blue-50 dark:border-blue-800 dark:bg-blue-950/30'
-                                    : 'border-border bg-secondary/20 hover:bg-secondary/30'
-                            }`}
-                            onClick={() => onToggleRow(row.id)}
-                        >
+                    <div className="mb-4 flex items-center justify-between gap-2 border-b pb-2">
+                        <div className="flex items-center gap-2">
                             <input
                                 type="checkbox"
-                                checked={selectedRows.includes(row.id)}
-                                onChange={() => onToggleRow(row.id)}
-                                className="mt-0.5 rounded border-gray-300"
+                                id="select-all"
+                                checked={selectAll}
+                                onChange={() => onToggleRow(null)}
+                                className="rounded border-gray-300"
                             />
-                            <div className="min-w-0 flex-1">
-                                <div className="truncate text-sm font-medium text-foreground">
-                                    {row.title}
-                                </div>
-                                {row.description && (
-                                    <div className="mt-1 line-clamp-2 text-xs text-muted-foreground">
-                                        {row.description}
-                                    </div>
-                                )}
-                            </div>
+                            <label
+                                htmlFor="select-all"
+                                className="cursor-pointer text-sm font-medium"
+                            >
+                                Select All ({allRows.length} tasks)
+                            </label>
                         </div>
-                    ))}
+                        <div className="text-xs font-medium text-muted-foreground">Time</div>
+                    </div>
+                    {allRows.map((row) => {
+                        const rowRawTime = calculateRowRawTime(row);
+                        return (
+                            <div
+                                key={row.id}
+                                className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors ${
+                                    selectedRows.includes(row.id)
+                                        ? 'border-blue-200 bg-blue-50 dark:border-blue-800 dark:bg-blue-950/30'
+                                        : 'border-border bg-secondary/20 hover:bg-secondary/30'
+                                }`}
+                                onClick={() => onToggleRow(row.id)}
+                            >
+                                <input
+                                    type="checkbox"
+                                    checked={selectedRows.includes(row.id)}
+                                    onChange={() => onToggleRow(row.id)}
+                                    className="mt-0.5 rounded border-gray-300"
+                                />
+                                <div className="min-w-0 flex-1">
+                                    <div className="truncate text-sm font-medium text-foreground">
+                                        {row.title}
+                                    </div>
+                                    {row.description && (
+                                        <div className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                                            {row.description}
+                                        </div>
+                                    )}
+                                </div>
+                                <div className="flex-shrink-0 text-right">
+                                    <div className="text-sm font-semibold text-foreground">
+                                        {rowRawTime.toFixed(1)}h
+                                    </div>
+                                </div>
+                            </div>
+                        );
+                    })}
                     {allRows.length === 0 && (
                         <div className="py-8 text-center text-sm text-muted-foreground">
                             No tasks available to import.
