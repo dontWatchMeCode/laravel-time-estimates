@@ -1157,7 +1157,7 @@ export default function Show({
                                                                 </Label>
                                                                 <Textarea
                                                                     id="markdown-input"
-                                                                    placeholder={`# Task 1\nDescription for task 1\n\n## Task 1.1\nDescription for subtask\n\n# Task 2\nDescription for task 2`}
+                                                                    placeholder={`# Task 1\nDescription for task 1\n\n# Task 2\nDescription for task 2\n\n# Task 3`}
                                                                     value={markdownInput}
                                                                     onChange={
                                                                         handleMarkdownInputChange
@@ -1182,9 +1182,6 @@ export default function Show({
                                                                                     <div
                                                                                         key={index}
                                                                                         className="rounded-md border bg-card p-3"
-                                                                                        style={{
-                                                                                            marginLeft: `${(task.level - 1) * 16}px`,
-                                                                                        }}
                                                                                     >
                                                                                         <h4 className="text-sm font-medium">
                                                                                             {
@@ -1249,39 +1246,27 @@ export default function Show({
                                                         <div className="space-y-4 py-4">
                                                             <div>
                                                                 <h4 className="mb-2 font-medium">
-                                                                    Basic Task
+                                                                    Multiple Tasks
                                                                 </h4>
-                                                                <code className="block rounded bg-muted p-2 text-sm">
-                                                                    Task Title
-                                                                </code>
+                                                                <pre className="block whitespace-pre-wrap rounded bg-muted p-2 font-mono text-sm">{`# First Task
+# Second Task
+# Third Task`}</pre>
                                                             </div>
                                                             <div>
                                                                 <h4 className="mb-2 font-medium">
-                                                                    Task with Description
+                                                                    Tasks with Descriptions
                                                                 </h4>
-                                                                <code className="block whitespace-pre-wrap rounded bg-muted p-2 text-sm">
-                                                                    # Task Title Task description
-                                                                    goes here
-                                                                </code>
-                                                            </div>
-                                                            <div>
-                                                                <h4 className="mb-2 font-medium">
-                                                                    Nested Tasks
-                                                                </h4>
-                                                                <code className="block whitespace-pre-wrap rounded bg-muted p-2 text-sm">
-                                                                    # Main Task ## Subtask 1 ##
-                                                                    Subtask 2 # Another Main Task
-                                                                </code>
+                                                                <pre className="block whitespace-pre-wrap rounded bg-muted p-2 font-mono text-sm">{`# Setup Database
+Configure PostgreSQL connection and run migrations
+
+# Create User Auth
+Implement login and registration endpoints
+
+# Build Dashboard
+Design and implement the main dashboard view`}</pre>
                                                             </div>
                                                             <div className="text-sm text-muted-foreground">
-                                                                <p>• Use # for top-level tasks</p>
-                                                                <p>
-                                                                    • Use ##, ### for nested tasks
-                                                                </p>
-                                                                <p>
-                                                                    • Each heading creates a new
-                                                                    task
-                                                                </p>
+                                                                <p>• Use # to create a new task</p>
                                                                 <p>
                                                                     • Text under a heading becomes
                                                                     the task description
