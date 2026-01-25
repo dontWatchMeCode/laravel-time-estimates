@@ -340,7 +340,7 @@ class EstimateController extends Controller
         foreach ($newlyAssignedUsers as $user) {
             $this->activity->logAssignedUser($estimate, $user, $role, $currentUser);
 
-            $user->notify(new \App\Notifications\EstimateAssigned($estimate, $role, $currentUser));
+            $user->notifyNow(new \App\Notifications\EstimateAssigned($estimate, $role, $currentUser));
         }
 
         $estimate->load('assignedUsers');

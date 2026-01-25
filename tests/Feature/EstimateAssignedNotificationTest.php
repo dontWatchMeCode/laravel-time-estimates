@@ -117,6 +117,24 @@ class EstimateAssignedNotificationTest extends TestCase
         $this->assertEquals($assigner->name, $array['assigned_by']['name']);
     }
 
+    public function test_notification_is_sent_immediately_without_queuing()
+    {
+        $assigner = User::factory()->create(['role' => 'admin']);
+        $assignee = User::factory()->create();
+        $estimate = Estimate::factory()->create(['user_id' => $assigner->id]);
+
+        $this->actingAs($assigner)->post(route('estimates.assign', $estimate), [
+            'user_ids' => [$assignee->id],
+            'role' => 'assigned',
+        ]);
+
+        // Verify notification exists in database immediately (without queue worker)
+        $this->assertDatabaseHas('notifications', [
+            'notifiable_type' => get_class($assignee),
+            'notifiable_id' => $assignee->id,
+        ]);
+    }
+
     public function test_notification_is_not_sent_to_already_assigned_users()
     {
         Notification::fake();
