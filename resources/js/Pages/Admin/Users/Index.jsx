@@ -31,11 +31,15 @@ import {
 } from '@/components/ui/select';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useState, useCallback } from 'react';
-import { Trash2, UserPlus, Shield, Users, UserCheck, KeyRound } from 'lucide-react';
+import { Trash2, UserPlus, Shield, Users, UserCheck, KeyRound, Edit } from 'lucide-react';
 import ConfirmModal from '@/Components/ConfirmModal';
 
 export default function Index({ auth, users }) {
     const [open, setOpen] = useState(false);
+    const [editModal, setEditModal] = useState({
+        show: false,
+        user: null,
+    });
     const [confirmModal, setConfirmModal] = useState({
         show: false,
         title: '',
@@ -48,6 +52,19 @@ export default function Index({ auth, users }) {
         password: '',
         password_confirmation: '',
         role: 'member',
+    });
+    const {
+        data: editData,
+        setData: setEditData,
+        patch: editPatch,
+        processing: editProcessing,
+        errors: editErrors,
+        reset: editReset,
+    } = useForm({
+        name: '',
+        email: '',
+        role: 'member',
+        email_notifications_enabled: true,
     });
 
     const canImpersonate = (user) => {
@@ -64,6 +81,30 @@ export default function Index({ auth, users }) {
             onSuccess: () => {
                 setOpen(false);
                 reset();
+            },
+        });
+    };
+
+    const openEditModal = (user) => {
+        setEditModal({ show: true, user });
+        setEditData({
+            name: user.name,
+            email: user.email,
+            role: user.role,
+            email_notifications_enabled: user.email_notifications_enabled ?? true,
+        });
+    };
+
+    const closeEditModal = () => {
+        setEditModal({ show: false, user: null });
+        editReset();
+    };
+
+    const submitEdit = (e) => {
+        e.preventDefault();
+        editPatch(route('admin.users.update', editModal.user.id), {
+            onSuccess: () => {
+                closeEditModal();
             },
         });
     };
@@ -230,6 +271,103 @@ export default function Index({ auth, users }) {
                                 </form>
                             </DialogContent>
                         </Dialog>
+                        <Dialog
+                            open={editModal.show}
+                            onOpenChange={(open) => !open && closeEditModal()}
+                        >
+                            <DialogContent>
+                                <form onSubmit={submitEdit}>
+                                    <DialogHeader>
+                                        <DialogTitle>Edit User</DialogTitle>
+                                        <DialogDescription>
+                                            Update user information and settings.
+                                        </DialogDescription>
+                                    </DialogHeader>
+                                    <div className="grid gap-4 py-4">
+                                        <div className="grid gap-2 text-left">
+                                            <Label htmlFor="edit-name">Name</Label>
+                                            <Input
+                                                id="edit-name"
+                                                value={editData.name}
+                                                onChange={(e) =>
+                                                    setEditData('name', e.target.value)
+                                                }
+                                                required
+                                            />
+                                            {editErrors.name && (
+                                                <div className="text-xs text-destructive">
+                                                    {editErrors.name}
+                                                </div>
+                                            )}
+                                        </div>
+                                        <div className="grid gap-2 text-left">
+                                            <Label htmlFor="edit-email">Email</Label>
+                                            <Input
+                                                id="edit-email"
+                                                type="email"
+                                                value={editData.email}
+                                                onChange={(e) =>
+                                                    setEditData('email', e.target.value)
+                                                }
+                                                required
+                                            />
+                                            {editErrors.email && (
+                                                <div className="text-xs text-destructive">
+                                                    {editErrors.email}
+                                                </div>
+                                            )}
+                                        </div>
+                                        <div className="grid gap-2 text-left">
+                                            <Label htmlFor="edit-role">Role</Label>
+                                            <Select
+                                                value={editData.role}
+                                                onValueChange={(val) => setEditData('role', val)}
+                                                disabled={editModal.user?.email === auth.user.email}
+                                            >
+                                                <SelectTrigger>
+                                                    <SelectValue placeholder="Select role" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="member">Member</SelectItem>
+                                                    <SelectItem value="manager">Manager</SelectItem>
+                                                    <SelectItem value="admin">Admin</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                            {editErrors.role && (
+                                                <div className="text-xs text-destructive">
+                                                    {editErrors.role}
+                                                </div>
+                                            )}
+                                        </div>
+                                        <div className="flex items-center justify-between">
+                                            <div className="grid gap-1 text-left">
+                                                <Label htmlFor="edit-email-notifications">
+                                                    Email Notifications
+                                                </Label>
+                                                <p className="text-xs text-muted-foreground">
+                                                    Receive email notifications for updates
+                                                </p>
+                                            </div>
+                                            <Switch
+                                                id="edit-email-notifications"
+                                                checked={editData.email_notifications_enabled}
+                                                onCheckedChange={(checked) =>
+                                                    setEditData(
+                                                        'email_notifications_enabled',
+                                                        checked
+                                                    )
+                                                }
+                                            />
+                                        </div>
+                                    </div>
+                                    <DialogFooter>
+                                        <Button type="submit" disabled={editProcessing}>
+                                            Save Changes
+                                        </Button>
+                                    </DialogFooter>
+                                </form>
+                            </DialogContent>
+                        </Dialog>
                     </div>
                 }
             >
@@ -305,6 +443,24 @@ export default function Index({ auth, users }) {
                                             </TableCell>
                                             <TableCell className="text-right">
                                                 <div className="flex justify-end gap-2">
+                                                    <Tooltip>
+                                                        <TooltipTrigger asChild>
+                                                            <span className="inline-flex">
+                                                                <Button
+                                                                    variant="ghost"
+                                                                    size="sm"
+                                                                    onClick={() =>
+                                                                        openEditModal(user)
+                                                                    }
+                                                                >
+                                                                    <Edit className="h-4 w-4" />
+                                                                </Button>
+                                                            </span>
+                                                        </TooltipTrigger>
+                                                        <TooltipContent>
+                                                            <p>Edit user</p>
+                                                        </TooltipContent>
+                                                    </Tooltip>
                                                     <Tooltip>
                                                         <TooltipTrigger asChild>
                                                             <span className="inline-flex">

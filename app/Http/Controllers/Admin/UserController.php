@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\UserUpdateRequest;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -45,15 +46,8 @@ class UserController extends Controller
         return back();
     }
 
-    public function update(Request $request, User $user): RedirectResponse
+    public function update(UserUpdateRequest $request, User $user): RedirectResponse
     {
-        $this->authorize('update', $user);
-
-        $request->validate([
-            'is_active' => ['sometimes', 'boolean'],
-            'role' => ['sometimes', 'string', 'in:member,manager,admin'],
-        ]);
-
         if ($request->has('is_active') && ! $request->boolean('is_active') && $user->id === auth()->id()) {
             $this->authorize('deactivate', $user);
 
@@ -68,11 +62,20 @@ class UserController extends Controller
             }
         }
 
+        if ($request->has('name')) {
+            $user->name = $request->name;
+        }
+        if ($request->has('email')) {
+            $user->email = $request->email;
+        }
         if ($request->has('is_active')) {
             $user->is_active = $request->boolean('is_active');
         }
         if ($request->has('role')) {
             $user->role = $request->role;
+        }
+        if ($request->has('email_notifications_enabled')) {
+            $user->email_notifications_enabled = $request->boolean('email_notifications_enabled');
         }
         $user->save();
 
