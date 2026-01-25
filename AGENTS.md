@@ -98,7 +98,7 @@ This application is a Laravel application and its main Laravel ecosystems packag
 ### Constructors
 
 - Use PHP 8 constructor property promotion in `__construct()`.
-    - <code-snippet>public function \_\_construct(public GitHub $github) { }</code-snippet>
+    - <code-snippet>public function __construct(public GitHub $github) { }</code-snippet>
 - Do not allow empty `__construct()` methods with zero parameters unless the constructor is private.
 
 ### Type Declarations
@@ -210,7 +210,7 @@ protected function isAccessible(User $user, ?string $path = null): bool
 ## Laravel Pint Code Formatter
 
 - You must run `ddev exec vendor/bin/pint --dirty` before finalizing changes to ensure your code matches the project's expected style.
-- Do not run `vendor/bin/pint --test`, simply run `vendor/bin/pint` to fix any formatting issues.
+- Do not run `ddev exec vendor/bin/pint --test`, simply run `ddev exec vendor/bin/pint` to fix any formatting issues.
 
 === phpunit/core rules ===
 
