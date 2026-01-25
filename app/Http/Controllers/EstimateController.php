@@ -334,13 +334,19 @@ class EstimateController extends Controller
 
         $estimate->assignedUsers()->sync($syncData, false);
 
-        // Only notify newly assigned users (not those already assigned)
-        $newlyAssignedUsers = \App\Models\User::whereIn('id', $newUserIds)->get();
+        // Only notify newly assigned users (not those already assigned) and exclude self-assignment
+        $notifyUserIds = array_diff($newUserIds, [$currentUserId]);
+        $usersToNotify = \App\Models\User::whereIn('id', $notifyUserIds)->get();
 
-        foreach ($newlyAssignedUsers as $user) {
+        foreach ($usersToNotify as $user) {
             $this->activity->logAssignedUser($estimate, $user, $role, $currentUser);
 
             $user->notifyNow(new \App\Notifications\EstimateAssigned($estimate, $role, $currentUser));
+        }
+
+        // Log self-assignment without notification
+        if (in_array($currentUserId, $newUserIds)) {
+            $this->activity->logAssignedUser($estimate, $currentUser, $role, $currentUser);
         }
 
         $estimate->load('assignedUsers');

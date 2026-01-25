@@ -606,6 +606,8 @@ export default function Show({ auth, estimate: initialEstimate, isAdmin, tags: i
                             onClose={() => setIsAssignUsersModalOpen(false)}
                             onAssign={handleAssignUsers}
                             users={usersData}
+                            assignedUsers={estimate.assignedUsers}
+                            currentUserId={auth.user.id}
                             selectedUsers={selectedUsersToAssign}
                             setSelectedUsers={setSelectedUsersToAssign}
                         />
@@ -1768,7 +1770,7 @@ function ImportRowsModal({ estimate, sourceEstimate, isOpen, onClose, onImport, 
     );
 }
 
-function AssignUsersModal({ isOpen, onClose, onAssign, users, selectedUsers, setSelectedUsers }) {
+function AssignUsersModal({ isOpen, onClose, onAssign, users, assignedUsers, currentUserId, selectedUsers, setSelectedUsers }) {
     const handleToggleUser = (userId) => {
         setSelectedUsers(prev => {
             if (prev.includes(userId)) {
@@ -1778,6 +1780,12 @@ function AssignUsersModal({ isOpen, onClose, onAssign, users, selectedUsers, set
             }
         });
     };
+
+    const assignedUserIds = assignedUsers?.map(u => u.id) || [];
+
+    const availableUsers = users?.filter(user => 
+        !assignedUserIds.includes(user.id) && user.id !== currentUserId
+    ) || [];
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
@@ -1789,7 +1797,7 @@ function AssignUsersModal({ isOpen, onClose, onAssign, users, selectedUsers, set
                     </DialogDescription>
                 </DialogHeader>
                 <div className="flex-1 overflow-y-auto py-4 space-y-2">
-                    {users?.map(user => (
+                    {availableUsers.map(user => (
                         <div
                             key={user.id}
                             className={`flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
@@ -1811,9 +1819,9 @@ function AssignUsersModal({ isOpen, onClose, onAssign, users, selectedUsers, set
                             </div>
                         </div>
                     ))}
-                    {(!users || users.length === 0) && (
+                    {availableUsers.length === 0 && (
                         <div className="text-center py-8 text-muted-foreground text-sm">
-                            No users available to assign.
+                            No additional users available to assign.
                         </div>
                     )}
                 </div>

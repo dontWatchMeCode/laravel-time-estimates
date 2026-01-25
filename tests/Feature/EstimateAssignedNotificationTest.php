@@ -163,4 +163,48 @@ class EstimateAssignedNotificationTest extends TestCase
         // Existing user should NOT receive duplicate notification
         Notification::assertNotSentTo($existingAssignee, EstimateAssigned::class);
     }
+
+    public function test_user_assigning_themselves_does_not_receive_notification()
+    {
+        Notification::fake();
+
+        $user = User::factory()->create(['role' => 'admin']);
+        $otherUser = User::factory()->create();
+        $estimate = Estimate::factory()->create(['user_id' => $user->id]);
+
+        $this->actingAs($user)->post(route('estimates.assign', $estimate), [
+            'user_ids' => [$user->id, $otherUser->id],
+            'role' => 'assigned',
+        ]);
+
+        // Other user should receive notification
+        Notification::assertSentTo($otherUser, EstimateAssigned::class);
+
+        // User who assigned themselves should NOT receive notification
+        Notification::assertNotSentTo($user, EstimateAssigned::class);
+    }
+
+    public function test_only_other_users_receive_notification_when_user_includes_themselves()
+    {
+        Notification::fake();
+
+        $assigner = User::factory()->create(['role' => 'admin']);
+        $user1 = User::factory()->create();
+        $user2 = User::factory()->create();
+        $user3 = User::factory()->create();
+        $estimate = Estimate::factory()->create(['user_id' => $assigner->id]);
+
+        $this->actingAs($assigner)->post(route('estimates.assign', $estimate), [
+            'user_ids' => [$assigner->id, $user1->id, $user2->id, $user3->id],
+            'role' => 'reviewer',
+        ]);
+
+        // Other users should receive notification
+        Notification::assertSentTo($user1, EstimateAssigned::class);
+        Notification::assertSentTo($user2, EstimateAssigned::class);
+        Notification::assertSentTo($user3, EstimateAssigned::class);
+
+        // Assigner who included themselves should NOT receive notification
+        Notification::assertNotSentTo($assigner, EstimateAssigned::class);
+    }
 }
