@@ -14,6 +14,7 @@
 
 ## Next Tasks
 
+- [ ] Configure mail in ddev to use mailpit
 - [ ] Add new features as needed
 
 ## Completed Tasks
