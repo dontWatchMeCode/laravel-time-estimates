@@ -99,4 +99,13 @@ class UserController extends Controller
                 ->get(),
         ]);
     }
+
+    public function sendPasswordReset(User $user): RedirectResponse
+    {
+        $this->authorize('sendMail', User::class);
+
+        $status = \Illuminate\Support\Facades\Password::sendResetLink(['email' => $user->email]);
+
+        return back()->with('status', __('passwords.sent'));
+    }
 }

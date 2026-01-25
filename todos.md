@@ -9,13 +9,9 @@
 - [x] Implement optimistic updates for task add, delete, and reorder operations
 - [x] Fix task ordering mismatch between optimistic updates and backend
 - [x] Limit Team Activity display to latest 5 items with show more button
+- [x] Add password reset link button for admins in user list
 
 ## Priority Tasks
-
-- [ ] Add password reset link button for admins in user list
-    - Add button similar to delete button for sending password reset link to users
-    - Include tooltip on button explaining its purpose
-    - Implement backend endpoint for sending password reset email
 
 - [ ] Add user edit modal for admins
     - Create modal for editing user settings (name, email, Email Notifications)

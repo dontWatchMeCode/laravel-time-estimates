@@ -31,7 +31,7 @@ import {
 } from '@/components/ui/select';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useState, useCallback } from 'react';
-import { Trash2, UserPlus, Shield, Users, UserCheck } from 'lucide-react';
+import { Trash2, UserPlus, Shield, Users, UserCheck, KeyRound } from 'lucide-react';
 import ConfirmModal from '@/Components/ConfirmModal';
 
 export default function Index({ auth, users }) {
@@ -88,6 +88,10 @@ export default function Index({ auth, users }) {
 
     const impersonateUser = (user) => {
         router.post(route('admin.impersonate.start', user.id));
+    };
+
+    const sendPasswordReset = (user) => {
+        router.post(route('admin.users.send-password-reset', user.id));
     };
 
     const getRoleBadgeVariant = (role) => {
@@ -323,6 +327,32 @@ export default function Index({ auth, users }) {
                                                                     : user.email === auth.user.email
                                                                       ? 'Cannot impersonate yourself'
                                                                       : 'Impersonate user'}
+                                                            </p>
+                                                        </TooltipContent>
+                                                    </Tooltip>
+                                                    <Tooltip>
+                                                        <TooltipTrigger asChild>
+                                                            <span className="inline-flex">
+                                                                <Button
+                                                                    variant="ghost"
+                                                                    size="sm"
+                                                                    onClick={() =>
+                                                                        sendPasswordReset(user)
+                                                                    }
+                                                                    disabled={
+                                                                        user.email ===
+                                                                        auth.user.email
+                                                                    }
+                                                                >
+                                                                    <KeyRound className="h-4 w-4" />
+                                                                </Button>
+                                                            </span>
+                                                        </TooltipTrigger>
+                                                        <TooltipContent>
+                                                            <p>
+                                                                {user.email === auth.user.email
+                                                                    ? 'Cannot send reset link to yourself'
+                                                                    : 'Send password reset email'}
                                                             </p>
                                                         </TooltipContent>
                                                     </Tooltip>
