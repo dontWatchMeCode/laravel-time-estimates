@@ -9,21 +9,21 @@ class ProjectTypePolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->isAdmin();
+        return $user->isAdminOrManager();
     }
 
     public function create(User $user): bool
     {
-        return $user->isAdmin();
+        return $user->isAdminOrManager();
     }
 
     public function update(User $user, ProjectType $projectType): bool
     {
-        return $user->isAdmin();
+        return $user->isAdminOrManager();
     }
 
     public function delete(User $user, ProjectType $projectType): bool
     {
-        return $user->isAdmin();
+        return $user->isAdminOrManager();
     }
 }

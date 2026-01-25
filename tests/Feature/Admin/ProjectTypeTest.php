@@ -29,13 +29,13 @@ class ProjectTypeTest extends TestCase
         $response->assertStatus(403);
     }
 
-    public function test_manager_cannot_view_project_types_page(): void
+    public function test_manager_can_view_project_types_page(): void
     {
         $manager = User::factory()->create(['role' => 'manager']);
 
         $response = $this->actingAs($manager)->get(route('admin.project-types.index'));
 
-        $response->assertStatus(403);
+        $response->assertStatus(200);
     }
 
     public function test_admin_can_create_project_type(): void
@@ -49,7 +49,20 @@ class ProjectTypeTest extends TestCase
         $response->assertRedirect();
         $this->assertDatabaseHas('project_types', [
             'name' => 'New Project Type',
-            'slug' => 'new-project-type',
+        ]);
+    }
+
+    public function test_manager_can_create_project_type(): void
+    {
+        $manager = User::factory()->create(['role' => 'manager']);
+
+        $response = $this->actingAs($manager)->post(route('admin.project-types.store'), [
+            'name' => 'New Project Type',
+        ]);
+
+        $response->assertRedirect();
+        $this->assertDatabaseHas('project_types', [
+            'name' => 'New Project Type',
         ]);
     }
 
@@ -89,7 +102,22 @@ class ProjectTypeTest extends TestCase
         $this->assertDatabaseHas('project_types', [
             'id' => $projectType->id,
             'name' => 'Updated Name',
-            'slug' => 'updated-name',
+        ]);
+    }
+
+    public function test_manager_can_update_project_type(): void
+    {
+        $manager = User::factory()->create(['role' => 'manager']);
+        $projectType = ProjectType::factory()->create(['name' => 'Old Name']);
+
+        $response = $this->actingAs($manager)->patch(route('admin.project-types.update', $projectType), [
+            'name' => 'Updated Name',
+        ]);
+
+        $response->assertRedirect();
+        $this->assertDatabaseHas('project_types', [
+            'id' => $projectType->id,
+            'name' => 'Updated Name',
         ]);
     }
 
@@ -99,6 +127,19 @@ class ProjectTypeTest extends TestCase
         $projectType = ProjectType::factory()->create();
 
         $response = $this->actingAs($admin)->delete(route('admin.project-types.destroy', $projectType));
+
+        $response->assertRedirect();
+        $this->assertDatabaseMissing('project_types', [
+            'id' => $projectType->id,
+        ]);
+    }
+
+    public function test_manager_can_delete_project_type(): void
+    {
+        $manager = User::factory()->create(['role' => 'manager']);
+        $projectType = ProjectType::factory()->create();
+
+        $response = $this->actingAs($manager)->delete(route('admin.project-types.destroy', $projectType));
 
         $response->assertRedirect();
         $this->assertDatabaseMissing('project_types', [

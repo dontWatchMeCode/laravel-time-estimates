@@ -29,7 +29,6 @@ class ProjectTypeFactory extends Factory
 
         return [
             'name' => $name,
-            'slug' => \Illuminate\Support\Str::slug($name),
         ];
     }
 }

@@ -150,7 +150,6 @@ export default function Index({ auth, projectTypes }) {
                             <TableHeader>
                                 <TableRow>
                                     <TableHead>Name</TableHead>
-                                    <TableHead>Slug</TableHead>
                                     <TableHead>Estimates</TableHead>
                                     <TableHead className="text-right">Actions</TableHead>
                                 </TableRow>
@@ -159,9 +158,14 @@ export default function Index({ auth, projectTypes }) {
                                 {projectTypes.map((type) => (
                                     <TableRow key={type.id}>
                                         <TableCell className="font-medium text-foreground">
-                                            {type.name}
+                                            <button
+                                                type="button"
+                                                onClick={() => openEdit(type)}
+                                                className="text-primary hover:text-primary/80 transition-colors"
+                                            >
+                                                {type.name}
+                                            </button>
                                         </TableCell>
-                                        <TableCell className="text-muted-foreground">{type.slug}</TableCell>
                                         <TableCell>
                                             <span
                                                 className={`px-2 py-1 rounded-full text-xs font-medium ${

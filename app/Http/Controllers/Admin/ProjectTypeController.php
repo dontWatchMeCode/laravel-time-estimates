@@ -30,7 +30,6 @@ class ProjectTypeController extends Controller
 
         ProjectType::create([
             'name' => $request->name,
-            'slug' => \Illuminate\Support\Str::slug($request->name),
         ]);
 
         return back();
@@ -46,7 +45,6 @@ class ProjectTypeController extends Controller
 
         $projectType->update([
             'name' => $request->name,
-            'slug' => \Illuminate\Support\Str::slug($request->name),
         ]);
 
         return back();

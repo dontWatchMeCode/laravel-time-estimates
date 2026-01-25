@@ -2,25 +2,18 @@
 
 ## Priority Tasks
 
-- Project Types improvements
-  - Remove slug column (not used - only displayed in admin UI, not used for routing or API)
-  - Allow managers to access Project Types page (currently admin-only)
-  - Make project type name clickable to open the "Update the project type name" modal
+(none)
 
 ## Completed
 
-- Impersonation Feature - Allow admins to impersonate users
-  - Impersonate button in user management (admin only)
-  - Visual indicator (red "Impersonating" badge) when active
-  - "Exit Impersonation" replaces logout during impersonation
-  - Session-based with database tracking via `impersonated_by` column
-  - Disabled users cannot be impersonated (policy + UI enforcement)
-  - Tooltip explains impersonation button state
-  - Full test coverage (14 tests)
+- Project Types improvements
+  - Removed slug column from database, model, factory, and UI
+  - Managers can now access Project Types page (policy updated to use `isAdminOrManager()`)
+  - Project type name is now clickable to open the edit modal
 
 ## Testing Status
 
-231 tests passing
+234 tests passing
 
 ## Tech Decisions
 
