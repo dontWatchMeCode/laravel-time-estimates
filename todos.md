@@ -22,3 +22,14 @@
 - [ ] Fix focus border cut off on first checkbox in similar project import modal
     - Focus border on first checkbox is clipped on left side by parent container
     - Need to adjust parent container padding or overflow properties
+
+- [ ] Add password reset link button for admins in user list
+    - Add button similar to delete button for sending password reset link to users
+    - Include tooltip on the button explaining its purpose
+    - Implement backend endpoint for sending password reset email
+
+- [ ] Add user edit modal for admins
+    - Create modal for editing user settings (name, email, Email Notifications)
+    - Add edit button to user list for admins
+    - Implement backend endpoint for updating user information
+    - Include form validation for user fields
