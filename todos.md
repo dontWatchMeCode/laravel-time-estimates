@@ -24,3 +24,7 @@
     - `handleDelete`: Removes row optimistically, rolls back on error
     - `handleReorder`: Reorders rows optimistically, rolls back on error
     - All operations invalidate cache on success to sync with server
+
+- [ ] Limit Team Activity display to latest 5 items with show more button
+    - Modify Team Activity component to only show latest 5 activity entries
+    - Add "Show More" button to display additional activity entries when clicked
