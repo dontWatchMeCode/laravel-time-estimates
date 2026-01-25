@@ -2,7 +2,7 @@
 
 ## Needs Manual Review/Testing
 
-- Add user edit modal for admins (edit name, email, role, notifications)
+- Add idle detection feature to sync/pulling logic (slow to 1-min polling after 30s idle, instant update on mouse movement)
 
 ## Completed
 
