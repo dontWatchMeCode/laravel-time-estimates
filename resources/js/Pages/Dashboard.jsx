@@ -234,6 +234,26 @@ export default function Dashboard({ recentlyEdited, assignedEstimates, teamActiv
                             </div>
                         )}
 
+                        {!hasRecentlyEdited && !hasAssignedEstimates && hasTeamActivities && (
+                            <div className="overflow-hidden border border-border bg-card shadow-sm sm:rounded-lg">
+                                <div className="p-12 text-center">
+                                    <h3 className="mb-2 text-lg font-semibold text-foreground">
+                                        Welcome to your dashboard
+                                    </h3>
+                                    <p className="text-muted-foreground">
+                                        Get started by creating your first estimate or asking your
+                                        team to assign you to one.
+                                    </p>
+                                    <Link
+                                        href={route('estimates.index')}
+                                        className="mt-4 inline-block rounded-md bg-primary px-4 py-2 text-primary-foreground transition-colors hover:bg-primary/90"
+                                    >
+                                        View Estimates
+                                    </Link>
+                                </div>
+                            </div>
+                        )}
+
                         {hasTeamActivities && (
                             <div className="overflow-hidden border border-border bg-card shadow-sm sm:rounded-lg">
                                 <div className="border-b border-border p-6">
@@ -306,7 +326,7 @@ export default function Dashboard({ recentlyEdited, assignedEstimates, teamActiv
                             </div>
                         )}
 
-                        {!hasRecentlyEdited && !hasAssignedEstimates && (
+                        {!hasRecentlyEdited && !hasAssignedEstimates && !hasTeamActivities && (
                             <div className="overflow-hidden border border-border bg-card shadow-sm sm:rounded-lg">
                                 <div className="p-12 text-center">
                                     <h3 className="mb-2 text-lg font-semibold text-foreground">

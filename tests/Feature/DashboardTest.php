@@ -101,4 +101,29 @@ class DashboardTest extends TestCase
 
         $response->assertRedirect('/login');
     }
+
+    public function test_dashboard_receives_required_data()
+    {
+        $user = User::factory()->create();
+        $estimate = Estimate::factory()->create();
+        $row = EstimateRow::factory()->create(['estimate_id' => $estimate->id]);
+        EstimateInput::factory()->create([
+            'estimate_row_id' => $row->id,
+            'user_id' => $user->id,
+        ]);
+
+        Activity::factory()->create([
+            'subject_type' => Estimate::class,
+            'subject_id' => $estimate->id,
+        ]);
+
+        $response = $this->actingAs($user)->get('/dashboard');
+
+        $response->assertStatus(200);
+        $response->assertInertia(fn ($page) => $page
+            ->has('recentlyEdited')
+            ->has('assignedEstimates')
+            ->has('teamActivities')
+        );
+    }
 }

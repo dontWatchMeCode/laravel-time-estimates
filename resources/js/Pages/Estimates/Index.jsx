@@ -153,29 +153,31 @@ export default function Index({ auth, estimates, projectTypes, tags, isAdmin, fi
                                                     </SelectContent>
                                                 </Select>
                                             </div>
-                                            <div className="grid gap-2">
-                                                <Label>Project Type</Label>
-                                                <Select
-                                                    value={data.project_type_id}
-                                                    onValueChange={(val) =>
-                                                        setData('project_type_id', val)
-                                                    }
-                                                >
-                                                    <SelectTrigger>
-                                                        <SelectValue placeholder="Select type..." />
-                                                    </SelectTrigger>
-                                                    <SelectContent>
-                                                        {projectTypes?.map((type) => (
-                                                            <SelectItem
-                                                                key={type.id}
-                                                                value={String(type.id)}
-                                                            >
-                                                                {type.name}
-                                                            </SelectItem>
-                                                        ))}
-                                                    </SelectContent>
-                                                </Select>
-                                            </div>
+                                            {projectTypes && projectTypes.length > 0 && (
+                                                <div className="grid gap-2">
+                                                    <Label>Project Type</Label>
+                                                    <Select
+                                                        value={data.project_type_id}
+                                                        onValueChange={(val) =>
+                                                            setData('project_type_id', val)
+                                                        }
+                                                    >
+                                                        <SelectTrigger>
+                                                            <SelectValue placeholder="Select type..." />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            {projectTypes.map((type) => (
+                                                                <SelectItem
+                                                                    key={type.id}
+                                                                    value={String(type.id)}
+                                                                >
+                                                                    {type.name}
+                                                                </SelectItem>
+                                                            ))}
+                                                        </SelectContent>
+                                                    </Select>
+                                                </div>
+                                            )}
                                         </div>
                                     </div>
                                     <DialogFooter>
@@ -231,48 +233,50 @@ export default function Index({ auth, estimates, projectTypes, tags, isAdmin, fi
                             )}
                         </div>
                     )}
-                    <div className="flex items-center gap-2">
-                        <span className="text-sm text-muted-foreground">Project:</span>
-                        <Select
-                            value={filters?.project_type_id}
-                            onValueChange={(val) => {
-                                const newFilters = { ...filters };
-                                if (val) {
-                                    newFilters.project_type_id = val;
-                                } else {
-                                    delete newFilters.project_type_id;
-                                }
-                                router.get(route('estimates.index'), newFilters, {
-                                    preserveState: true,
-                                });
-                            }}
-                        >
-                            <SelectTrigger className="w-[200px]">
-                                <SelectValue placeholder="All types..." />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {projectTypes?.map((type) => (
-                                    <SelectItem key={type.id} value={String(type.id)}>
-                                        {type.name}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                        {filters?.project_type_id && (
-                            <button
-                                onClick={() => {
+                    {projectTypes && projectTypes.length > 0 && (
+                        <div className="flex items-center gap-2">
+                            <span className="text-sm text-muted-foreground">Project:</span>
+                            <Select
+                                value={filters?.project_type_id}
+                                onValueChange={(val) => {
                                     const newFilters = { ...filters };
-                                    delete newFilters.project_type_id;
+                                    if (val) {
+                                        newFilters.project_type_id = val;
+                                    } else {
+                                        delete newFilters.project_type_id;
+                                    }
                                     router.get(route('estimates.index'), newFilters, {
                                         preserveState: true,
                                     });
                                 }}
-                                className="text-muted-foreground transition-colors hover:text-foreground"
                             >
-                                <X className="h-4 w-4" />
-                            </button>
-                        )}
-                    </div>
+                                <SelectTrigger className="w-[200px]">
+                                    <SelectValue placeholder="All types..." />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {projectTypes.map((type) => (
+                                        <SelectItem key={type.id} value={String(type.id)}>
+                                            {type.name}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                            {filters?.project_type_id && (
+                                <button
+                                    onClick={() => {
+                                        const newFilters = { ...filters };
+                                        delete newFilters.project_type_id;
+                                        router.get(route('estimates.index'), newFilters, {
+                                            preserveState: true,
+                                        });
+                                    }}
+                                    className="text-muted-foreground transition-colors hover:text-foreground"
+                                >
+                                    <X className="h-4 w-4" />
+                                </button>
+                            )}
+                        </div>
+                    )}
                     <div className="flex items-center gap-2">
                         <span className="text-sm text-muted-foreground">View:</span>
                         <button

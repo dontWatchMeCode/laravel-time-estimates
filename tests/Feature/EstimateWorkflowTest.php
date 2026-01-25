@@ -1213,4 +1213,32 @@ class EstimateWorkflowTest extends TestCase
             ->where('estimates.0.total_hours', 10)
         );
     }
+
+    public function test_estimates_index_loads_empty_project_types_array_when_none_exist()
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->get('/estimates');
+
+        $response->assertOk();
+        $response->assertInertia(fn ($page) => $page
+            ->has('projectTypes')
+            ->where('projectTypes', fn ($types) => count($types) === 0)
+        );
+    }
+
+    public function test_estimates_index_loads_project_types_when_they_exist()
+    {
+        $user = User::factory()->create();
+        $type1 = \App\Models\ProjectType::factory()->create(['name' => 'Website']);
+        $type2 = \App\Models\ProjectType::factory()->create(['name' => 'Mobile']);
+
+        $response = $this->actingAs($user)->get('/estimates');
+
+        $response->assertOk();
+        $response->assertInertia(fn ($page) => $page
+            ->has('projectTypes')
+            ->where('projectTypes', fn ($types) => count($types) === 2)
+        );
+    }
 }
