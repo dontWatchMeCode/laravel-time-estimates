@@ -35,7 +35,7 @@ STRICT RULES:
 - Do NOT create new files (except updating todos.md)
 - Keep the existing structure of todos.md
 - Be concise and clear in task descriptions
-- Mark new tasks with '- [ ]' to indicate they are pending
+- Mark new tasks with '- [ ]' to indicate they are pending (MANDATORY - the workflow script will break without this)
 - Mark completed tasks with '- [x]' to indicate they are done
 - DO NOT delete tasks under '## Needs Manual Review/Testing' - preserve this section with one-line descriptions
 
