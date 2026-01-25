@@ -9,17 +9,9 @@ cd "$SCRIPT_DIR/.." || exit 1
 echo "Planning mode - updating todos.md"
 echo "Current directory: $(pwd)"
 echo ""
-echo "Enter your planning request (press Enter twice to submit):"
-echo ""
 
-# Read multi-line input
-INPUT=""
-while IFS= read -r line; do
-    if [[ -z "$line" ]]; then
-        break
-    fi
-    INPUT+="$line"$'\n'
-done
+# Read a single line of input
+read -p "Enter your planning request: " INPUT
 
 if [[ -z "$INPUT" ]]; then
     echo "No input provided. Exiting."
@@ -40,7 +32,7 @@ STRICT RULES:
 USER REQUEST:
 $INPUT
 
-After updating todos.md, commit the changes with a descriptive commit message starting with 'docs: '
+After updating todos.md, commit the changes with a descriptive message starting with 'docs: '
 "
 
 echo ""
