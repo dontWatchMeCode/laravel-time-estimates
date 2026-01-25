@@ -6,19 +6,14 @@ import { Switch } from '@/components/ui/switch';
 import { Transition } from '@headlessui/react';
 import { Link, useForm, usePage } from '@inertiajs/react';
 
-export default function UpdateProfileInformation({
-    mustVerifyEmail,
-    status,
-    className = '',
-}) {
+export default function UpdateProfileInformation({ mustVerifyEmail, status, className = '' }) {
     const user = usePage().props.auth.user;
 
-    const { data, setData, patch, errors, processing, recentlySuccessful } =
-        useForm({
-            name: user.name,
-            email: user.email,
-            email_notifications_enabled: user.email_notifications_enabled ?? true,
-        });
+    const { data, setData, patch, errors, processing, recentlySuccessful } = useForm({
+        name: user.name,
+        email: user.email,
+        email_notifications_enabled: user.email_notifications_enabled ?? true,
+    });
 
     const submit = (e) => {
         e.preventDefault();
@@ -29,9 +24,7 @@ export default function UpdateProfileInformation({
     return (
         <section className={className}>
             <header>
-                <h2 className="text-lg font-medium text-foreground">
-                    Profile Information
-                </h2>
+                <h2 className="text-lg font-medium text-foreground">Profile Information</h2>
 
                 <p className="mt-1 text-sm text-muted-foreground">
                     Update your account's profile information and email address.
@@ -73,7 +66,10 @@ export default function UpdateProfileInformation({
 
                 <div className="flex items-center justify-between">
                     <div>
-                        <InputLabel htmlFor="email_notifications_enabled" value="Email Notifications" />
+                        <InputLabel
+                            htmlFor="email_notifications_enabled"
+                            value="Email Notifications"
+                        />
                         <p className="mt-1 text-sm text-muted-foreground">
                             Receive email notifications for estimate assignments and updates
                         </p>
@@ -82,7 +78,9 @@ export default function UpdateProfileInformation({
                         id="email_notifications_enabled"
                         name="email_notifications_enabled"
                         checked={data.email_notifications_enabled}
-                        onCheckedChange={(checked) => setData('email_notifications_enabled', checked)}
+                        onCheckedChange={(checked) =>
+                            setData('email_notifications_enabled', checked)
+                        }
                     />
                     <InputError className="mt-2" message={errors.email_notifications_enabled} />
                 </div>
@@ -103,8 +101,7 @@ export default function UpdateProfileInformation({
 
                         {status === 'verification-link-sent' && (
                             <div className="mt-2 text-sm font-medium text-green-600">
-                                A new verification link has been sent to your
-                                email address.
+                                A new verification link has been sent to your email address.
                             </div>
                         )}
                     </div>
@@ -120,9 +117,7 @@ export default function UpdateProfileInformation({
                         leave="transition ease-in-out"
                         leaveTo="opacity-0"
                     >
-                        <p className="text-sm text-muted-foreground">
-                            Saved.
-                        </p>
+                        <p className="text-sm text-muted-foreground">Saved.</p>
                     </Transition>
                 </div>
             </form>

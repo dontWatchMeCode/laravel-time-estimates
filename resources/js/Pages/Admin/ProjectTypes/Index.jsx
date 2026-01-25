@@ -29,7 +29,12 @@ export default function Index({ auth, projectTypes }) {
     const [open, setOpen] = useState(false);
     const [editingType, setEditingType] = useState(null);
     const [alertModal, setAlertModal] = useState({ show: false, title: '', message: '' });
-    const [confirmModal, setConfirmModal] = useState({ show: false, title: '', message: '', onConfirm: null });
+    const [confirmModal, setConfirmModal] = useState({
+        show: false,
+        title: '',
+        message: '',
+        onConfirm: null,
+    });
     const { data, setData, post, processing, errors, reset } = useForm({
         name: '',
     });
@@ -45,15 +50,19 @@ export default function Index({ auth, projectTypes }) {
     const submit = (e) => {
         e.preventDefault();
         if (editingType) {
-            router.patch(route('admin.project-types.update', editingType.id), {
-                name: data.name,
-            }, {
-                onSuccess: () => {
-                    setOpen(false);
-                    setEditingType(null);
-                    reset();
+            router.patch(
+                route('admin.project-types.update', editingType.id),
+                {
+                    name: data.name,
                 },
-            });
+                {
+                    onSuccess: () => {
+                        setOpen(false);
+                        setEditingType(null);
+                        reset();
+                    },
+                }
+            );
         } else {
             post(route('admin.project-types.store'), {
                 onSuccess: () => {
@@ -72,7 +81,10 @@ export default function Index({ auth, projectTypes }) {
 
     const deleteType = (type) => {
         if (type.estimates_count > 0) {
-            showAlert('Cannot Delete', `Cannot delete "${type.name}" because it is used by ${type.estimates_count} estimate(s).`);
+            showAlert(
+                'Cannot Delete',
+                `Cannot delete "${type.name}" because it is used by ${type.estimates_count} estimate(s).`
+            );
             return;
         }
         showConfirm(
@@ -95,7 +107,7 @@ export default function Index({ auth, projectTypes }) {
     return (
         <AuthenticatedLayout
             header={
-                <div className="flex justify-between items-center">
+                <div className="flex items-center justify-between">
                     <h2 className="text-xl font-semibold leading-tight text-foreground">
                         Project Types
                     </h2>
@@ -110,7 +122,9 @@ export default function Index({ auth, projectTypes }) {
                             <form onSubmit={submit}>
                                 <DialogHeader>
                                     <DialogTitle>
-                                        {editingType ? 'Edit Project Type' : 'Create New Project Type'}
+                                        {editingType
+                                            ? 'Edit Project Type'
+                                            : 'Create New Project Type'}
                                     </DialogTitle>
                                     <DialogDescription>
                                         {editingType
@@ -127,7 +141,11 @@ export default function Index({ auth, projectTypes }) {
                                             onChange={(e) => setData('name', e.target.value)}
                                             required
                                         />
-                                        {errors.name && <div className="text-destructive text-xs">{errors.name}</div>}
+                                        {errors.name && (
+                                            <div className="text-xs text-destructive">
+                                                {errors.name}
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
                                 <DialogFooter>
@@ -145,7 +163,7 @@ export default function Index({ auth, projectTypes }) {
 
             <div className="py-12">
                 <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
-                    <div className="bg-card overflow-hidden shadow-sm sm:rounded-lg p-6 border border-border">
+                    <div className="overflow-hidden border border-border bg-card p-6 shadow-sm sm:rounded-lg">
                         <Table>
                             <TableHeader>
                                 <TableRow>
@@ -161,14 +179,14 @@ export default function Index({ auth, projectTypes }) {
                                             <button
                                                 type="button"
                                                 onClick={() => openEdit(type)}
-                                                className="text-primary hover:text-primary/80 transition-colors"
+                                                className="text-primary transition-colors hover:text-primary/80"
                                             >
                                                 {type.name}
                                             </button>
                                         </TableCell>
                                         <TableCell>
                                             <span
-                                                className={`px-2 py-1 rounded-full text-xs font-medium ${
+                                                className={`rounded-full px-2 py-1 text-xs font-medium ${
                                                     type.estimates_count > 0
                                                         ? 'bg-primary text-primary-foreground'
                                                         : 'bg-secondary text-secondary-foreground'

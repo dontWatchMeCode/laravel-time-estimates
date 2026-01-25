@@ -15,32 +15,33 @@ import { useState, useCallback } from 'react';
 import ConfirmModal from '@/Components/ConfirmModal';
 
 export default function Archived({ auth, estimates }) {
-    const [confirmModal, setConfirmModal] = useState({ show: false, title: '', message: '', onConfirm: null });
+    const [confirmModal, setConfirmModal] = useState({
+        show: false,
+        title: '',
+        message: '',
+        onConfirm: null,
+    });
 
     const showConfirm = useCallback((title, message, onConfirm) => {
         setConfirmModal({ show: true, title, message, onConfirm });
     }, []);
 
     const restoreEstimate = (estimate) => {
-        showConfirm(
-            'Restore Estimate',
-            `Restore ${estimate.title}?`,
-            () => {
-                router.post(route('estimates.restore', estimate.id));
-            }
-        );
+        showConfirm('Restore Estimate', `Restore ${estimate.title}?`, () => {
+            router.post(route('estimates.restore', estimate.id));
+        });
     };
 
     return (
         <AuthenticatedLayout
             header={
-                <div className="flex justify-between items-center">
+                <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4">
-                        <Link 
+                        <Link
                             href={route('estimates.index')}
-                            className="p-2 hover:bg-secondary rounded-full transition-colors"
+                            className="rounded-full p-2 transition-colors hover:bg-secondary"
                         >
-                            <ArrowLeft className="w-5 h-5" />
+                            <ArrowLeft className="h-5 w-5" />
                         </Link>
                         <h2 className="text-xl font-semibold leading-tight text-foreground">
                             Archived Estimates
@@ -53,7 +54,7 @@ export default function Archived({ auth, estimates }) {
 
             <div className="py-12">
                 <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
-                    <div className="bg-card overflow-hidden shadow-sm sm:rounded-lg p-6 border border-border">
+                    <div className="overflow-hidden border border-border bg-card p-6 shadow-sm sm:rounded-lg">
                         <Table>
                             <TableHeader>
                                 <TableRow>
@@ -68,7 +69,10 @@ export default function Archived({ auth, estimates }) {
                             <TableBody>
                                 {estimates.length === 0 ? (
                                     <TableRow>
-                                        <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                                        <TableCell
+                                            colSpan={6}
+                                            className="py-8 text-center text-muted-foreground"
+                                        >
                                             No archived estimates found.
                                         </TableCell>
                                     </TableRow>
@@ -78,8 +82,12 @@ export default function Archived({ auth, estimates }) {
                                             <TableCell className="font-medium text-foreground">
                                                 {estimate.title}
                                             </TableCell>
-                                            <TableCell className="text-muted-foreground">{estimate.client_name}</TableCell>
-                                            <TableCell className="text-muted-foreground">{estimate.user.name}</TableCell>
+                                            <TableCell className="text-muted-foreground">
+                                                {estimate.client_name}
+                                            </TableCell>
+                                            <TableCell className="text-muted-foreground">
+                                                {estimate.user.name}
+                                            </TableCell>
                                             <TableCell>
                                                 <Badge variant="secondary">
                                                     {estimate.status.toUpperCase()}
@@ -89,13 +97,13 @@ export default function Archived({ auth, estimates }) {
                                                 {new Date(estimate.deleted_at).toLocaleDateString()}
                                             </TableCell>
                                             <TableCell className="text-right">
-                                                <Button 
-                                                    variant="outline" 
-                                                    size="sm" 
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
                                                     onClick={() => restoreEstimate(estimate)}
                                                     className="flex items-center gap-1"
                                                 >
-                                                    <RotateCcw className="w-3 h-3" />
+                                                    <RotateCcw className="h-3 w-3" />
                                                     Restore
                                                 </Button>
                                             </TableCell>

@@ -36,7 +36,12 @@ import ConfirmModal from '@/Components/ConfirmModal';
 
 export default function Index({ auth, users }) {
     const [open, setOpen] = useState(false);
-    const [confirmModal, setConfirmModal] = useState({ show: false, title: '', message: '', onConfirm: null });
+    const [confirmModal, setConfirmModal] = useState({
+        show: false,
+        title: '',
+        message: '',
+        onConfirm: null,
+    });
     const { data, setData, post, processing, errors, reset } = useForm({
         name: '',
         email: '',
@@ -76,13 +81,9 @@ export default function Index({ auth, users }) {
     };
 
     const deleteUser = (user) => {
-        showConfirm(
-            'Delete User',
-            `Are you sure you want to delete ${user.name}?`,
-            () => {
-                router.delete(route('admin.users.destroy', user.id));
-            }
-        );
+        showConfirm('Delete User', `Are you sure you want to delete ${user.name}?`, () => {
+            router.delete(route('admin.users.destroy', user.id));
+        });
     };
 
     const impersonateUser = (user) => {
@@ -103,9 +104,9 @@ export default function Index({ auth, users }) {
     const getRoleIcon = (role) => {
         switch (role) {
             case 'admin':
-                return <Shield className="h-3 w-3 mr-1" />;
+                return <Shield className="mr-1 h-3 w-3" />;
             case 'manager':
-                return <Users className="h-3 w-3 mr-1" />;
+                return <Users className="mr-1 h-3 w-3" />;
             default:
                 return null;
         }
@@ -115,130 +116,94 @@ export default function Index({ auth, users }) {
         <TooltipProvider>
             <AuthenticatedLayout
                 header={
-                    <div className="flex justify-between items-center">
+                    <div className="flex items-center justify-between">
                         <h2 className="text-xl font-semibold leading-tight text-foreground">
                             User Management
                         </h2>
                         <Dialog open={open} onOpenChange={setOpen}>
-                        <DialogTrigger asChild>
-                            <Button>
-                                <UserPlus className="mr-2 h-4 w-4" />
-                                Create User
-                            </Button>
-                        </DialogTrigger>
-                        <DialogContent>
-                            <form onSubmit={submit}>
-                                <DialogHeader>
-                                    <DialogTitle>Create New User</DialogTitle>
-                                    <DialogDescription>
-                                        Add a new team member to the system.
-                                    </DialogDescription>
-                                </DialogHeader>
-                                <div className="grid gap-4 py-4">
-                                    <div className="grid gap-2 text-left">
-                                        <Label htmlFor="name">Name</Label>
-                                        <Input
-                                            id="name"
-                                            value={data.name}
-                                            onChange={(e) => setData('name', e.target.value)}
-                                            required
-                                        />
-                                        {errors.name && <div className="text-destructive text-xs">{errors.name}</div>}
-                                    </div>
-                                    <div className="grid gap-2 text-left">
-                                        <Label htmlFor="email">Email</Label>
-                                        <Input
-                                            id="email"
-                                            type="email"
-                                            value={data.email}
-                                            onChange={(e) => setData('email', e.target.value)}
-                                            required
-                                        />
-                                        {errors.email && <div className="text-destructive text-xs">{errors.email}</div>}
-                                    </div>
-                                    <div className="grid gap-2 text-left">
-                                        <Label htmlFor="password">Password</Label>
-                                        <Input
-                                            id="password"
-                                            type="password"
-                                            value={data.password}
-                                            onChange={(e) => setData('password', e.target.value)}
-                                            required
-                                        />
-                                        {errors.password && <div className="text-destructive text-xs">{errors.password}</div>}
-                                    </div>
-                                    <div className="grid gap-2 text-left">
-                                        <Label htmlFor="password_confirmation">Confirm Password</Label>
-                                        <Input
-                                            id="password_confirmation"
-                                            type="password"
-                                            value={data.password_confirmation}
-                                            onChange={(e) => setData('password_confirmation', e.target.value)}
-                                            required
-                                        />
-                                    </div>
-                                    <div className="grid gap-2 text-left">
-                                        <Label htmlFor="role">Role</Label>
-                                        <Select value={data.role} onValueChange={(val) => setData('role', val)}>
-                                            <SelectTrigger>
-                                                <SelectValue placeholder="Select role" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                <SelectItem value="member">Member</SelectItem>
-                                                <SelectItem value="manager">Manager</SelectItem>
-                                                <SelectItem value="admin">Admin</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                        {errors.role && <div className="text-destructive text-xs">{errors.role}</div>}
-                                    </div>
-                                </div>
-                                <DialogFooter>
-                                    <Button type="submit" disabled={processing}>
-                                        Create User
-                                    </Button>
-                                </DialogFooter>
-                            </form>
-                        </DialogContent>
-                    </Dialog>
-                </div>
-            }
-        >
-            <Head title="User Management" />
-
-            <div className="py-12">
-                <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
-                    <div className="bg-card overflow-hidden shadow-sm sm:rounded-lg p-6 border border-border">
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>Name</TableHead>
-                                    <TableHead>Email</TableHead>
-                                    <TableHead>Role</TableHead>
-                                    <TableHead>Status</TableHead>
-                                    <TableHead className="text-right">Actions</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {users.map((user) => (
-                                    <TableRow key={user.id}>
-                                        <TableCell className="font-medium text-foreground">
-                                            {user.name}
-                                            {user.email === auth.user.email && (
-                                                <Badge variant="outline" className="ml-2">You</Badge>
+                            <DialogTrigger asChild>
+                                <Button>
+                                    <UserPlus className="mr-2 h-4 w-4" />
+                                    Create User
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <form onSubmit={submit}>
+                                    <DialogHeader>
+                                        <DialogTitle>Create New User</DialogTitle>
+                                        <DialogDescription>
+                                            Add a new team member to the system.
+                                        </DialogDescription>
+                                    </DialogHeader>
+                                    <div className="grid gap-4 py-4">
+                                        <div className="grid gap-2 text-left">
+                                            <Label htmlFor="name">Name</Label>
+                                            <Input
+                                                id="name"
+                                                value={data.name}
+                                                onChange={(e) => setData('name', e.target.value)}
+                                                required
+                                            />
+                                            {errors.name && (
+                                                <div className="text-xs text-destructive">
+                                                    {errors.name}
+                                                </div>
                                             )}
-                                        </TableCell>
-                                        <TableCell className="text-muted-foreground">{user.email}</TableCell>
-                                        <TableCell>
+                                        </div>
+                                        <div className="grid gap-2 text-left">
+                                            <Label htmlFor="email">Email</Label>
+                                            <Input
+                                                id="email"
+                                                type="email"
+                                                value={data.email}
+                                                onChange={(e) => setData('email', e.target.value)}
+                                                required
+                                            />
+                                            {errors.email && (
+                                                <div className="text-xs text-destructive">
+                                                    {errors.email}
+                                                </div>
+                                            )}
+                                        </div>
+                                        <div className="grid gap-2 text-left">
+                                            <Label htmlFor="password">Password</Label>
+                                            <Input
+                                                id="password"
+                                                type="password"
+                                                value={data.password}
+                                                onChange={(e) =>
+                                                    setData('password', e.target.value)
+                                                }
+                                                required
+                                            />
+                                            {errors.password && (
+                                                <div className="text-xs text-destructive">
+                                                    {errors.password}
+                                                </div>
+                                            )}
+                                        </div>
+                                        <div className="grid gap-2 text-left">
+                                            <Label htmlFor="password_confirmation">
+                                                Confirm Password
+                                            </Label>
+                                            <Input
+                                                id="password_confirmation"
+                                                type="password"
+                                                value={data.password_confirmation}
+                                                onChange={(e) =>
+                                                    setData('password_confirmation', e.target.value)
+                                                }
+                                                required
+                                            />
+                                        </div>
+                                        <div className="grid gap-2 text-left">
+                                            <Label htmlFor="role">Role</Label>
                                             <Select
-                                                value={user.role}
-                                                onValueChange={(newRole) => changeRole(user, newRole)}
-                                                disabled={user.email === auth.user.email}
+                                                value={data.role}
+                                                onValueChange={(val) => setData('role', val)}
                                             >
-                                                <SelectTrigger className="w-[120px] h-8">
-                                                    <div className="flex items-center">
-                                                        {getRoleIcon(user.role)}
-                                                        <SelectValue />
-                                                    </div>
+                                                <SelectTrigger>
+                                                    <SelectValue placeholder="Select role" />
                                                 </SelectTrigger>
                                                 <SelectContent>
                                                     <SelectItem value="member">Member</SelectItem>
@@ -246,70 +211,147 @@ export default function Index({ auth, users }) {
                                                     <SelectItem value="admin">Admin</SelectItem>
                                                 </SelectContent>
                                             </Select>
-                                        </TableCell>
-                                        <TableCell>
-                                            <div className="flex items-center gap-2">
-                                                <Switch
-                                                    checked={user.is_active}
-                                                    onCheckedChange={() => toggleStatus(user)}
-                                                    disabled={user.email === auth.user.email}
-                                                />
-                                                <Badge variant={user.is_active ? 'default' : 'secondary'}>
-                                                    {user.is_active ? 'ACTIVE' : 'DEACTIVATED'}
-                                                </Badge>
-                                            </div>
-                                        </TableCell>
-                                        <TableCell className="text-right">
-                                            <div className="flex justify-end gap-2">
-                                                <Tooltip>
-                                                    <TooltipTrigger asChild>
-                                                        <span className="inline-flex">
-                                                            <Button
-                                                                variant="ghost"
-                                                                size="sm"
-                                                                onClick={() => impersonateUser(user)}
-                                                                disabled={!canImpersonate(user)}
-                                                            >
-                                                                <UserCheck className="h-4 w-4" />
-                                                            </Button>
-                                                        </span>
-                                                    </TooltipTrigger>
-                                                    <TooltipContent>
-                                                        <p>
-                                                            {!user.is_active
-                                                                ? 'Cannot impersonate deactivated user'
-                                                                : user.email === auth.user.email
-                                                                    ? 'Cannot impersonate yourself'
-                                                                    : 'Impersonate user'}
-                                                        </p>
-                                                    </TooltipContent>
-                                                </Tooltip>
-                                                <Button
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    className="text-destructive hover:text-destructive"
-                                                    onClick={() => deleteUser(user)}
+                                            {errors.role && (
+                                                <div className="text-xs text-destructive">
+                                                    {errors.role}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                    <DialogFooter>
+                                        <Button type="submit" disabled={processing}>
+                                            Create User
+                                        </Button>
+                                    </DialogFooter>
+                                </form>
+                            </DialogContent>
+                        </Dialog>
+                    </div>
+                }
+            >
+                <Head title="User Management" />
+
+                <div className="py-12">
+                    <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
+                        <div className="overflow-hidden border border-border bg-card p-6 shadow-sm sm:rounded-lg">
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Name</TableHead>
+                                        <TableHead>Email</TableHead>
+                                        <TableHead>Role</TableHead>
+                                        <TableHead>Status</TableHead>
+                                        <TableHead className="text-right">Actions</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {users.map((user) => (
+                                        <TableRow key={user.id}>
+                                            <TableCell className="font-medium text-foreground">
+                                                {user.name}
+                                                {user.email === auth.user.email && (
+                                                    <Badge variant="outline" className="ml-2">
+                                                        You
+                                                    </Badge>
+                                                )}
+                                            </TableCell>
+                                            <TableCell className="text-muted-foreground">
+                                                {user.email}
+                                            </TableCell>
+                                            <TableCell>
+                                                <Select
+                                                    value={user.role}
+                                                    onValueChange={(newRole) =>
+                                                        changeRole(user, newRole)
+                                                    }
                                                     disabled={user.email === auth.user.email}
                                                 >
-                                                    <Trash2 className="h-4 w-4" />
-                                                </Button>
-                                            </div>
-                                        </TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
+                                                    <SelectTrigger className="h-8 w-[120px]">
+                                                        <div className="flex items-center">
+                                                            {getRoleIcon(user.role)}
+                                                            <SelectValue />
+                                                        </div>
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        <SelectItem value="member">
+                                                            Member
+                                                        </SelectItem>
+                                                        <SelectItem value="manager">
+                                                            Manager
+                                                        </SelectItem>
+                                                        <SelectItem value="admin">Admin</SelectItem>
+                                                    </SelectContent>
+                                                </Select>
+                                            </TableCell>
+                                            <TableCell>
+                                                <div className="flex items-center gap-2">
+                                                    <Switch
+                                                        checked={user.is_active}
+                                                        onCheckedChange={() => toggleStatus(user)}
+                                                        disabled={user.email === auth.user.email}
+                                                    />
+                                                    <Badge
+                                                        variant={
+                                                            user.is_active ? 'default' : 'secondary'
+                                                        }
+                                                    >
+                                                        {user.is_active ? 'ACTIVE' : 'DEACTIVATED'}
+                                                    </Badge>
+                                                </div>
+                                            </TableCell>
+                                            <TableCell className="text-right">
+                                                <div className="flex justify-end gap-2">
+                                                    <Tooltip>
+                                                        <TooltipTrigger asChild>
+                                                            <span className="inline-flex">
+                                                                <Button
+                                                                    variant="ghost"
+                                                                    size="sm"
+                                                                    onClick={() =>
+                                                                        impersonateUser(user)
+                                                                    }
+                                                                    disabled={!canImpersonate(user)}
+                                                                >
+                                                                    <UserCheck className="h-4 w-4" />
+                                                                </Button>
+                                                            </span>
+                                                        </TooltipTrigger>
+                                                        <TooltipContent>
+                                                            <p>
+                                                                {!user.is_active
+                                                                    ? 'Cannot impersonate deactivated user'
+                                                                    : user.email === auth.user.email
+                                                                      ? 'Cannot impersonate yourself'
+                                                                      : 'Impersonate user'}
+                                                            </p>
+                                                        </TooltipContent>
+                                                    </Tooltip>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        className="text-destructive hover:text-destructive"
+                                                        onClick={() => deleteUser(user)}
+                                                        disabled={user.email === auth.user.email}
+                                                    >
+                                                        <Trash2 className="h-4 w-4" />
+                                                    </Button>
+                                                </div>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <ConfirmModal
-                show={confirmModal.show}
-                title={confirmModal.title}
-                message={confirmModal.message}
-                onClose={() => setConfirmModal({ ...confirmModal, show: false })}
-                onConfirm={confirmModal.onConfirm}
-            />
+                <ConfirmModal
+                    show={confirmModal.show}
+                    title={confirmModal.title}
+                    message={confirmModal.message}
+                    onClose={() => setConfirmModal({ ...confirmModal, show: false })}
+                    onConfirm={confirmModal.onConfirm}
+                />
             </AuthenticatedLayout>
         </TooltipProvider>
     );

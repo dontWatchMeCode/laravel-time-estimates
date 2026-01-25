@@ -92,9 +92,7 @@ export default function Dashboard({ recentlyEdited, assignedEstimates, teamActiv
     return (
         <AuthenticatedLayout
             header={
-                <h2 className="text-xl font-semibold leading-tight text-foreground">
-                    Dashboard
-                </h2>
+                <h2 className="text-xl font-semibold leading-tight text-foreground">Dashboard</h2>
             }
         >
             <Head title="Dashboard" />
@@ -103,12 +101,12 @@ export default function Dashboard({ recentlyEdited, assignedEstimates, teamActiv
                 <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
                     <div className="grid gap-6">
                         {hasAssignedEstimates && (
-                            <div className="overflow-hidden bg-card shadow-sm sm:rounded-lg border border-border">
-                                <div className="p-6 border-b border-border">
+                            <div className="overflow-hidden border border-border bg-card shadow-sm sm:rounded-lg">
+                                <div className="border-b border-border p-6">
                                     <h3 className="text-lg font-semibold text-foreground">
                                         Assigned to You
                                     </h3>
-                                    <p className="text-sm text-muted-foreground mt-1">
+                                    <p className="mt-1 text-sm text-muted-foreground">
                                         Estimates where you're part of the team
                                     </p>
                                 </div>
@@ -131,23 +129,36 @@ export default function Dashboard({ recentlyEdited, assignedEstimates, teamActiv
                                                     >
                                                         {estimate.title}
                                                     </Link>
-                                                    <div className="flex gap-1 mt-1">
-                                                        {estimate.tags && estimate.tags.map((tag) => (
-                                                            <Badge key={tag.id} variant="secondary" className="text-xs">
-                                                                {tag.name}
-                                                            </Badge>
-                                                        ))}
+                                                    <div className="mt-1 flex gap-1">
+                                                        {estimate.tags &&
+                                                            estimate.tags.map((tag) => (
+                                                                <Badge
+                                                                    key={tag.id}
+                                                                    variant="secondary"
+                                                                    className="text-xs"
+                                                                >
+                                                                    {tag.name}
+                                                                </Badge>
+                                                            ))}
                                                     </div>
                                                 </TableCell>
                                                 <TableCell>{estimate.user?.name}</TableCell>
                                                 <TableCell>
-                                                    <Badge variant={estimate.estimate_type === 'rough' ? 'secondary' : 'default'}>
+                                                    <Badge
+                                                        variant={
+                                                            estimate.estimate_type === 'rough'
+                                                                ? 'secondary'
+                                                                : 'default'
+                                                        }
+                                                    >
                                                         {estimate.estimate_type}
                                                     </Badge>
                                                 </TableCell>
                                                 <TableCell className="text-muted-foreground">
                                                     {estimate.pivot?.assigned_at
-                                                        ? new Date(estimate.pivot.assigned_at).toLocaleDateString()
+                                                        ? new Date(
+                                                              estimate.pivot.assigned_at
+                                                          ).toLocaleDateString()
                                                         : '-'}
                                                 </TableCell>
                                             </TableRow>
@@ -158,12 +169,12 @@ export default function Dashboard({ recentlyEdited, assignedEstimates, teamActiv
                         )}
 
                         {hasRecentlyEdited && (
-                            <div className="overflow-hidden bg-card shadow-sm sm:rounded-lg border border-border">
-                                <div className="p-6 border-b border-border">
+                            <div className="overflow-hidden border border-border bg-card shadow-sm sm:rounded-lg">
+                                <div className="border-b border-border p-6">
                                     <h3 className="text-lg font-semibold text-foreground">
                                         Recently Edited
                                     </h3>
-                                    <p className="text-sm text-muted-foreground mt-1">
+                                    <p className="mt-1 text-sm text-muted-foreground">
                                         Estimates you've recently worked on
                                     </p>
                                 </div>
@@ -186,22 +197,35 @@ export default function Dashboard({ recentlyEdited, assignedEstimates, teamActiv
                                                     >
                                                         {estimate.title}
                                                     </Link>
-                                                    <div className="flex gap-1 mt-1">
-                                                        {estimate.tags && estimate.tags.map((tag) => (
-                                                            <Badge key={tag.id} variant="secondary" className="text-xs">
-                                                                {tag.name}
-                                                            </Badge>
-                                                        ))}
+                                                    <div className="mt-1 flex gap-1">
+                                                        {estimate.tags &&
+                                                            estimate.tags.map((tag) => (
+                                                                <Badge
+                                                                    key={tag.id}
+                                                                    variant="secondary"
+                                                                    className="text-xs"
+                                                                >
+                                                                    {tag.name}
+                                                                </Badge>
+                                                            ))}
                                                     </div>
                                                 </TableCell>
                                                 <TableCell>{estimate.client_name}</TableCell>
                                                 <TableCell>
-                                                    <Badge variant={estimate.estimate_type === 'rough' ? 'secondary' : 'default'}>
+                                                    <Badge
+                                                        variant={
+                                                            estimate.estimate_type === 'rough'
+                                                                ? 'secondary'
+                                                                : 'default'
+                                                        }
+                                                    >
                                                         {estimate.estimate_type}
                                                     </Badge>
                                                 </TableCell>
                                                 <TableCell className="text-muted-foreground">
-                                                    {new Date(estimate.updated_at).toLocaleDateString()}
+                                                    {new Date(
+                                                        estimate.updated_at
+                                                    ).toLocaleDateString()}
                                                 </TableCell>
                                             </TableRow>
                                         ))}
@@ -211,37 +235,51 @@ export default function Dashboard({ recentlyEdited, assignedEstimates, teamActiv
                         )}
 
                         {hasTeamActivities && (
-                            <div className="overflow-hidden bg-card shadow-sm sm:rounded-lg border border-border">
-                                <div className="p-6 border-b border-border">
+                            <div className="overflow-hidden border border-border bg-card shadow-sm sm:rounded-lg">
+                                <div className="border-b border-border p-6">
                                     <h3 className="text-lg font-semibold text-foreground">
                                         Team Activity
                                     </h3>
-                                    <p className="text-sm text-muted-foreground mt-1">
+                                    <p className="mt-1 text-sm text-muted-foreground">
                                         Recent changes across all estimates
                                     </p>
                                 </div>
                                 <div className="divide-y divide-border">
                                     {displayActivities.map((activity) => (
-                                        <div key={activity.id} className="p-4 hover:bg-muted/50 transition-colors">
+                                        <div
+                                            key={activity.id}
+                                            className="p-4 transition-colors hover:bg-muted/50"
+                                        >
                                             <div className="flex items-start justify-between gap-4">
-                                                <div className="flex-1 min-w-0">
-                                                    <p className="text-sm text-foreground mb-1">
+                                                <div className="min-w-0 flex-1">
+                                                    <p className="mb-1 text-sm text-foreground">
                                                         {getActivityMessage(activity)}
                                                     </p>
-                                                    <div className="text-xs text-muted-foreground flex items-center gap-2">
+                                                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
                                                         <span>{getSubjectLink(activity)}</span>
                                                         <span>•</span>
-                                                        <span>{new Date(activity.created_at).toLocaleDateString()}</span>
+                                                        <span>
+                                                            {new Date(
+                                                                activity.created_at
+                                                            ).toLocaleDateString()}
+                                                        </span>
                                                         <span>•</span>
-                                                        <span>{new Date(activity.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                                        <span>
+                                                            {new Date(
+                                                                activity.created_at
+                                                            ).toLocaleTimeString([], {
+                                                                hour: '2-digit',
+                                                                minute: '2-digit',
+                                                            })}
+                                                        </span>
                                                     </div>
                                                 </div>
                                                 {activity.user && (
                                                     <div className="flex-shrink-0">
-                                                        <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-xs font-medium text-primary">
+                                                        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-xs font-medium text-primary">
                                                             {activity.user.name
                                                                 .split(' ')
-                                                                .map(n => n[0])
+                                                                .map((n) => n[0])
                                                                 .join('')
                                                                 .toUpperCase()
                                                                 .slice(0, 2)}
@@ -253,13 +291,15 @@ export default function Dashboard({ recentlyEdited, assignedEstimates, teamActiv
                                     ))}
                                 </div>
                                 {hasMoreActivities && (
-                                    <div className="p-4 border-t border-border">
+                                    <div className="border-t border-border p-4">
                                         <Button
                                             variant="outline"
                                             className="w-full"
                                             onClick={() => setIsExpanded(!isExpanded)}
                                         >
-                                            {isExpanded ? 'Show less' : `Show all (${teamActivities.length})`}
+                                            {isExpanded
+                                                ? 'Show less'
+                                                : `Show all (${teamActivities.length})`}
                                         </Button>
                                     </div>
                                 )}
@@ -267,17 +307,18 @@ export default function Dashboard({ recentlyEdited, assignedEstimates, teamActiv
                         )}
 
                         {!hasRecentlyEdited && !hasAssignedEstimates && (
-                            <div className="overflow-hidden bg-card shadow-sm sm:rounded-lg border border-border">
+                            <div className="overflow-hidden border border-border bg-card shadow-sm sm:rounded-lg">
                                 <div className="p-12 text-center">
-                                    <h3 className="text-lg font-semibold text-foreground mb-2">
+                                    <h3 className="mb-2 text-lg font-semibold text-foreground">
                                         Welcome to your dashboard
                                     </h3>
                                     <p className="text-muted-foreground">
-                                        Get started by creating your first estimate or asking your team to assign you to one.
+                                        Get started by creating your first estimate or asking your
+                                        team to assign you to one.
                                     </p>
                                     <Link
                                         href={route('estimates.index')}
-                                        className="inline-block mt-4 px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition-colors"
+                                        className="mt-4 inline-block rounded-md bg-primary px-4 py-2 text-primary-foreground transition-colors hover:bg-primary/90"
                                     >
                                         View Estimates
                                     </Link>

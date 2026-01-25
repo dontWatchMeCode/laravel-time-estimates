@@ -8,9 +8,10 @@ import { Mail, Send, CheckCircle } from 'lucide-react';
 import { useEffect } from 'react';
 
 export default function Index({ auth }) {
-    const { data, setData, post, processing, errors, reset, clearErrors, recentlySuccessful } = useForm({
-        email: '',
-    });
+    const { data, setData, post, processing, errors, reset, clearErrors, recentlySuccessful } =
+        useForm({
+            email: '',
+        });
     const { flash } = usePage().props;
 
     useEffect(() => {
@@ -31,9 +32,7 @@ export default function Index({ auth }) {
     return (
         <AuthenticatedLayout
             header={
-                <h2 className="text-xl font-semibold leading-tight text-foreground">
-                    Mail Test
-                </h2>
+                <h2 className="text-xl font-semibold leading-tight text-foreground">Mail Test</h2>
             }
         >
             <Head title="Mail Test" />
@@ -48,7 +47,8 @@ export default function Index({ auth }) {
                                     Test Mail Configuration
                                 </CardTitle>
                                 <CardDescription>
-                                    Send a test email to verify that your mail configuration is working correctly.
+                                    Send a test email to verify that your mail configuration is
+                                    working correctly.
                                 </CardDescription>
                             </CardHeader>
                             <CardContent>
@@ -78,7 +78,9 @@ export default function Index({ auth }) {
                                             autoFocus
                                         />
                                         {errors.email && (
-                                            <p className="text-sm text-destructive">{errors.email}</p>
+                                            <p className="text-sm text-destructive">
+                                                {errors.email}
+                                            </p>
                                         )}
                                     </div>
 
@@ -103,16 +105,22 @@ export default function Index({ auth }) {
                             </CardHeader>
                             <CardContent className="space-y-3 text-sm text-muted-foreground">
                                 <div>
-                                    <strong className="text-foreground">Mail Settings:</strong> Check your .env file for MAIL_MAILER, MAIL_HOST, MAIL_PORT, MAIL_USERNAME, and MAIL_PASSWORD.
+                                    <strong className="text-foreground">Mail Settings:</strong>{' '}
+                                    Check your .env file for MAIL_MAILER, MAIL_HOST, MAIL_PORT,
+                                    MAIL_USERNAME, and MAIL_PASSWORD.
                                 </div>
                                 <div>
-                                    <strong className="text-foreground">From Address:</strong> Ensure MAIL_FROM_ADDRESS and MAIL_FROM_NAME are set correctly.
+                                    <strong className="text-foreground">From Address:</strong>{' '}
+                                    Ensure MAIL_FROM_ADDRESS and MAIL_FROM_NAME are set correctly.
                                 </div>
                                 <div>
-                                    <strong className="text-foreground">Firewall:</strong> Verify that your server allows outbound connections on the mail server port.
+                                    <strong className="text-foreground">Firewall:</strong> Verify
+                                    that your server allows outbound connections on the mail server
+                                    port.
                                 </div>
                                 <div>
-                                    <strong className="text-foreground">SSL/TLS:</strong> Some mail providers require SSL or TLS encryption.
+                                    <strong className="text-foreground">SSL/TLS:</strong> Some mail
+                                    providers require SSL or TLS encryption.
                                 </div>
                             </CardContent>
                         </Card>

@@ -65,7 +65,9 @@ declare module '@/components/ui/button' {
         className?: string;
         children?: ReactNode;
     }
-    export const Button: React.ForwardRefExoticComponent<ButtonProps & React.RefAttributes<HTMLButtonElement>>;
+    export const Button: React.ForwardRefExoticComponent<
+        ButtonProps & React.RefAttributes<HTMLButtonElement>
+    >;
     export const buttonVariants: any;
 }
 
@@ -73,7 +75,9 @@ declare module '@/components/ui/input' {
     interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
         className?: string;
     }
-    export const Input: React.ForwardRefExoticComponent<InputProps & React.RefAttributes<HTMLInputElement>>;
+    export const Input: React.ForwardRefExoticComponent<
+        InputProps & React.RefAttributes<HTMLInputElement>
+    >;
 }
 
 declare module '@/components/ui/label' {
@@ -81,7 +85,9 @@ declare module '@/components/ui/label' {
         className?: string;
         children?: ReactNode;
     }
-    export const Label: React.ForwardRefExoticComponent<LabelProps & React.RefAttributes<HTMLLabelElement>>;
+    export const Label: React.ForwardRefExoticComponent<
+        LabelProps & React.RefAttributes<HTMLLabelElement>
+    >;
 }
 
 declare module '@/components/ui/dialog' {
@@ -94,22 +100,43 @@ declare module '@/components/ui/dialog' {
         children?: ReactNode;
         className?: string;
     }
-    export const Dialog: React.ForwardRefExoticComponent<DialogProps & React.RefAttributes<HTMLDivElement>>;
+    export const Dialog: React.ForwardRefExoticComponent<
+        DialogProps & React.RefAttributes<HTMLDivElement>
+    >;
     export const DialogContent: React.FC<DialogContentProps>;
     export const DialogDescription: React.FC<{ children?: ReactNode; className?: string }>;
     export const DialogFooter: React.FC<{ children?: ReactNode; className?: string }>;
     export const DialogHeader: React.FC<{ children?: ReactNode; className?: string }>;
     export const DialogTitle: React.FC<{ children?: ReactNode; className?: string }>;
-    export const DialogTrigger: React.FC<{ children?: ReactNode; asChild?: boolean; }>;
+    export const DialogTrigger: React.FC<{ children?: ReactNode; asChild?: boolean }>;
 }
 
 declare module '@/components/ui/table' {
-    interface TableProps { children?: ReactNode; className?: string; }
-    interface TableBodyProps { children?: ReactNode; className?: string; }
-    interface TableCellProps { children?: ReactNode; className?: string; colSpan?: number; }
-    interface TableHeadProps { children?: ReactNode; className?: string; }
-    interface TableHeaderProps { children?: ReactNode; className?: string; }
-    interface TableRowProps { children?: ReactNode; className?: string; }
+    interface TableProps {
+        children?: ReactNode;
+        className?: string;
+    }
+    interface TableBodyProps {
+        children?: ReactNode;
+        className?: string;
+    }
+    interface TableCellProps {
+        children?: ReactNode;
+        className?: string;
+        colSpan?: number;
+    }
+    interface TableHeadProps {
+        children?: ReactNode;
+        className?: string;
+    }
+    interface TableHeaderProps {
+        children?: ReactNode;
+        className?: string;
+    }
+    interface TableRowProps {
+        children?: ReactNode;
+        className?: string;
+    }
     export const Table: React.FC<TableProps>;
     export const TableBody: React.FC<TableBodyProps>;
     export const TableCell: React.FC<TableCellProps>;
@@ -119,10 +146,23 @@ declare module '@/components/ui/table' {
 }
 
 declare module '@/components/ui/select' {
-    interface SelectProps { value?: string; onValueChange?: (value: string) => void; children?: ReactNode; disabled?: boolean; }
-    interface SelectContentProps { children?: ReactNode; }
-    interface SelectItemProps { children?: ReactNode; value: string; }
-    interface SelectTriggerProps { children?: ReactNode; className?: string; }
+    interface SelectProps {
+        value?: string;
+        onValueChange?: (value: string) => void;
+        children?: ReactNode;
+        disabled?: boolean;
+    }
+    interface SelectContentProps {
+        children?: ReactNode;
+    }
+    interface SelectItemProps {
+        children?: ReactNode;
+        value: string;
+    }
+    interface SelectTriggerProps {
+        children?: ReactNode;
+        className?: string;
+    }
     export const Select: React.FC<SelectProps>;
     export const SelectContent: React.FC<SelectContentProps>;
     export const SelectItem: React.FC<SelectItemProps>;
@@ -150,7 +190,9 @@ declare module '@/components/ui/textarea' {
     interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
         className?: string;
     }
-    export const Textarea: React.ForwardRefExoticComponent<TextareaProps & React.RefAttributes<HTMLTextAreaElement>>;
+    export const Textarea: React.ForwardRefExoticComponent<
+        TextareaProps & React.RefAttributes<HTMLTextAreaElement>
+    >;
 }
 
 declare module '@/components/ui/switch' {
@@ -165,21 +207,21 @@ declare module '@/components/ui/switch' {
 }
 
 declare module '@/components/ui/tooltip' {
-    export const Tooltip: React.FC<{ children: ReactNode; }>;
-    export const TooltipContent: React.FC<{ children: ReactNode; }>;
-    export const TooltipProvider: React.FC<{ children: ReactNode; }>;
-    export const TooltipTrigger: React.FC<{ children: ReactNode; asChild?: boolean; }>;
+    export const Tooltip: React.FC<{ children: ReactNode }>;
+    export const TooltipContent: React.FC<{ children: ReactNode }>;
+    export const TooltipProvider: React.FC<{ children: ReactNode }>;
+    export const TooltipTrigger: React.FC<{ children: ReactNode; asChild?: boolean }>;
 }
 
 declare module '@/components/ui/popover' {
-    export const Popover: React.FC<{ children: ReactNode; }>;
-    export const PopoverContent: React.FC<{ children: ReactNode; }>;
-    export const PopoverTrigger: React.FC<{ children: ReactNode; }>;
+    export const Popover: React.FC<{ children: ReactNode }>;
+    export const PopoverContent: React.FC<{ children: ReactNode }>;
+    export const PopoverTrigger: React.FC<{ children: ReactNode }>;
 }
 
 declare module '@/components/ui/toggle-group' {
-    export const ToggleGroup: React.FC<{ children: ReactNode; }>;
-    export const ToggleGroupItem: React.FC<{ children: ReactNode; value: string; }>;
+    export const ToggleGroup: React.FC<{ children: ReactNode }>;
+    export const ToggleGroupItem: React.FC<{ children: ReactNode; value: string }>;
 }
 
 declare module '@tanstack/react-query' {
@@ -199,10 +241,22 @@ declare module '@tanstack/react-query' {
 }
 
 declare module '@/Components/Dropdown' {
-    interface DropdownProps { children: ReactNode; }
-    interface TriggerProps { children: ReactNode; }
-    interface ContentProps { align?: string; width?: string; contentClasses?: string; children: ReactNode; }
-    interface DropdownLinkProps { className?: string; children: ReactNode; }
+    interface DropdownProps {
+        children: ReactNode;
+    }
+    interface TriggerProps {
+        children: ReactNode;
+    }
+    interface ContentProps {
+        align?: string;
+        width?: string;
+        contentClasses?: string;
+        children: ReactNode;
+    }
+    interface DropdownLinkProps {
+        className?: string;
+        children: ReactNode;
+    }
     const Dropdown: React.FC<DropdownProps> & {
         Trigger: React.FC<TriggerProps>;
         Content: React.FC<ContentProps>;
@@ -218,7 +272,9 @@ declare module '@/Components/SecondaryButton' {
         disabled?: boolean;
         children?: ReactNode;
     }
-    const SecondaryButton: React.ForwardRefExoticComponent<SecondaryButtonProps & React.RefAttributes<HTMLButtonElement>>;
+    const SecondaryButton: React.ForwardRefExoticComponent<
+        SecondaryButtonProps & React.RefAttributes<HTMLButtonElement>
+    >;
     export default SecondaryButton;
 }
 
@@ -228,7 +284,9 @@ declare module '@/Components/TextInput' {
         className?: string;
         isFocused?: boolean;
     }
-    const TextInput: React.ForwardRefExoticComponent<TextInputProps & React.RefAttributes<HTMLInputElement>>;
+    const TextInput: React.ForwardRefExoticComponent<
+        TextInputProps & React.RefAttributes<HTMLInputElement>
+    >;
     export default TextInput;
 }
 

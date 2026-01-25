@@ -13,15 +13,16 @@ export default function AuthenticatedLayout({ header, children }) {
     const user = auth.user;
     const { theme } = useTheme();
 
-    const [showingNavigationDropdown, setShowingNavigationDropdown] =
-        useState(false);
+    const [showingNavigationDropdown, setShowingNavigationDropdown] = useState(false);
 
     useEffect(() => {
         const root = window.document.documentElement;
         root.classList.remove('light', 'dark');
 
         if (theme === 'system') {
-            const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
             root.classList.add(systemTheme);
         } else {
             root.classList.add(theme);
@@ -80,7 +81,7 @@ export default function AuthenticatedLayout({ header, children }) {
                             </div>
                         </div>
 
-                        <div className="hidden sm:ms-6 sm:flex sm:items-center space-x-4">
+                        <div className="hidden space-x-4 sm:ms-6 sm:flex sm:items-center">
                             {auth.isImpersonating && (
                                 <Badge variant="destructive" className="animate-pulse">
                                     Impersonating
@@ -114,9 +115,7 @@ export default function AuthenticatedLayout({ header, children }) {
                                     </Dropdown.Trigger>
 
                                     <Dropdown.Content>
-                                        <Dropdown.Link
-                                            href={route('profile.edit')}
-                                        >
+                                        <Dropdown.Link href={route('profile.edit')}>
                                             Profile
                                         </Dropdown.Link>
                                         {auth.isImpersonating ? (
@@ -144,9 +143,7 @@ export default function AuthenticatedLayout({ header, children }) {
                         <div className="-me-2 flex items-center sm:hidden">
                             <button
                                 onClick={() =>
-                                    setShowingNavigationDropdown(
-                                        (previousState) => !previousState,
-                                    )
+                                    setShowingNavigationDropdown((previousState) => !previousState)
                                 }
                                 className="inline-flex items-center justify-center rounded-md p-2 text-gray-400 transition duration-150 ease-in-out hover:bg-gray-100 hover:text-gray-500 focus:bg-gray-100 focus:text-gray-500 focus:outline-none"
                             >
@@ -158,9 +155,7 @@ export default function AuthenticatedLayout({ header, children }) {
                                 >
                                     <path
                                         className={
-                                            !showingNavigationDropdown
-                                                ? 'inline-flex'
-                                                : 'hidden'
+                                            !showingNavigationDropdown ? 'inline-flex' : 'hidden'
                                         }
                                         strokeLinecap="round"
                                         strokeLinejoin="round"
@@ -169,9 +164,7 @@ export default function AuthenticatedLayout({ header, children }) {
                                     />
                                     <path
                                         className={
-                                            showingNavigationDropdown
-                                                ? 'inline-flex'
-                                                : 'hidden'
+                                            showingNavigationDropdown ? 'inline-flex' : 'hidden'
                                         }
                                         strokeLinecap="round"
                                         strokeLinejoin="round"
@@ -184,23 +177,18 @@ export default function AuthenticatedLayout({ header, children }) {
                     </div>
                 </div>
 
-                    <div
-                        className={
-                            (showingNavigationDropdown ? 'block' : 'hidden') +
-                            ' sm:hidden'
-                        }
-                    >
-                        {auth.isImpersonating && (
-                            <div className="px-4 py-2 border-b border-border">
-                                <Badge variant="destructive" className="animate-pulse">
-                                    Impersonating
-                                </Badge>
-                            </div>
-                        )}
-                        <div className="flex items-center justify-between px-4 py-2 border-b border-border">
-                            <span className="text-sm font-medium text-muted-foreground">Theme</span>
-                            <ModeToggle />
+                <div className={(showingNavigationDropdown ? 'block' : 'hidden') + ' sm:hidden'}>
+                    {auth.isImpersonating && (
+                        <div className="border-b border-border px-4 py-2">
+                            <Badge variant="destructive" className="animate-pulse">
+                                Impersonating
+                            </Badge>
                         </div>
+                    )}
+                    <div className="flex items-center justify-between border-b border-border px-4 py-2">
+                        <span className="text-sm font-medium text-muted-foreground">Theme</span>
+                        <ModeToggle />
+                    </div>
                     <div className="space-y-1 pb-3 pt-2">
                         <ResponsiveNavLink
                             href={route('dashboard')}
@@ -242,9 +230,7 @@ export default function AuthenticatedLayout({ header, children }) {
 
                     <div className="border-t border-border pb-1 pt-4">
                         <div className="px-4">
-                            <div className="text-base font-medium text-foreground">
-                                {user.name}
-                            </div>
+                            <div className="text-base font-medium text-foreground">{user.name}</div>
                             <div className="text-sm font-medium text-muted-foreground">
                                 {user.email}
                             </div>
@@ -263,11 +249,7 @@ export default function AuthenticatedLayout({ header, children }) {
                                     Exit Impersonation
                                 </ResponsiveNavLink>
                             ) : (
-                                <ResponsiveNavLink
-                                    method="post"
-                                    href={route('logout')}
-                                    as="button"
-                                >
+                                <ResponsiveNavLink method="post" href={route('logout')} as="button">
                                     Log Out
                                 </ResponsiveNavLink>
                             )}
@@ -277,10 +259,8 @@ export default function AuthenticatedLayout({ header, children }) {
             </nav>
 
             {header && (
-                <header className="bg-card shadow border-b border-border">
-                    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-                        {header}
-                    </div>
+                <header className="border-b border-border bg-card shadow">
+                    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">{header}</div>
                 </header>
             )}
 

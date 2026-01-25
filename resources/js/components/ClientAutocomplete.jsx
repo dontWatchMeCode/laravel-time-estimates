@@ -1,11 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import {
-    Popover,
-    PopoverContent,
-    PopoverTrigger,
-} from '@/components/ui/popover';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import axios from 'axios';
 
 export default function ClientAutocomplete({ value, onChange, placeholder = 'e.g., Acme Corp' }) {
@@ -86,7 +82,7 @@ export default function ClientAutocomplete({ value, onChange, placeholder = 'e.g
                                     key={index}
                                     type="button"
                                     onClick={() => handleSelectClient(client)}
-                                    className="w-full text-left px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground first:rounded-t-md last:rounded-b-md transition-colors"
+                                    className="w-full px-3 py-2 text-left text-sm transition-colors first:rounded-t-md last:rounded-b-md hover:bg-accent hover:text-accent-foreground"
                                 >
                                     {client}
                                 </button>

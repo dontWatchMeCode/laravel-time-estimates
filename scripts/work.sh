@@ -20,7 +20,7 @@ TASKS:
 4. Add relevant automated tests (Unit/Feature) for the new implementation.
 
 VERIFICATION:
-- Run 'ddev npm test' and 'ddev npm run build' before testing the frontend.
+- Run 'ddev npm test', 'ddev npm run format', and 'ddev npm run build' before testing the frontend.
 - Use the browser MCP tool to visit https://laravel-time-estimates.ddev.site/
 - Credentials: mcp@example.com / password
 - Manually verify the frontend functionality before finishing.
@@ -42,7 +42,7 @@ REQUIRED ACTIONS:
 3. Test Coverage: If coverage is lacking, add a 'Missing Tests' section to @todos.md with specific test cases.
 4. Documentation: Update @todos.md to mark the implemented task as complete, add additional info / tasks if needed.
 5. Clean up @todos.md: Remove redundant notes, finished items, or unnecessary noise while preserving the priority list.
-6. Build & Test: Run 'ddev npm test' and 'ddev npm run build'.
+6. Build & Test: Run 'ddev npm test', 'ddev npm run format', and 'ddev npm run build'.
 
 IF THE BUILD SUCCEEDS:
 Commit the changes with a descriptive, conventional commit message.

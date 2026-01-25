@@ -1,5 +1,5 @@
-import { clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { clsx } from 'clsx';
+import { twMerge } from 'tailwind-merge';
 
 /**
  * Utility function for merging Tailwind CSS classes
@@ -7,5 +7,5 @@ import { twMerge } from "tailwind-merge";
  * @returns {string} Merged class string
  */
 export function cn(...inputs) {
-  return twMerge(clsx(inputs));
+    return twMerge(clsx(inputs));
 }

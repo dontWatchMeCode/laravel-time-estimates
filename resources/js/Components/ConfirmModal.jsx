@@ -1,4 +1,11 @@
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 
 export default function ConfirmModal({
@@ -27,7 +34,10 @@ export default function ConfirmModal({
                     <Button variant="outline" onClick={onClose}>
                         {cancelButtonText}
                     </Button>
-                    <Button variant={isDestructive ? 'destructive' : 'default'} onClick={handleConfirm}>
+                    <Button
+                        variant={isDestructive ? 'destructive' : 'default'}
+                        onClick={handleConfirm}
+                    >
                         {confirmButtonText}
                     </Button>
                 </DialogFooter>
