@@ -51,6 +51,8 @@ Route::middleware('auth')->group(function () {
         Route::resource('users', UserController::class)->only(['index', 'store', 'update', 'destroy']);
         Route::post('impersonate/stop', [\App\Http\Controllers\Admin\ImpersonateController::class, 'stop'])->name('impersonate.stop');
         Route::post('impersonate/{user}', [\App\Http\Controllers\Admin\ImpersonateController::class, 'start'])->name('impersonate.start');
+        Route::get('mail-test', [\App\Http\Controllers\Admin\MailTestController::class, 'index'])->name('mail-test.index');
+        Route::post('mail-test/send', [\App\Http\Controllers\Admin\MailTestController::class, 'send'])->name('mail-test.send');
     });
 });
 

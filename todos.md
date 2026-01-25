@@ -14,4 +14,8 @@
 
 ## Next Tasks
 
-- [ ] Add admin test mail page with email input, send button, and error feedback to verify mail configuration
+- [ ] Add new features as needed
+
+## Completed Tasks
+
+- [x] Add admin test mail page with email input, send button, and error feedback to verify mail configuration

@@ -60,4 +60,9 @@ class UserPolicy
 
         return $user->isAdmin() && $user->id !== $model->id;
     }
+
+    public function sendMail(User $user): bool
+    {
+        return $user->isAdmin();
+    }
 }

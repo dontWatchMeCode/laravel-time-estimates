@@ -69,6 +69,14 @@ export default function AuthenticatedLayout({ header, children }) {
                                         Users
                                     </NavLink>
                                 )}
+                                {user.isAdmin && (
+                                    <NavLink
+                                        href={route('admin.mail-test.index')}
+                                        active={route().current('admin.mail-test.*')}
+                                    >
+                                        Mail Test
+                                    </NavLink>
+                                )}
                             </div>
                         </div>
 
@@ -220,6 +228,14 @@ export default function AuthenticatedLayout({ header, children }) {
                                 active={route().current('admin.users.*')}
                             >
                                 Users
+                            </ResponsiveNavLink>
+                        )}
+                        {user.isAdmin && (
+                            <ResponsiveNavLink
+                                href={route('admin.mail-test.index')}
+                                active={route().current('admin.mail-test.*')}
+                            >
+                                Mail Test
                             </ResponsiveNavLink>
                         )}
                     </div>
