@@ -54,6 +54,10 @@ class UserPolicy
 
     public function impersonate(User $user, User $model): bool
     {
+        if (! $model->is_active) {
+            return false;
+        }
+
         return $user->isAdmin() && $user->id !== $model->id;
     }
 }

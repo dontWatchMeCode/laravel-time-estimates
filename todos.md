@@ -2,28 +2,22 @@
 
 ## Priority Tasks
 
-1. **Refine Impersonation Feature**
-   - Disabled users should have disabled impersonation button
-   - Impersonation button should have a tooltip
-
----
+None currently.
 
 ## Completed
 
-- [x] **Impersonation Feature** - Allow admins to impersonate users
+- Impersonation Feature - Allow admins to impersonate users
   - Impersonate button in user management (admin only)
   - Visual indicator (red "Impersonating" badge) when active
   - "Exit Impersonation" replaces logout during impersonation
   - Session-based with database tracking via `impersonated_by` column
-  - Full test coverage (12 tests)
-
----
+  - Disabled users cannot be impersonated (policy + UI enforcement)
+  - Tooltip explains impersonation button state
+  - Full test coverage (14 tests)
 
 ## Testing Status
 
-229 tests passing
-
----
+231 tests passing
 
 ## Tech Decisions
 

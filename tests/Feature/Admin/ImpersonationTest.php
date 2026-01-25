@@ -148,4 +148,29 @@ class ImpersonationTest extends TestCase
         $response->assertRedirect(route('login'));
         $this->assertGuest();
     }
+
+    public function test_admin_cannot_impersonate_inactive_user(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $inactiveUser = User::factory()->create(['role' => 'member', 'is_active' => false]);
+
+        $response = $this->actingAs($admin)
+            ->post(route('admin.impersonate.start', $inactiveUser));
+
+        $response->assertForbidden();
+        $this->assertNull($inactiveUser->refresh()->impersonated_by);
+    }
+
+    public function test_admin_can_impersonate_active_user(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $activeUser = User::factory()->create(['role' => 'member', 'is_active' => true]);
+
+        $response = $this->actingAs($admin)
+            ->post(route('admin.impersonate.start', $activeUser));
+
+        $response->assertRedirect(route('dashboard'));
+        $this->assertAuthenticatedAs($activeUser);
+        $this->assertEquals($admin->id, $activeUser->refresh()->impersonated_by);
+    }
 }

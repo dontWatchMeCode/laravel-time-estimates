@@ -29,6 +29,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useState, useCallback } from 'react';
 import { Trash2, UserPlus, Shield, Users, UserCheck } from 'lucide-react';
 import ConfirmModal from '@/Components/ConfirmModal';
@@ -43,6 +44,10 @@ export default function Index({ auth, users }) {
         password_confirmation: '',
         role: 'member',
     });
+
+    const canImpersonate = (user) => {
+        return user.email !== auth.user.email && user.is_active;
+    };
 
     const showConfirm = useCallback((title, message, onConfirm) => {
         setConfirmModal({ show: true, title, message, onConfirm });
@@ -107,13 +112,14 @@ export default function Index({ auth, users }) {
     };
 
     return (
-        <AuthenticatedLayout
-            header={
-                <div className="flex justify-between items-center">
-                    <h2 className="text-xl font-semibold leading-tight text-foreground">
-                        User Management
-                    </h2>
-                    <Dialog open={open} onOpenChange={setOpen}>
+        <TooltipProvider>
+            <AuthenticatedLayout
+                header={
+                    <div className="flex justify-between items-center">
+                        <h2 className="text-xl font-semibold leading-tight text-foreground">
+                            User Management
+                        </h2>
+                        <Dialog open={open} onOpenChange={setOpen}>
                         <DialogTrigger asChild>
                             <Button>
                                 <UserPlus className="mr-2 h-4 w-4" />
@@ -255,14 +261,29 @@ export default function Index({ auth, users }) {
                                         </TableCell>
                                         <TableCell className="text-right">
                                             <div className="flex justify-end gap-2">
-                                                <Button
-                                                    variant="ghost"
-                                                    size="sm"
-                                                    onClick={() => impersonateUser(user)}
-                                                    disabled={user.email === auth.user.email}
-                                                >
-                                                    <UserCheck className="h-4 w-4" />
-                                                </Button>
+                                                <Tooltip>
+                                                    <TooltipTrigger asChild>
+                                                        <span className="inline-flex">
+                                                            <Button
+                                                                variant="ghost"
+                                                                size="sm"
+                                                                onClick={() => impersonateUser(user)}
+                                                                disabled={!canImpersonate(user)}
+                                                            >
+                                                                <UserCheck className="h-4 w-4" />
+                                                            </Button>
+                                                        </span>
+                                                    </TooltipTrigger>
+                                                    <TooltipContent>
+                                                        <p>
+                                                            {!user.is_active
+                                                                ? 'Cannot impersonate deactivated user'
+                                                                : user.email === auth.user.email
+                                                                    ? 'Cannot impersonate yourself'
+                                                                    : 'Impersonate user'}
+                                                        </p>
+                                                    </TooltipContent>
+                                                </Tooltip>
                                                 <Button
                                                     variant="ghost"
                                                     size="sm"
@@ -289,6 +310,7 @@ export default function Index({ auth, users }) {
                 onClose={() => setConfirmModal({ ...confirmModal, show: false })}
                 onConfirm={confirmModal.onConfirm}
             />
-        </AuthenticatedLayout>
+            </AuthenticatedLayout>
+        </TooltipProvider>
     );
 }
