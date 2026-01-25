@@ -14,8 +14,6 @@
 
 ## Next Tasks
 
-- [ ] Configure mail in ddev to use mailpit
-
 ## Completed Tasks
 
 - [x] Add admin test mail page with email input, send button, and error feedback to verify mail configuration
