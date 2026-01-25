@@ -2,7 +2,10 @@
 
 ## Priority Tasks
 
-No pending tasks.
+1. **Impersonation Feature** - Allow admins to impersonate users
+   - Add impersonate button in user management
+   - Show red pill indicator when impersonating
+   - Replace logout with "Exit Impersonation" button during impersonation
 
 ---
 
