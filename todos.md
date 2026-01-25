@@ -16,6 +16,7 @@
 
 - [ ] Team Activity show max 20 lines + an expand button
 - [ ] Update Assigned to You view to only show unlocked estimates
+- [ ] Assigned to You should be above Recently Edited
 ## Completed Tasks
 
 - [x] Add admin test mail page with email input, send button, and error feedback to verify mail configuration
