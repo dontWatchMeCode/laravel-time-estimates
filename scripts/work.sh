@@ -71,7 +71,7 @@ REQUIRED ACTIONS:
 4. Documentation: Update @todos.md to mark the implemented task as complete with '- [x]', add additional info / tasks if needed.
 5. Clean up @todos.md: Remove redundant notes, finished items, or unnecessary noise while preserving the priority list.
 
-DO NOT RUN TESTS, BUILD, OR USE BROWSER/PLAYWRIGHT TOOLS.
+DO NOT RUN TESTS, BUILD, OR USE BROWSER/PLAYWRIGHT TOOLS. Initial testing was already done by the implementation agent.
 
 IF THE BUILD SUCCEEDS:
 Commit the changes with a descriptive, conventional commit message.
