@@ -70,9 +70,8 @@ REQUIRED ACTIONS:
 3. Test Coverage: If coverage is lacking, add a 'Missing Tests' section to @todos.md with specific test cases.
 4. Documentation: Update @todos.md to mark the implemented task as complete with '- [x]', add additional info / tasks if needed.
 5. Clean up @todos.md: Remove redundant notes, finished items, or unnecessary noise while preserving the priority list.
-6. Build & Test: Run 'ddev npm test', 'ddev npm run format', and 'ddev npm run build'.
 
-DO NOT USE BROWSER OR PLAYWRIGHT TOOLS.
+DO NOT RUN TESTS, BUILD, OR USE BROWSER/PLAYWRIGHT TOOLS.
 
 IF THE BUILD SUCCEEDS:
 Commit the changes with a descriptive, conventional commit message.
