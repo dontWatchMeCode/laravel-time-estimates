@@ -2,16 +2,15 @@
 
 ## Needs Manual Review/Testing
 
-## Pending
+- Idle detection: verify 30s idle -> 1-min polling, instant resume on activity
+- Multiple tasks modal: test markdown parsing and bulk task creation
 
-- [ ] Add idle detection feature to sync/pulling logic (slow to 1-min polling after 30s idle, instant update on mouse movement)
-- [ ] Add multiple tasks creation feature with markdown support
-    - Create input with markdown heading & description text area
-    - Implement live preview panel on right side showing tasks that will be created
-    - Add format info modal explaining markdown structure
+## Pending
 
 ## Completed
 
+- [x] Add idle detection feature to sync/pulling logic (slow to 1-min polling after 30s idle, instant update on mouse movement)
+- [x] Add multiple tasks creation feature with markdown support
 - [x] Add toast notification feedback when sending password reset link in user edit view
 - [x] Add focus ring styles to import modal checkboxes (accessibility)
 - [x] Allow users to assign themselves to estimates

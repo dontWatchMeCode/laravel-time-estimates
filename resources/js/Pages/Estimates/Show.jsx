@@ -54,6 +54,7 @@ import {
 import axios from 'axios';
 import { cn } from '@/lib/utils';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
+import { useIdleDetection } from '@/hooks/useIdleDetection';
 import ClientAutocomplete from '@/components/ClientAutocomplete';
 import AlertModal from '@/Components/AlertModal';
 import ConfirmModal from '@/Components/ConfirmModal';
@@ -78,6 +79,10 @@ export default function Show({
     const [isAssignUsersModalOpen, setIsAssignUsersModalOpen] = useState(false);
     const [selectedUsersToAssign, setSelectedUsersToAssign] = useState([]);
     const [similarSearchQuery, setSimilarSearchQuery] = useState('');
+    const [isMarkdownTaskModalOpen, setIsMarkdownTaskModalOpen] = useState(false);
+    const [markdownInput, setMarkdownInput] = useState('');
+    const [markdownTasksPreview, setMarkdownTasksPreview] = useState([]);
+    const [isFormatModalOpen, setIsFormatModalOpen] = useState(false);
     const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
     const searchDebounceRef = useRef(null);
     const [similarProjectTypeFilter, setSimilarProjectTypeFilter] = useState('');
@@ -102,6 +107,7 @@ export default function Show({
 
     const [isLocalBlind, setIsLocalBlind] = useLocalStorage('isLocalBlind', true);
     const [showSummary, setShowSummary] = useLocalStorage('showSummary', true);
+    const { isIdle } = useIdleDetection(30000);
 
     useEffect(() => {
         if (isSettingsModalOpen) {
@@ -139,7 +145,7 @@ export default function Show({
             return response.data.estimate;
         },
         initialData: initialEstimate,
-        refetchInterval: 3000,
+        refetchInterval: isIdle ? 60000 : 3000,
     });
 
     const estimate = pollData;
@@ -207,6 +213,77 @@ export default function Show({
                 : 0;
 
         return { mean, avgConfidence, visibleCount: vCount, totalInputsCount };
+    };
+
+    const parseMarkdownTasks = (text) => {
+        const lines = text.split('\n');
+        const tasks = [];
+        let currentTask = null;
+
+        for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed) continue;
+
+            const headingMatch = trimmed.match(/^(#+)\s+(.+)/);
+            if (headingMatch) {
+                if (currentTask) {
+                    tasks.push(currentTask);
+                }
+                const level = headingMatch[1].length;
+                const title = headingMatch[2].trim();
+                currentTask = {
+                    title,
+                    description: '',
+                    level,
+                };
+            } else if (currentTask) {
+                currentTask.description = (currentTask.description + '\n' + trimmed).trim();
+            } else {
+                currentTask = {
+                    title: trimmed,
+                    description: '',
+                    level: 1,
+                };
+                tasks.push(currentTask);
+                currentTask = null;
+            }
+        }
+
+        if (currentTask) {
+            tasks.push(currentTask);
+        }
+
+        return tasks;
+    };
+
+    const handleMarkdownInputChange = (e) => {
+        const input = e.target.value;
+        setMarkdownInput(input);
+        const parsedTasks = parseMarkdownTasks(input);
+        setMarkdownTasksPreview(parsedTasks);
+    };
+
+    const handleSubmitMarkdownTasks = async () => {
+        if (markdownTasksPreview.length === 0) {
+            showAlert('Validation Error', 'No tasks to create. Please enter markdown text.');
+            return;
+        }
+
+        try {
+            for (const task of markdownTasksPreview) {
+                await axios.post(route('rows.store'), {
+                    estimate_id: estimate.id,
+                    title: task.title,
+                    description: task.description,
+                });
+            }
+            setMarkdownInput('');
+            setMarkdownTasksPreview([]);
+            setIsMarkdownTaskModalOpen(false);
+            queryClient.invalidateQueries(['estimate', estimate.id]);
+        } catch (error) {
+            showAlert('Error', 'Failed to create tasks. Please try again.');
+        }
     };
 
     const stats = useMemo(() => {
@@ -979,65 +1056,250 @@ export default function Show({
                                                 </div>
                                             )}
                                         {estimate.status === 'draft' && (
-                                            <Dialog
-                                                open={isTaskModalOpen}
-                                                onOpenChange={setIsTaskModalOpen}
-                                            >
-                                                <DialogTrigger asChild>
-                                                    <Button size="sm">Add Task</Button>
-                                                </DialogTrigger>
-                                                <DialogContent>
-                                                    <form onSubmit={submitRow}>
+                                            <>
+                                                <Dialog
+                                                    open={isTaskModalOpen}
+                                                    onOpenChange={setIsTaskModalOpen}
+                                                >
+                                                    <DialogTrigger asChild>
+                                                        <Button size="sm">Add Task</Button>
+                                                    </DialogTrigger>
+                                                    <DialogContent>
+                                                        <form onSubmit={submitRow}>
+                                                            <DialogHeader>
+                                                                <DialogTitle>
+                                                                    Add New Task
+                                                                </DialogTitle>
+                                                                <DialogDescription>
+                                                                    Add a task to the estimate
+                                                                    skeleton.
+                                                                </DialogDescription>
+                                                            </DialogHeader>
+                                                            <div className="grid gap-4 py-4">
+                                                                <div className="grid gap-2 text-left">
+                                                                    <Label htmlFor="row-title">
+                                                                        Task Title
+                                                                    </Label>
+                                                                    <Input
+                                                                        id="row-title"
+                                                                        value={rowForm.data.title}
+                                                                        onChange={(e) =>
+                                                                            rowForm.setData(
+                                                                                'title',
+                                                                                e.target.value
+                                                                            )
+                                                                        }
+                                                                        required
+                                                                    />
+                                                                </div>
+                                                                <div className="grid gap-2 text-left">
+                                                                    <Label htmlFor="row-desc">
+                                                                        Description (Optional)
+                                                                    </Label>
+                                                                    <Textarea
+                                                                        id="row-desc"
+                                                                        value={
+                                                                            rowForm.data.description
+                                                                        }
+                                                                        onChange={(e) =>
+                                                                            rowForm.setData(
+                                                                                'description',
+                                                                                e.target.value
+                                                                            )
+                                                                        }
+                                                                    />
+                                                                </div>
+                                                            </div>
+                                                            <DialogFooter>
+                                                                <Button
+                                                                    type="submit"
+                                                                    disabled={rowForm.processing}
+                                                                >
+                                                                    Add Task
+                                                                </Button>
+                                                            </DialogFooter>
+                                                        </form>
+                                                    </DialogContent>
+                                                </Dialog>
+                                                <Dialog
+                                                    open={isMarkdownTaskModalOpen}
+                                                    onOpenChange={setIsMarkdownTaskModalOpen}
+                                                >
+                                                    <DialogTrigger asChild>
+                                                        <Button size="sm" variant="secondary">
+                                                            <Sparkles className="mr-2 h-4 w-4" />
+                                                            Add Multiple
+                                                        </Button>
+                                                    </DialogTrigger>
+                                                    <DialogContent className="max-w-4xl">
                                                         <DialogHeader>
-                                                            <DialogTitle>Add New Task</DialogTitle>
+                                                            <DialogTitle>
+                                                                Add Multiple Tasks
+                                                            </DialogTitle>
                                                             <DialogDescription>
-                                                                Add a task to the estimate skeleton.
+                                                                Use markdown to create multiple
+                                                                tasks at once.
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() =>
+                                                                        setIsFormatModalOpen(true)
+                                                                    }
+                                                                    className="ml-2 text-primary underline"
+                                                                >
+                                                                    View format guide
+                                                                </button>
                                                             </DialogDescription>
                                                         </DialogHeader>
-                                                        <div className="grid gap-4 py-4">
-                                                            <div className="grid gap-2 text-left">
-                                                                <Label htmlFor="row-title">
-                                                                    Task Title
-                                                                </Label>
-                                                                <Input
-                                                                    id="row-title"
-                                                                    value={rowForm.data.title}
-                                                                    onChange={(e) =>
-                                                                        rowForm.setData(
-                                                                            'title',
-                                                                            e.target.value
-                                                                        )
-                                                                    }
-                                                                    required
-                                                                />
-                                                            </div>
-                                                            <div className="grid gap-2 text-left">
-                                                                <Label htmlFor="row-desc">
-                                                                    Description (Optional)
+                                                        <div className="grid grid-cols-2 gap-4 py-4">
+                                                            <div className="grid gap-2">
+                                                                <Label htmlFor="markdown-input">
+                                                                    Markdown Input
                                                                 </Label>
                                                                 <Textarea
-                                                                    id="row-desc"
-                                                                    value={rowForm.data.description}
-                                                                    onChange={(e) =>
-                                                                        rowForm.setData(
-                                                                            'description',
-                                                                            e.target.value
-                                                                        )
+                                                                    id="markdown-input"
+                                                                    placeholder={`# Task 1\nDescription for task 1\n\n## Task 1.1\nDescription for subtask\n\n# Task 2\nDescription for task 2`}
+                                                                    value={markdownInput}
+                                                                    onChange={
+                                                                        handleMarkdownInputChange
                                                                     }
+                                                                    rows={12}
+                                                                    className="font-mono text-sm"
                                                                 />
+                                                            </div>
+                                                            <div className="grid gap-2">
+                                                                <Label>Preview</Label>
+                                                                <div className="h-[300px] overflow-y-auto rounded-md border bg-muted p-4">
+                                                                    {markdownTasksPreview.length ===
+                                                                    0 ? (
+                                                                        <p className="text-sm text-muted-foreground">
+                                                                            Enter markdown to see
+                                                                            preview
+                                                                        </p>
+                                                                    ) : (
+                                                                        <div className="space-y-3">
+                                                                            {markdownTasksPreview.map(
+                                                                                (task, index) => (
+                                                                                    <div
+                                                                                        key={index}
+                                                                                        className="rounded-md border bg-card p-3"
+                                                                                        style={{
+                                                                                            marginLeft: `${(task.level - 1) * 16}px`,
+                                                                                        }}
+                                                                                    >
+                                                                                        <h4 className="text-sm font-medium">
+                                                                                            {
+                                                                                                task.title
+                                                                                            }
+                                                                                        </h4>
+                                                                                        {task.description && (
+                                                                                            <p className="mt-1 text-xs text-muted-foreground">
+                                                                                                {
+                                                                                                    task.description
+                                                                                                }
+                                                                                            </p>
+                                                                                        )}
+                                                                                    </div>
+                                                                                )
+                                                                            )}
+                                                                        </div>
+                                                                    )}
+                                                                </div>
                                                             </div>
                                                         </div>
                                                         <DialogFooter>
                                                             <Button
-                                                                type="submit"
-                                                                disabled={rowForm.processing}
+                                                                variant="outline"
+                                                                onClick={() => {
+                                                                    setMarkdownInput('');
+                                                                    setMarkdownTasksPreview([]);
+                                                                }}
                                                             >
-                                                                Add Task
+                                                                Clear
+                                                            </Button>
+                                                            <Button
+                                                                onClick={handleSubmitMarkdownTasks}
+                                                                disabled={
+                                                                    markdownTasksPreview.length ===
+                                                                    0
+                                                                }
+                                                            >
+                                                                Create {markdownTasksPreview.length}{' '}
+                                                                Task
+                                                                {markdownTasksPreview.length !== 1
+                                                                    ? 's'
+                                                                    : ''}
                                                             </Button>
                                                         </DialogFooter>
-                                                    </form>
-                                                </DialogContent>
-                                            </Dialog>
+                                                    </DialogContent>
+                                                </Dialog>
+                                                <Dialog
+                                                    open={isFormatModalOpen}
+                                                    onOpenChange={setIsFormatModalOpen}
+                                                >
+                                                    <DialogContent>
+                                                        <DialogHeader>
+                                                            <DialogTitle>
+                                                                Markdown Format Guide
+                                                            </DialogTitle>
+                                                            <DialogDescription>
+                                                                Use markdown headings to structure
+                                                                your tasks.
+                                                            </DialogDescription>
+                                                        </DialogHeader>
+                                                        <div className="space-y-4 py-4">
+                                                            <div>
+                                                                <h4 className="mb-2 font-medium">
+                                                                    Basic Task
+                                                                </h4>
+                                                                <code className="block rounded bg-muted p-2 text-sm">
+                                                                    Task Title
+                                                                </code>
+                                                            </div>
+                                                            <div>
+                                                                <h4 className="mb-2 font-medium">
+                                                                    Task with Description
+                                                                </h4>
+                                                                <code className="block whitespace-pre-wrap rounded bg-muted p-2 text-sm">
+                                                                    # Task Title Task description
+                                                                    goes here
+                                                                </code>
+                                                            </div>
+                                                            <div>
+                                                                <h4 className="mb-2 font-medium">
+                                                                    Nested Tasks
+                                                                </h4>
+                                                                <code className="block whitespace-pre-wrap rounded bg-muted p-2 text-sm">
+                                                                    # Main Task ## Subtask 1 ##
+                                                                    Subtask 2 # Another Main Task
+                                                                </code>
+                                                            </div>
+                                                            <div className="text-sm text-muted-foreground">
+                                                                <p>• Use # for top-level tasks</p>
+                                                                <p>
+                                                                    • Use ##, ### for nested tasks
+                                                                </p>
+                                                                <p>
+                                                                    • Each heading creates a new
+                                                                    task
+                                                                </p>
+                                                                <p>
+                                                                    • Text under a heading becomes
+                                                                    the task description
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                        <DialogFooter>
+                                                            <Button
+                                                                onClick={() =>
+                                                                    setIsFormatModalOpen(false)
+                                                                }
+                                                            >
+                                                                Got it
+                                                            </Button>
+                                                        </DialogFooter>
+                                                    </DialogContent>
+                                                </Dialog>
+                                            </>
                                         )}
                                     </div>
                                 </div>
