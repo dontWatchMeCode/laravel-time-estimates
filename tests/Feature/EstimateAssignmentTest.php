@@ -127,4 +127,115 @@ class EstimateAssignmentTest extends TestCase
         $this->assertContains($assignedUser1->id, $assignedUserIds);
         $this->assertContains($assignedUser2->id, $assignedUserIds);
     }
+
+    public function test_user_can_assign_themselves_to_estimate()
+    {
+        Notification::fake();
+
+        $user = User::factory()->create(['role' => 'admin']);
+        $estimate = Estimate::factory()->create(['user_id' => $user->id]);
+
+        $response = $this->actingAs($user)->post(route('estimates.assign', $estimate), [
+            'user_ids' => [$user->id],
+            'role' => 'assigned',
+        ]);
+
+        $response->assertOk();
+        $responseData = json_decode($response->getContent(), true);
+
+        $assignedUserIds = collect($responseData['assignees'])->pluck('id')->toArray();
+        $this->assertContains($user->id, $assignedUserIds);
+
+        $this->assertDatabaseHas('estimate_user', [
+            'estimate_id' => $estimate->id,
+            'user_id' => $user->id,
+            'role' => 'assigned',
+            'assigned_by' => $user->id,
+        ]);
+
+        Notification::assertNotSentTo($user, \App\Notifications\EstimateAssigned::class);
+    }
+
+    public function test_user_can_assign_themselves_with_other_users()
+    {
+        Notification::fake();
+
+        $user = User::factory()->create(['role' => 'admin']);
+        $otherUser = User::factory()->create();
+        $estimate = Estimate::factory()->create(['user_id' => $user->id]);
+
+        $response = $this->actingAs($user)->post(route('estimates.assign', $estimate), [
+            'user_ids' => [$user->id, $otherUser->id],
+            'role' => 'assigned',
+        ]);
+
+        $response->assertOk();
+        $responseData = json_decode($response->getContent(), true);
+
+        $assignedUserIds = collect($responseData['assignees'])->pluck('id')->toArray();
+        $this->assertContains($user->id, $assignedUserIds);
+        $this->assertContains($otherUser->id, $assignedUserIds);
+
+        Notification::assertNotSentTo($user, \App\Notifications\EstimateAssigned::class);
+        Notification::assertSentTo($otherUser, \App\Notifications\EstimateAssigned::class);
+    }
+
+    public function test_activity_is_logged_when_user_assigns_themselves()
+    {
+        $user = User::factory()->create(['role' => 'admin']);
+        $estimate = Estimate::factory()->create(['user_id' => $user->id]);
+
+        $this->actingAs($user)->post(route('estimates.assign', $estimate), [
+            'user_ids' => [$user->id],
+            'role' => 'assigned',
+        ]);
+
+        $this->assertDatabaseHas('activities', [
+            'subject_type' => Estimate::class,
+            'subject_id' => $estimate->id,
+            'activity_type' => 'assigned_user',
+            'user_id' => $user->id,
+        ]);
+    }
+
+    public function test_user_appears_in_assigned_users_after_self_assignment()
+    {
+        $user = User::factory()->create(['role' => 'admin']);
+        $estimate = Estimate::factory()->create(['user_id' => $user->id]);
+
+        $this->actingAs($user)->post(route('estimates.assign', $estimate), [
+            'user_ids' => [$user->id],
+            'role' => 'assigned',
+        ]);
+
+        $response = $this->actingAs($user)->get(route('estimates.api.show', $estimate));
+
+        $response->assertOk();
+        $responseData = json_decode($response->getContent(), true);
+
+        $assignedUserIds = collect($responseData['estimate']['assignedUsers'])->pluck('id')->toArray();
+        $this->assertContains($user->id, $assignedUserIds);
+    }
+
+    public function test_user_can_unassign_themselves_from_estimate()
+    {
+        $user = User::factory()->create(['role' => 'admin']);
+        $estimate = Estimate::factory()->create(['user_id' => $user->id]);
+
+        $estimate->assignedUsers()->attach($user->id, [
+            'role' => 'assigned',
+            'assigned_by' => $user->id,
+            'assigned_at' => now(),
+        ]);
+
+        $response = $this->actingAs($user)->post(route('estimates.unassign', $estimate), [
+            'user_id' => $user->id,
+        ]);
+
+        $response->assertOk();
+        $this->assertDatabaseMissing('estimate_user', [
+            'estimate_id' => $estimate->id,
+            'user_id' => $user->id,
+        ]);
+    }
 }

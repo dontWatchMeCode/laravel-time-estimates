@@ -2386,9 +2386,7 @@ function AssignUsersModal({
 
     const assignedUserIds = assignedUsers?.map((u) => u.id) || [];
 
-    const availableUsers =
-        users?.filter((user) => !assignedUserIds.includes(user.id) && user.id !== currentUserId) ||
-        [];
+    const availableUsers = users?.filter((user) => !assignedUserIds.includes(user.id)) || [];
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
