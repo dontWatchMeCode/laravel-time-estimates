@@ -4,6 +4,12 @@
 
 - Add idle detection feature to sync/pulling logic (slow to 1-min polling after 30s idle, instant update on mouse movement)
 
+## Pending
+
+- [ ] Create multiple tasks feature with markdown heading & description text area input
+- [ ] Implement live preview panel on right side showing tasks that will be created
+- [ ] Add format info modal explaining markdown structure for multiple task creation
+
 ## Completed
 
 - [x] Add toast notification feedback when sending password reset link in user edit view
