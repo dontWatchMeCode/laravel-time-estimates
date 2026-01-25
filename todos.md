@@ -14,6 +14,7 @@
 
 ## Next Tasks
 
+- [ ] Team Activity show max 20 lines + an expand button
 - [ ] Update Assigned to You view to only show unlocked estimates
 ## Completed Tasks
 
