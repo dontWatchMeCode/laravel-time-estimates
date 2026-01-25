@@ -1189,7 +1189,7 @@ export default function Show({
                                                                                             }
                                                                                         </h4>
                                                                                         {task.description && (
-                                                                                            <p className="mt-1 text-xs text-muted-foreground">
+                                                                                            <p className="mt-1 whitespace-pre-wrap text-xs text-muted-foreground">
                                                                                                 {
                                                                                                     task.description
                                                                                                 }
