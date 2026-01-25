@@ -2,7 +2,9 @@
 
 ## Priority Tasks
 
-(none)
+- Project Types navigation visibility
+  - Bug: Navigation link only shows for admins (`user.isAdmin`), not managers
+  - Fix: Update `AuthenticatedLayout.jsx` to show "Project Types" nav for managers too (lines 56 and 209)
 
 ## Completed
 
