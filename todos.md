@@ -14,7 +14,9 @@
 
 ## Next Tasks
 
-(No pending tasks)
+- [ ] Improve estimate teammate assignment feature
+    - Hide already assigned teammates in Assign Team Members modal
+    - Prevent email notification when user assigns themselves
 
 ## Completed Tasks
 
