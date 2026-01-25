@@ -20,6 +20,7 @@ TASKS:
 4. Add relevant automated tests (Unit/Feature) for the new implementation.
 
 VERIFICATION:
+- Run 'ddev npm test' and 'ddev npm run build' before testing the frontend.
 - Use the browser MCP tool to visit https://laravel-time-estimates.ddev.site/
 - Credentials: mcp@example.com / password
 - Manually verify the frontend functionality before finishing.
