@@ -1,5 +1,13 @@
 # Feature Roadmap - Laravel Time Estimates
 
+## Priority Tasks
+
+1. **Refine Impersonation Feature**
+   - Disabled users should have disabled impersonation button
+   - Impersonation button should have a tooltip
+
+---
+
 ## Completed
 
 - [x] **Impersonation Feature** - Allow admins to impersonate users
