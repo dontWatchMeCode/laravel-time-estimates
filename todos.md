@@ -2,6 +2,7 @@
 
 ## Needs Manual Review/Testing
 
+- [x] Add focus ring styles to import modal checkboxes (accessibility)
 - [x] Allow users to assign themselves to estimates
 - [x] Improve similar projects and task display
 - [x] Optimize RowController@reorder to use batch update
@@ -10,10 +11,6 @@
 - [x] Limit Team Activity display to latest 5 items with show more button
 
 ## Priority Tasks
-
-- [ ] Fix focus border cut off on first checkbox in similar project import modal
-    - Focus border on first checkbox is clipped on left side by parent container
-    - Need to adjust parent container padding or overflow properties
 
 - [ ] Add password reset link button for admins in user list
     - Add button similar to delete button for sending password reset link to users

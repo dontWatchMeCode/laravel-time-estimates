@@ -2347,7 +2347,7 @@ function ImportRowsModal({
                                 id="select-all"
                                 checked={selectAll}
                                 onChange={() => onToggleRow(null)}
-                                className="rounded border-gray-300"
+                                className="rounded border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                             />
                             <label
                                 htmlFor="select-all"
@@ -2374,7 +2374,7 @@ function ImportRowsModal({
                                     type="checkbox"
                                     checked={selectedRows.includes(row.id)}
                                     onChange={() => onToggleRow(row.id)}
-                                    className="mt-0.5 rounded border-gray-300"
+                                    className="mt-0.5 rounded border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                                 />
                                 <div className="min-w-0 flex-1">
                                     <div className="truncate text-sm font-medium text-foreground">
