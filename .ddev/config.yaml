@@ -1,17 +1,17 @@
 name: laravel-time-estimates
 type: laravel
 docroot: public
-php_version: "8.5"
+php_version: '8.5'
 webserver_type: nginx-fpm
 xdebug_enabled: false
 additional_hostnames: []
 additional_fqdns: []
 database:
-  type: mariadb
-  version: "10.11"
+    type: mariadb
+    version: '10.11'
 omit_containers: [db]
 use_dns_when_possible: true
-composer_version: "2"
+composer_version: '2'
 disable_settings_management: true
 web_environment: []
 corepack_enable: false
@@ -285,15 +285,4 @@ corepack_enable: false
 # additional_hostnames: []
 # can have their intended affect. 'override_config' affects only behavior of the
 # config.*.yaml file it exists in.
-
-# Many DDEV commands can be extended to run tasks before or after the
-# DDEV command is executed, for example "post-start", "post-import-db",
-# "pre-composer", "post-composer"
-# See https://docs.ddev.com/en/stable/users/extend/custom-commands/ for more
-# information on the commands that can be extended and the tasks you can define
-# for them. Example:
-hooks:
-  post-start:
-    - exec: npm run dev
-      service: web
 
