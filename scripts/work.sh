@@ -48,7 +48,7 @@ TASKS:
 IMPORTANT: If there are similar tasks in @todos.md that make sense to complete together (e.g., related features, same component, overlapping logic), feel free to implement multiple tasks in one session and test all features together. Mark all completed tasks with '- [x]' in todos.md.
 
 VERIFICATION:
-- Run 'ddev npm test', 'ddev npm run format', and 'ddev npm run build' before testing the frontend.
+- Run 'ddev artisan test' for relevant PHP unit tests, 'ddev npm test', 'ddev npm run format', and 'ddev npm run build'.
 - Use the browser MCP tool to visit https://laravel-time-estimates.ddev.site/
 - Credentials: mcp@example.com / password
 - Manually verify the frontend functionality before finishing.
