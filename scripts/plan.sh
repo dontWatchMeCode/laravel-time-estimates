@@ -6,8 +6,15 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Move to the parent directory of the script
 cd "$SCRIPT_DIR/.." || exit 1
 
+# Function to count pending tasks in todos.md
+count_pending_tasks() {
+    grep -c "^- \[ \]" todos.md 2>/dev/null || echo "0"
+}
+
 echo "Planning mode - updating todos.md"
 echo "Current directory: $(pwd)"
+PENDING=$(count_pending_tasks)
+echo "Current pending tasks: $PENDING"
 echo ""
 
 # Read a single line of input
@@ -28,6 +35,8 @@ STRICT RULES:
 - Do NOT create new files (except updating todos.md)
 - Keep the existing structure of todos.md
 - Be concise and clear in task descriptions
+- Mark new tasks with '- [ ]' to indicate they are pending
+- Mark completed tasks with '- [x]' to indicate they are done
 
 USER REQUEST:
 $INPUT
@@ -37,3 +46,5 @@ After updating todos.md, commit the changes with a descriptive message starting 
 
 echo ""
 echo "Planning session completed."
+PENDING=$(count_pending_tasks)
+echo "New pending tasks count: $PENDING"
