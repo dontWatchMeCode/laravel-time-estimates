@@ -14,8 +14,7 @@
 
 ## Next Tasks
 
-- [ ] Add email notifications toggle in user settings to allow users to configure email_notifications_enabled
-
 ## Completed Tasks
 
 - [x] Add admin test mail page with email input, send button, and error feedback to verify mail configuration
+- [x] Add email notifications toggle in user settings to allow users to configure email_notifications_enabled

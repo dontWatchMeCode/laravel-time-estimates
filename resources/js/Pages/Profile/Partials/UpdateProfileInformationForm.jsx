@@ -2,6 +2,7 @@ import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
 import PrimaryButton from '@/Components/PrimaryButton';
 import TextInput from '@/Components/TextInput';
+import { Switch } from '@/components/ui/switch';
 import { Transition } from '@headlessui/react';
 import { Link, useForm, usePage } from '@inertiajs/react';
 
@@ -16,6 +17,7 @@ export default function UpdateProfileInformation({
         useForm({
             name: user.name,
             email: user.email,
+            email_notifications_enabled: user.email_notifications_enabled ?? true,
         });
 
     const submit = (e) => {
@@ -67,6 +69,22 @@ export default function UpdateProfileInformation({
                     />
 
                     <InputError className="mt-2" message={errors.email} />
+                </div>
+
+                <div className="flex items-center justify-between">
+                    <div>
+                        <InputLabel htmlFor="email_notifications_enabled" value="Email Notifications" />
+                        <p className="mt-1 text-sm text-muted-foreground">
+                            Receive email notifications for estimate assignments and updates
+                        </p>
+                    </div>
+                    <Switch
+                        id="email_notifications_enabled"
+                        name="email_notifications_enabled"
+                        checked={data.email_notifications_enabled}
+                        onCheckedChange={(checked) => setData('email_notifications_enabled', checked)}
+                    />
+                    <InputError className="mt-2" message={errors.email_notifications_enabled} />
                 </div>
 
                 {mustVerifyEmail && user.email_verified_at === null && (

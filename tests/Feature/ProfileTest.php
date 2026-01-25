@@ -61,6 +61,79 @@ class ProfileTest extends TestCase
         $this->assertNotNull($user->refresh()->email_verified_at);
     }
 
+    public function test_email_notifications_can_be_enabled(): void
+    {
+        $user = User::factory()->create([
+            'email_notifications_enabled' => false,
+        ]);
+
+        $response = $this
+            ->actingAs($user)
+            ->patch('/profile', [
+                'name' => $user->name,
+                'email' => $user->email,
+                'email_notifications_enabled' => true,
+            ]);
+
+        $response
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/profile');
+
+        $this->assertTrue($user->refresh()->email_notifications_enabled);
+    }
+
+    public function test_email_notifications_can_be_disabled(): void
+    {
+        $user = User::factory()->create([
+            'email_notifications_enabled' => true,
+        ]);
+
+        $response = $this
+            ->actingAs($user)
+            ->patch('/profile', [
+                'name' => $user->name,
+                'email' => $user->email,
+                'email_notifications_enabled' => false,
+            ]);
+
+        $response
+            ->assertSessionHasNoErrors()
+            ->assertRedirect('/profile');
+
+        $this->assertFalse($user->refresh()->email_notifications_enabled);
+    }
+
+    public function test_email_notifications_toggle_requires_boolean(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this
+            ->actingAs($user)
+            ->patch('/profile', [
+                'name' => $user->name,
+                'email' => $user->email,
+                'email_notifications_enabled' => 'not-a-boolean',
+            ]);
+
+        $response->assertSessionHasErrors('email_notifications_enabled');
+    }
+
+    public function test_profile_page_displays_email_notifications_setting(): void
+    {
+        $user = User::factory()->create([
+            'email_notifications_enabled' => false,
+        ]);
+
+        $response = $this
+            ->actingAs($user)
+            ->get('/profile');
+
+        $response->assertOk();
+        $response->assertInertia(fn ($page) => $page
+            ->where('auth.user.email_notifications_enabled', false)
+        );
+    }
+
     public function test_user_can_delete_their_account(): void
     {
         $user = User::factory()->create();
