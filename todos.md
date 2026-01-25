@@ -6,6 +6,8 @@
 
 ## Priority Tasks
 
+- [ ] Add toast notification feedback when sending password reset link in user edit view
+
 ## Completed
 
 - [x] Add focus ring styles to import modal checkboxes (accessibility)
