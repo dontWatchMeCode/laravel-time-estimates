@@ -222,11 +222,11 @@ export default function Show({
 
         for (const line of lines) {
             const trimmed = line.trim();
-            if (!trimmed) continue;
 
             const headingMatch = trimmed.match(/^(#+)\s+(.+)/);
             if (headingMatch) {
                 if (currentTask) {
+                    currentTask.description = currentTask.description.trim();
                     tasks.push(currentTask);
                 }
                 const level = headingMatch[1].length;
@@ -237,8 +237,8 @@ export default function Show({
                     level,
                 };
             } else if (currentTask) {
-                currentTask.description = (currentTask.description + '\n' + trimmed).trim();
-            } else {
+                currentTask.description += (currentTask.description ? '\n' : '') + line;
+            } else if (trimmed) {
                 currentTask = {
                     title: trimmed,
                     description: '',
@@ -250,6 +250,7 @@ export default function Show({
         }
 
         if (currentTask) {
+            currentTask.description = currentTask.description.trim();
             tasks.push(currentTask);
         }
 
