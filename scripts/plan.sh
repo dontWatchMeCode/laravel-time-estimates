@@ -37,6 +37,7 @@ STRICT RULES:
 - Be concise and clear in task descriptions
 - Mark new tasks with '- [ ]' to indicate they are pending
 - Mark completed tasks with '- [x]' to indicate they are done
+- DO NOT delete tasks under '## Needs Manual Review/Testing' - preserve this section with one-line descriptions
 
 USER REQUEST:
 $INPUT
