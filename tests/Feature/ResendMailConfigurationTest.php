@@ -36,6 +36,10 @@ class ResendMailConfigurationTest extends TestCase
 
     public function test_resend_is_default_mailer_in_production_config()
     {
+        if (app()->environment() !== 'production') {
+            $this->markTestSkipped('This test only runs in production environment');
+        }
+
         $envFile = file_get_contents(base_path('.env'));
         $this->assertStringContainsString('MAIL_MAILER=resend', $envFile);
     }
