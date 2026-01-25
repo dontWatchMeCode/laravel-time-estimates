@@ -15,6 +15,14 @@ This application is a Laravel application and its main Laravel ecosystems packag
 - laravel/mcp (MCP) - v0
 - laravel/pint (PINT) - v1
 - laravel/sail (SAIL) - v1
+- laravel/sanctum (SANCTUM) - v4
+- laravel/breeze (BREEZE) - v2
+- inertiajs/inertia-laravel (INERTIA_LARAVEL) - v2
+- @inertiajs/react (INERTIA_REACT) - v2
+- react (REACT) - v18
+- tailwindcss (TAILWINDCSS) - v3
+- tightenco/ziggy (ZIGGY) - v2
+- prettier (PRETTIER) - v3
 - phpunit/phpunit (PHPUNIT) - v11
 
 ## Conventions
