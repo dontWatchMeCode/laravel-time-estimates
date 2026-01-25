@@ -7,6 +7,9 @@
 
 ## Pending
 
+- [ ] Move "Welcome to your dashboard" section above "Team Activity" if both are visible
+- [ ] Hide project type select dropdown on estimate page when no project types exist
+
 ## Completed
 
 - [x] Add idle detection feature to sync/pulling logic (slow to 1-min polling after 30s idle, instant update on mouse movement)
