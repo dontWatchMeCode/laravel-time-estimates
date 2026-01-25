@@ -2601,7 +2601,7 @@ function ImportRowsModal({
                         Select tasks you want to import from this similar project.
                     </DialogDescription>
                 </DialogHeader>
-                <div className="flex-1 space-y-2 overflow-y-auto py-4">
+                <div className="flex-1 space-y-2 overflow-y-auto py-4 pl-1">
                     <div className="mb-4 flex items-center justify-between gap-2 border-b pb-2">
                         <div className="flex items-center gap-2">
                             <input
