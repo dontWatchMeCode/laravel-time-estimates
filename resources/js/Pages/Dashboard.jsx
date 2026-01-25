@@ -86,8 +86,8 @@ export default function Dashboard({ recentlyEdited, assignedEstimates, teamActiv
     const hasRecentlyEdited = recentlyEdited && recentlyEdited.length > 0;
     const hasAssignedEstimates = assignedEstimates && assignedEstimates.length > 0;
     const hasTeamActivities = teamActivities && teamActivities.length > 0;
-    const displayActivities = isExpanded ? teamActivities : teamActivities.slice(0, 20);
-    const hasMoreActivities = teamActivities && teamActivities.length > 20;
+    const displayActivities = isExpanded ? teamActivities : teamActivities.slice(0, 5);
+    const hasMoreActivities = teamActivities && teamActivities.length > 5;
 
     return (
         <AuthenticatedLayout

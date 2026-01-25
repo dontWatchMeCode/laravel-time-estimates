@@ -171,4 +171,61 @@ class RowControllerReorderTest extends TestCase
             ])
             ->assertStatus(302);
     }
+
+    public function test_create_row_assigns_correct_order_to_bottom()
+    {
+        $user = User::factory()->create();
+        $estimate = Estimate::factory()->for($user)->create();
+
+        $row1 = EstimateRow::factory()->for($estimate)->create(['order' => 0]);
+        $row2 = EstimateRow::factory()->for($estimate)->create(['order' => 1]);
+        $row3 = EstimateRow::factory()->for($estimate)->create(['order' => 2]);
+
+        $this->actingAs($user)
+            ->post(route('rows.store'), [
+                'estimate_id' => $estimate->id,
+                'title' => 'New Task',
+                'description' => 'Test description',
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('estimate_rows', [
+            'estimate_id' => $estimate->id,
+            'title' => 'New Task',
+            'order' => 3,
+        ]);
+
+        $this->assertDatabaseHas('estimate_rows', [
+            'id' => $row1->id,
+            'order' => 0,
+        ]);
+        $this->assertDatabaseHas('estimate_rows', [
+            'id' => $row2->id,
+            'order' => 1,
+        ]);
+        $this->assertDatabaseHas('estimate_rows', [
+            'id' => $row3->id,
+            'order' => 2,
+        ]);
+    }
+
+    public function test_create_first_row_assigns_order_zero()
+    {
+        $user = User::factory()->create();
+        $estimate = Estimate::factory()->for($user)->create();
+
+        $this->actingAs($user)
+            ->post(route('rows.store'), [
+                'estimate_id' => $estimate->id,
+                'title' => 'First Task',
+                'description' => 'Test description',
+            ])
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('estimate_rows', [
+            'estimate_id' => $estimate->id,
+            'title' => 'First Task',
+            'order' => 0,
+        ]);
+    }
 }

@@ -23,7 +23,8 @@ class RowController extends Controller
 
         $this->authorize('create', [EstimateRow::class, $estimate]);
 
-        $row = $estimate->rows()->create($request->validated());
+        $maxOrder = $estimate->rows()->max('order') ?? -1;
+        $row = $estimate->rows()->create(array_merge($request->validated(), ['order' => $maxOrder + 1]));
 
         $this->activity->logCreatedRow($row, $estimate);
 

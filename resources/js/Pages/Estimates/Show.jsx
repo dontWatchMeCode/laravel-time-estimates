@@ -252,6 +252,7 @@ export default function Show({
         queryClient.setQueryData(['estimate', estimate.id], (old) => ({
             ...old,
             rows: [
+                ...old.rows,
                 {
                     id: tempId,
                     title: rowForm.data.title,
@@ -260,7 +261,6 @@ export default function Show({
                     is_suggested: false,
                     inputs: [],
                 },
-                ...old.rows,
             ],
         }));
 
