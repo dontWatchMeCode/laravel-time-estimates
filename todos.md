@@ -14,11 +14,14 @@
 
 ## Next Tasks
 
-- [ ] Dashboard changes
-    - Team Activity show max 20 lines + an expand button
-    - Update Assigned to You view to only show unlocked estimates
-    - Assigned to You should be above Recently Edited
+(No pending tasks)
+
 ## Completed Tasks
+
+- [x] Dashboard improvements
+    - Team Activity shows max 20 lines with expand/collapse button
+    - Assigned to You only shows draft (unlocked) estimates
+    - Assigned to You section moved above Recently Edited
 
 - [x] Add admin test mail page with email input, send button, and error feedback to verify mail configuration
 - [x] Add email notifications toggle in user settings to allow users to configure email_notifications_enabled

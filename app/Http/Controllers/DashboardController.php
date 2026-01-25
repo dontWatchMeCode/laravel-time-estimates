@@ -19,6 +19,7 @@ class DashboardController extends Controller
             ->get();
 
         $assignedEstimates = $user->assignedEstimates()
+            ->draft()
             ->withCommonRelations()
             ->latest()
             ->limit(5)

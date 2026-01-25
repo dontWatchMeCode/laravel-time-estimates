@@ -1,6 +1,7 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link } from '@inertiajs/react';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import {
     Table,
     TableBody,
@@ -9,6 +10,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
+import { useState } from 'react';
 
 function getActivityMessage(activity) {
     const type = activity.activity_type;
@@ -80,9 +82,12 @@ function getSubjectLink(activity) {
 }
 
 export default function Dashboard({ recentlyEdited, assignedEstimates, teamActivities }) {
+    const [isExpanded, setIsExpanded] = useState(false);
     const hasRecentlyEdited = recentlyEdited && recentlyEdited.length > 0;
     const hasAssignedEstimates = assignedEstimates && assignedEstimates.length > 0;
     const hasTeamActivities = teamActivities && teamActivities.length > 0;
+    const displayActivities = isExpanded ? teamActivities : teamActivities.slice(0, 20);
+    const hasMoreActivities = teamActivities && teamActivities.length > 20;
 
     return (
         <AuthenticatedLayout
@@ -97,59 +102,6 @@ export default function Dashboard({ recentlyEdited, assignedEstimates, teamActiv
             <div className="py-12">
                 <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
                     <div className="grid gap-6">
-                        {hasRecentlyEdited && (
-                            <div className="overflow-hidden bg-card shadow-sm sm:rounded-lg border border-border">
-                                <div className="p-6 border-b border-border">
-                                    <h3 className="text-lg font-semibold text-foreground">
-                                        Recently Edited
-                                    </h3>
-                                    <p className="text-sm text-muted-foreground mt-1">
-                                        Estimates you've recently worked on
-                                    </p>
-                                </div>
-                                <Table>
-                                    <TableHeader>
-                                        <TableRow>
-                                            <TableHead>Title</TableHead>
-                                            <TableHead>Client</TableHead>
-                                            <TableHead>Type</TableHead>
-                                            <TableHead>Updated</TableHead>
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {recentlyEdited.map((estimate) => (
-                                            <TableRow key={estimate.id}>
-                                                <TableCell>
-                                                    <Link
-                                                        href={route('estimates.show', estimate.id)}
-                                                        className="font-medium text-primary hover:underline"
-                                                    >
-                                                        {estimate.title}
-                                                    </Link>
-                                                    <div className="flex gap-1 mt-1">
-                                                        {estimate.tags && estimate.tags.map((tag) => (
-                                                            <Badge key={tag.id} variant="secondary" className="text-xs">
-                                                                {tag.name}
-                                                            </Badge>
-                                                        ))}
-                                                    </div>
-                                                </TableCell>
-                                                <TableCell>{estimate.client_name}</TableCell>
-                                                <TableCell>
-                                                    <Badge variant={estimate.estimate_type === 'rough' ? 'secondary' : 'default'}>
-                                                        {estimate.estimate_type}
-                                                    </Badge>
-                                                </TableCell>
-                                                <TableCell className="text-muted-foreground">
-                                                    {new Date(estimate.updated_at).toLocaleDateString()}
-                                                </TableCell>
-                                            </TableRow>
-                                        ))}
-                                    </TableBody>
-                                </Table>
-                            </div>
-                        )}
-
                         {hasAssignedEstimates && (
                             <div className="overflow-hidden bg-card shadow-sm sm:rounded-lg border border-border">
                                 <div className="p-6 border-b border-border">
@@ -205,6 +157,59 @@ export default function Dashboard({ recentlyEdited, assignedEstimates, teamActiv
                             </div>
                         )}
 
+                        {hasRecentlyEdited && (
+                            <div className="overflow-hidden bg-card shadow-sm sm:rounded-lg border border-border">
+                                <div className="p-6 border-b border-border">
+                                    <h3 className="text-lg font-semibold text-foreground">
+                                        Recently Edited
+                                    </h3>
+                                    <p className="text-sm text-muted-foreground mt-1">
+                                        Estimates you've recently worked on
+                                    </p>
+                                </div>
+                                <Table>
+                                    <TableHeader>
+                                        <TableRow>
+                                            <TableHead>Title</TableHead>
+                                            <TableHead>Client</TableHead>
+                                            <TableHead>Type</TableHead>
+                                            <TableHead>Updated</TableHead>
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {recentlyEdited.map((estimate) => (
+                                            <TableRow key={estimate.id}>
+                                                <TableCell>
+                                                    <Link
+                                                        href={route('estimates.show', estimate.id)}
+                                                        className="font-medium text-primary hover:underline"
+                                                    >
+                                                        {estimate.title}
+                                                    </Link>
+                                                    <div className="flex gap-1 mt-1">
+                                                        {estimate.tags && estimate.tags.map((tag) => (
+                                                            <Badge key={tag.id} variant="secondary" className="text-xs">
+                                                                {tag.name}
+                                                            </Badge>
+                                                        ))}
+                                                    </div>
+                                                </TableCell>
+                                                <TableCell>{estimate.client_name}</TableCell>
+                                                <TableCell>
+                                                    <Badge variant={estimate.estimate_type === 'rough' ? 'secondary' : 'default'}>
+                                                        {estimate.estimate_type}
+                                                    </Badge>
+                                                </TableCell>
+                                                <TableCell className="text-muted-foreground">
+                                                    {new Date(estimate.updated_at).toLocaleDateString()}
+                                                </TableCell>
+                                            </TableRow>
+                                        ))}
+                                    </TableBody>
+                                </Table>
+                            </div>
+                        )}
+
                         {hasTeamActivities && (
                             <div className="overflow-hidden bg-card shadow-sm sm:rounded-lg border border-border">
                                 <div className="p-6 border-b border-border">
@@ -216,7 +221,7 @@ export default function Dashboard({ recentlyEdited, assignedEstimates, teamActiv
                                     </p>
                                 </div>
                                 <div className="divide-y divide-border">
-                                    {teamActivities.map((activity) => (
+                                    {displayActivities.map((activity) => (
                                         <div key={activity.id} className="p-4 hover:bg-muted/50 transition-colors">
                                             <div className="flex items-start justify-between gap-4">
                                                 <div className="flex-1 min-w-0">
@@ -247,6 +252,17 @@ export default function Dashboard({ recentlyEdited, assignedEstimates, teamActiv
                                         </div>
                                     ))}
                                 </div>
+                                {hasMoreActivities && (
+                                    <div className="p-4 border-t border-border">
+                                        <Button
+                                            variant="outline"
+                                            className="w-full"
+                                            onClick={() => setIsExpanded(!isExpanded)}
+                                        >
+                                            {isExpanded ? 'Show less' : `Show all (${teamActivities.length})`}
+                                        </Button>
+                                    </div>
+                                )}
                             </div>
                         )}
 
