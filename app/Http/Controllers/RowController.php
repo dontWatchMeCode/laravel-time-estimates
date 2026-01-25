@@ -9,6 +9,7 @@ use App\Models\Estimate;
 use App\Models\EstimateRow;
 use App\Services\ActivityService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
 
 class RowController extends Controller
 {
@@ -53,9 +54,8 @@ class RowController extends Controller
             abort(422, 'Row IDs must match exactly the rows belonging to this estimate.');
         }
 
-        foreach ($request->ids as $index => $id) {
-            $estimate->rows()->where('id', $id)->update(['order' => $index]);
-        }
+        $cases = collect($request->ids)->map(fn ($id, $index) => 'WHEN id = '.(int) $id.' THEN '.$index)->implode(' ');
+        EstimateRow::whereIn('id', $request->ids)->update(['order' => DB::raw("CASE {$cases} END")]);
 
         return back();
     }

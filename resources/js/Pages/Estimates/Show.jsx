@@ -246,11 +246,32 @@ export default function Show({
 
     const submitRow = (e) => {
         e.preventDefault();
+        const previousData = queryClient.getQueryData(['estimate', estimate.id]);
+        const tempId = -Date.now();
+
+        queryClient.setQueryData(['estimate', estimate.id], (old) => ({
+            ...old,
+            rows: [
+                {
+                    id: tempId,
+                    title: rowForm.data.title,
+                    description: rowForm.data.description,
+                    order: old.rows.length,
+                    is_suggested: false,
+                    inputs: [],
+                },
+                ...old.rows,
+            ],
+        }));
+
         rowForm.post(route('rows.store'), {
-            onSuccess: () => {
+            onSuccess: (response) => {
                 rowForm.reset();
                 setIsTaskModalOpen(false);
                 queryClient.invalidateQueries(['estimate', estimate.id]);
+            },
+            onError: () => {
+                queryClient.setQueryData(['estimate', estimate.id], previousData);
             },
         });
     };
@@ -289,6 +310,7 @@ export default function Show({
     };
 
     const handleReorder = (rowId, direction) => {
+        const previousData = queryClient.getQueryData(['estimate', estimate.id]);
         const rows = [...estimate.rows];
         const index = rows.findIndex((r) => r.id === rowId);
         if (index === -1) return;
@@ -298,6 +320,11 @@ export default function Show({
 
         [rows[index], rows[newIndex]] = [rows[newIndex], rows[index]];
 
+        queryClient.setQueryData(['estimate', estimate.id], (old) => ({
+            ...old,
+            rows,
+        }));
+
         axios
             .post(route('rows.reorder'), {
                 estimate_id: estimate.id,
@@ -305,6 +332,9 @@ export default function Show({
             })
             .then(() => {
                 queryClient.invalidateQueries(['estimate', estimate.id]);
+            })
+            .catch(() => {
+                queryClient.setQueryData(['estimate', estimate.id], previousData);
             });
     };
 
@@ -1833,9 +1863,18 @@ function RowItem({
 
     const handleDelete = () => {
         showConfirm('Delete Task', 'Delete this task?', () => {
+            const previousData = queryClient.getQueryData(['estimate', row.estimate_id]);
+
+            queryClient.setQueryData(['estimate', row.estimate_id], (old) => ({
+                ...old,
+                rows: old.rows.filter((r) => r.id !== row.id),
+            }));
+
             destroy(route('rows.destroy', row.id), {
                 preserveScroll: true,
                 onSuccess: () => queryClient.invalidateQueries(['estimate', row.estimate_id]),
+                onError: () =>
+                    queryClient.setQueryData(['estimate', row.estimate_id], previousData),
             });
         });
     };
