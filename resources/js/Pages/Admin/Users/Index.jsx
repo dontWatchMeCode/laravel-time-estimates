@@ -1,5 +1,14 @@
-import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+// External imports
+import { useState, useCallback } from 'react';
 import { Head, useForm, router } from '@inertiajs/react';
+
+// Layout
+import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+
+// Hooks
+import { useConfirmModal } from '@/hooks/useConfirmModal';
+
+// UI Components
 import { Button } from '@/components/ui/button';
 import {
     Table,
@@ -30,23 +39,21 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { useState, useCallback } from 'react';
+
+// Icons
 import { Trash2, UserPlus, Shield, Users, UserCheck, KeyRound, Edit } from 'lucide-react';
+
+// Components
 import ConfirmModal from '@/Components/ConfirmModal';
 
 export default function Index({ auth, users }) {
-    const [open, setOpen] = useState(false);
-    const [editModal, setEditModal] = useState({
-        show: false,
-        user: null,
-    });
-    const [confirmModal, setConfirmModal] = useState({
-        show: false,
-        title: '',
-        message: '',
-        onConfirm: null,
-    });
-    const { data, setData, post, processing, errors, reset } = useForm({
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const [editModal, setEditModal] = useState({ show: false, user: null });
+
+    const { confirmModal, showConfirm, closeConfirm } = useConfirmModal();
+
+    // Create user form
+    const createForm = useForm({
         name: '',
         email: '',
         password: '',
@@ -61,35 +68,8 @@ export default function Index({ auth, users }) {
         can_update_project_details: false,
     });
 
-    const handleRoleChange = (newRole) => {
-        setData('role', newRole);
-        setData('can_manage_users', false);
-        setData('can_manage_project_types', false);
-        setData('can_assign', false);
-        setData('can_finalize', false);
-        setData('can_change_tags', false);
-        setData('can_enforce_blind_estimation', false);
-        setData('can_update_project_details', false);
-    };
-
-    const handleEditRoleChange = (newRole) => {
-        setEditData('role', newRole);
-        setEditData('can_manage_users', false);
-        setEditData('can_manage_project_types', false);
-        setEditData('can_assign', false);
-        setEditData('can_finalize', false);
-        setEditData('can_change_tags', false);
-        setEditData('can_enforce_blind_estimation', false);
-        setEditData('can_update_project_details', false);
-    };
-    const {
-        data: editData,
-        setData: setEditData,
-        patch: editPatch,
-        processing: editProcessing,
-        errors: editErrors,
-        reset: editReset,
-    } = useForm({
+    // Edit user form
+    const editForm = useForm({
         name: '',
         email: '',
         role: 'member',
@@ -103,27 +83,31 @@ export default function Index({ auth, users }) {
         can_update_project_details: false,
     });
 
-    const canImpersonate = (user) => {
-        return user.email !== auth.user.email && user.is_active;
+    // Handlers
+    const handleRoleChange = (newRole, form, setData) => {
+        setData('role', newRole);
+        setData('can_manage_users', false);
+        setData('can_manage_project_types', false);
+        setData('can_assign', false);
+        setData('can_finalize', false);
+        setData('can_change_tags', false);
+        setData('can_enforce_blind_estimation', false);
+        setData('can_update_project_details', false);
     };
 
-    const showConfirm = useCallback((title, message, onConfirm) => {
-        setConfirmModal({ show: true, title, message, onConfirm });
-    }, []);
-
-    const submit = (e) => {
+    const submitCreate = (e) => {
         e.preventDefault();
-        post(route('admin.users.store'), {
+        createForm.post(route('admin.users.store'), {
             onSuccess: () => {
-                setOpen(false);
-                reset();
+                setIsCreateModalOpen(false);
+                createForm.reset();
             },
         });
     };
 
     const openEditModal = (user) => {
         setEditModal({ show: true, user });
-        setEditData({
+        editForm.setData({
             name: user.name,
             email: user.email,
             role: user.role,
@@ -140,28 +124,22 @@ export default function Index({ auth, users }) {
 
     const closeEditModal = () => {
         setEditModal({ show: false, user: null });
-        editReset();
+        editForm.reset();
     };
 
     const submitEdit = (e) => {
         e.preventDefault();
-        editPatch(route('admin.users.update', editModal.user.id), {
-            onSuccess: () => {
-                closeEditModal();
-            },
+        editForm.patch(route('admin.users.update', editModal.user.id), {
+            onSuccess: closeEditModal,
         });
     };
 
     const toggleStatus = (user) => {
-        router.patch(route('admin.users.update', user.id), {
-            is_active: !user.is_active,
-        });
+        router.patch(route('admin.users.update', user.id), { is_active: !user.is_active });
     };
 
     const changeRole = (user, newRole) => {
-        router.patch(route('admin.users.update', user.id), {
-            role: newRole,
-        });
+        router.patch(route('admin.users.update', user.id), { role: newRole });
     };
 
     const deleteUser = (user) => {
@@ -182,17 +160,360 @@ export default function Index({ auth, users }) {
         router.post(route('admin.users.send-password-reset', user.id));
     };
 
-    const getRoleBadgeVariant = (role) => {
-        switch (role) {
-            case 'admin':
-                return 'default';
-            case 'manager':
-                return 'outline';
-            default:
-                return 'secondary';
-        }
-    };
+    const canImpersonate = (user) => user.email !== auth.user.email && user.is_active;
 
+    return (
+        <TooltipProvider>
+            <AuthenticatedLayout
+                header={
+                    <UsersHeader
+                        isCreateModalOpen={isCreateModalOpen}
+                        setIsCreateModalOpen={setIsCreateModalOpen}
+                        createForm={createForm}
+                        onSubmitCreate={submitCreate}
+                        onRoleChange={(role) =>
+                            handleRoleChange(role, createForm, createForm.setData)
+                        }
+                        editModal={editModal}
+                        closeEditModal={closeEditModal}
+                        editForm={editForm}
+                        onSubmitEdit={submitEdit}
+                        onEditRoleChange={(role) =>
+                            handleRoleChange(role, editForm, editForm.setData)
+                        }
+                        currentUserEmail={auth.user.email}
+                    />
+                }
+            >
+                <Head title="User Management" />
+
+                <div className="py-12">
+                    <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
+                        <div className="overflow-hidden border border-border bg-card p-6 shadow-sm sm:rounded-lg">
+                            <UsersTable
+                                users={users}
+                                currentUserEmail={auth.user.email}
+                                onEdit={openEditModal}
+                                onChangeRole={changeRole}
+                                onToggleStatus={toggleStatus}
+                                onDelete={deleteUser}
+                                onImpersonate={impersonateUser}
+                                onSendPasswordReset={sendPasswordReset}
+                                canImpersonate={canImpersonate}
+                            />
+                        </div>
+                    </div>
+                </div>
+
+                <ConfirmModal
+                    show={confirmModal.show}
+                    title={confirmModal.title}
+                    message={confirmModal.message}
+                    onClose={closeConfirm}
+                    onConfirm={confirmModal.onConfirm}
+                />
+            </AuthenticatedLayout>
+        </TooltipProvider>
+    );
+}
+
+/**
+ * Page header with create and edit dialogs.
+ */
+function UsersHeader({
+    isCreateModalOpen,
+    setIsCreateModalOpen,
+    createForm,
+    onSubmitCreate,
+    onRoleChange,
+    editModal,
+    closeEditModal,
+    editForm,
+    onSubmitEdit,
+    onEditRoleChange,
+    currentUserEmail,
+}) {
+    return (
+        <div className="flex items-center justify-between">
+            <h2 className="text-xl font-semibold leading-tight text-foreground">User Management</h2>
+            <CreateUserDialog
+                isOpen={isCreateModalOpen}
+                setIsOpen={setIsCreateModalOpen}
+                form={createForm}
+                onSubmit={onSubmitCreate}
+                onRoleChange={onRoleChange}
+            />
+            <EditUserDialog
+                isOpen={editModal.show}
+                onClose={closeEditModal}
+                user={editModal.user}
+                form={editForm}
+                onSubmit={onSubmitEdit}
+                onRoleChange={onEditRoleChange}
+                currentUserEmail={currentUserEmail}
+            />
+        </div>
+    );
+}
+
+/**
+ * Create user dialog.
+ */
+function CreateUserDialog({ isOpen, setIsOpen, form, onSubmit, onRoleChange }) {
+    return (
+        <Dialog open={isOpen} onOpenChange={setIsOpen}>
+            <DialogTrigger asChild>
+                <Button>
+                    <UserPlus className="mr-2 h-4 w-4" />
+                    Create User
+                </Button>
+            </DialogTrigger>
+            <DialogContent>
+                <form onSubmit={onSubmit}>
+                    <DialogHeader>
+                        <DialogTitle>Create New User</DialogTitle>
+                        <DialogDescription>Add a new team member to the system.</DialogDescription>
+                    </DialogHeader>
+                    <div className="grid gap-4 py-4">
+                        <FormField
+                            id="name"
+                            label="Name"
+                            value={form.data.name}
+                            onChange={(e) => form.setData('name', e.target.value)}
+                            error={form.errors.name}
+                            required
+                        />
+                        <FormField
+                            id="email"
+                            label="Email"
+                            type="email"
+                            value={form.data.email}
+                            onChange={(e) => form.setData('email', e.target.value)}
+                            error={form.errors.email}
+                            required
+                        />
+                        <FormField
+                            id="password"
+                            label="Password"
+                            type="password"
+                            value={form.data.password}
+                            onChange={(e) => form.setData('password', e.target.value)}
+                            error={form.errors.password}
+                            required
+                        />
+                        <FormField
+                            id="password_confirmation"
+                            label="Confirm Password"
+                            type="password"
+                            value={form.data.password_confirmation}
+                            onChange={(e) => form.setData('password_confirmation', e.target.value)}
+                            required
+                        />
+                        <RoleSelector
+                            value={form.data.role}
+                            onChange={onRoleChange}
+                            error={form.errors.role}
+                        />
+                        <PermissionsSection
+                            role={form.data.role}
+                            data={form.data}
+                            setData={form.setData}
+                        />
+                    </div>
+                    <DialogFooter>
+                        <Button type="submit" disabled={form.processing}>
+                            Create User
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+/**
+ * Edit user dialog.
+ */
+function EditUserDialog({ isOpen, onClose, user, form, onSubmit, onRoleChange, currentUserEmail }) {
+    return (
+        <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+            <DialogContent>
+                <form onSubmit={onSubmit}>
+                    <DialogHeader>
+                        <DialogTitle>Edit User</DialogTitle>
+                        <DialogDescription>Update user information and settings.</DialogDescription>
+                    </DialogHeader>
+                    <div className="grid gap-4 py-4">
+                        <FormField
+                            id="edit-name"
+                            label="Name"
+                            value={form.data.name}
+                            onChange={(e) => form.setData('name', e.target.value)}
+                            error={form.errors.name}
+                            required
+                        />
+                        <FormField
+                            id="edit-email"
+                            label="Email"
+                            type="email"
+                            value={form.data.email}
+                            onChange={(e) => form.setData('email', e.target.value)}
+                            error={form.errors.email}
+                            required
+                        />
+                        <RoleSelector
+                            value={form.data.role}
+                            onChange={onRoleChange}
+                            error={form.errors.role}
+                            disabled={user?.email === currentUserEmail}
+                            idPrefix="edit-"
+                        />
+                        <div className="flex items-center justify-between">
+                            <div className="grid gap-1 text-left">
+                                <Label htmlFor="edit-email-notifications">
+                                    Email Notifications
+                                </Label>
+                                <p className="text-xs text-muted-foreground">
+                                    Receive email notifications for updates
+                                </p>
+                            </div>
+                            <Switch
+                                id="edit-email-notifications"
+                                checked={form.data.email_notifications_enabled}
+                                onCheckedChange={(checked) =>
+                                    form.setData('email_notifications_enabled', checked)
+                                }
+                            />
+                        </div>
+                        <PermissionsSection
+                            role={form.data.role}
+                            data={form.data}
+                            setData={form.setData}
+                            idPrefix="edit-"
+                        />
+                    </div>
+                    <DialogFooter>
+                        <Button type="submit" disabled={form.processing}>
+                            Save Changes
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+/**
+ * Reusable form field.
+ */
+function FormField({ id, label, type = 'text', value, onChange, error, required }) {
+    return (
+        <div className="grid gap-2 text-left">
+            <Label htmlFor={id}>{label}</Label>
+            <Input id={id} type={type} value={value} onChange={onChange} required={required} />
+            {error && <div className="text-xs text-destructive">{error}</div>}
+        </div>
+    );
+}
+
+/**
+ * Role selector component.
+ */
+function RoleSelector({ value, onChange, error, disabled, idPrefix = '' }) {
+    return (
+        <div className="grid gap-2 text-left">
+            <Label htmlFor={`${idPrefix}role`}>Role</Label>
+            <Select value={value} onValueChange={onChange} disabled={disabled}>
+                <SelectTrigger>
+                    <SelectValue placeholder="Select role" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="member">Member</SelectItem>
+                    <SelectItem value="manager">Manager</SelectItem>
+                    <SelectItem value="admin">Admin</SelectItem>
+                </SelectContent>
+            </Select>
+            {error && <div className="text-xs text-destructive">{error}</div>}
+        </div>
+    );
+}
+
+/**
+ * Permissions section based on role.
+ */
+function PermissionsSection({ role, data, setData, idPrefix = '' }) {
+    const permissions = [
+        { key: 'can_manage_users', label: 'Manage Users', roles: ['manager'] },
+        { key: 'can_manage_project_types', label: 'Manage Project Types', roles: ['manager'] },
+        { key: 'can_assign', label: 'Can Assign Users', roles: ['member'] },
+        { key: 'can_finalize', label: 'Can Finalize/Unfinalize Estimates', roles: ['member'] },
+        { key: 'can_change_tags', label: 'Can Change Tags', roles: ['member'] },
+        {
+            key: 'can_enforce_blind_estimation',
+            label: 'Can Enforce Blind Estimation',
+            roles: ['member'],
+        },
+        {
+            key: 'can_update_project_details',
+            label: 'Can Update Project Details',
+            roles: ['member'],
+        },
+    ];
+
+    const visiblePermissions = permissions.filter((p) => p.roles.includes(role));
+
+    return (
+        <div className="space-y-3">
+            <Label className="text-base font-semibold">Permissions</Label>
+            <div className="space-y-2 pl-2">
+                {visiblePermissions.length > 0 ? (
+                    <>
+                        {visiblePermissions.map((permission) => (
+                            <div key={permission.key} className="flex items-center justify-between">
+                                <Label
+                                    htmlFor={`${idPrefix}${permission.key}`}
+                                    className="text-sm font-normal"
+                                >
+                                    {permission.label}
+                                </Label>
+                                <Switch
+                                    id={`${idPrefix}${permission.key}`}
+                                    checked={data[permission.key]}
+                                    onCheckedChange={(checked) => setData(permission.key, checked)}
+                                />
+                            </div>
+                        ))}
+                        {role === 'manager' && (
+                            <p className="text-xs text-muted-foreground">
+                                Managers have implicit access to assign users, finalize estimates,
+                                change tags, enforce blind estimation, and update project details.
+                            </p>
+                        )}
+                    </>
+                ) : role === 'admin' ? (
+                    <p className="text-xs text-muted-foreground">
+                        Admins have full access to all permissions.
+                    </p>
+                ) : null}
+            </div>
+        </div>
+    );
+}
+
+/**
+ * Users table.
+ */
+function UsersTable({
+    users,
+    currentUserEmail,
+    onEdit,
+    onChangeRole,
+    onToggleStatus,
+    onDelete,
+    onImpersonate,
+    onSendPasswordReset,
+    canImpersonate,
+}) {
     const getRoleIcon = (role) => {
         switch (role) {
             case 'admin':
@@ -205,700 +526,154 @@ export default function Index({ auth, users }) {
     };
 
     return (
-        <TooltipProvider>
-            <AuthenticatedLayout
-                header={
-                    <div className="flex items-center justify-between">
-                        <h2 className="text-xl font-semibold leading-tight text-foreground">
-                            User Management
-                        </h2>
-                        <Dialog open={open} onOpenChange={setOpen}>
-                            <DialogTrigger asChild>
-                                <Button>
-                                    <UserPlus className="mr-2 h-4 w-4" />
-                                    Create User
-                                </Button>
-                            </DialogTrigger>
-                            <DialogContent>
-                                <form onSubmit={submit}>
-                                    <DialogHeader>
-                                        <DialogTitle>Create New User</DialogTitle>
-                                        <DialogDescription>
-                                            Add a new team member to the system.
-                                        </DialogDescription>
-                                    </DialogHeader>
-                                    <div className="grid gap-4 py-4">
-                                        <div className="grid gap-2 text-left">
-                                            <Label htmlFor="name">Name</Label>
-                                            <Input
-                                                id="name"
-                                                value={data.name}
-                                                onChange={(e) => setData('name', e.target.value)}
-                                                required
-                                            />
-                                            {errors.name && (
-                                                <div className="text-xs text-destructive">
-                                                    {errors.name}
-                                                </div>
-                                            )}
-                                        </div>
-                                        <div className="grid gap-2 text-left">
-                                            <Label htmlFor="email">Email</Label>
-                                            <Input
-                                                id="email"
-                                                type="email"
-                                                value={data.email}
-                                                onChange={(e) => setData('email', e.target.value)}
-                                                required
-                                            />
-                                            {errors.email && (
-                                                <div className="text-xs text-destructive">
-                                                    {errors.email}
-                                                </div>
-                                            )}
-                                        </div>
-                                        <div className="grid gap-2 text-left">
-                                            <Label htmlFor="password">Password</Label>
-                                            <Input
-                                                id="password"
-                                                type="password"
-                                                value={data.password}
-                                                onChange={(e) =>
-                                                    setData('password', e.target.value)
-                                                }
-                                                required
-                                            />
-                                            {errors.password && (
-                                                <div className="text-xs text-destructive">
-                                                    {errors.password}
-                                                </div>
-                                            )}
-                                        </div>
-                                        <div className="grid gap-2 text-left">
-                                            <Label htmlFor="password_confirmation">
-                                                Confirm Password
-                                            </Label>
-                                            <Input
-                                                id="password_confirmation"
-                                                type="password"
-                                                value={data.password_confirmation}
-                                                onChange={(e) =>
-                                                    setData('password_confirmation', e.target.value)
-                                                }
-                                                required
-                                            />
-                                        </div>
-                                        <div className="grid gap-2 text-left">
-                                            <Label htmlFor="role">Role</Label>
-                                            <Select
-                                                value={data.role}
-                                                onValueChange={handleRoleChange}
-                                            >
-                                                <SelectTrigger>
-                                                    <SelectValue placeholder="Select role" />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    <SelectItem value="member">Member</SelectItem>
-                                                    <SelectItem value="manager">Manager</SelectItem>
-                                                    <SelectItem value="admin">Admin</SelectItem>
-                                                </SelectContent>
-                                            </Select>
-                                            {errors.role && (
-                                                <div className="text-xs text-destructive">
-                                                    {errors.role}
-                                                </div>
-                                            )}
-                                        </div>
-                                        <div className="space-y-3">
-                                            <Label className="text-base font-semibold">
-                                                Permissions
-                                            </Label>
-                                            <div className="space-y-2 pl-2">
-                                                {data.role === 'manager' && (
-                                                    <>
-                                                        <div className="flex items-center justify-between">
-                                                            <Label
-                                                                htmlFor="can_manage_users"
-                                                                className="text-sm font-normal"
-                                                            >
-                                                                Manage Users
-                                                            </Label>
-                                                            <Switch
-                                                                id="can_manage_users"
-                                                                checked={data.can_manage_users}
-                                                                onCheckedChange={(checked) =>
-                                                                    setData(
-                                                                        'can_manage_users',
-                                                                        checked
-                                                                    )
-                                                                }
-                                                            />
-                                                        </div>
-                                                        <div className="flex items-center justify-between">
-                                                            <Label
-                                                                htmlFor="can_manage_project_types"
-                                                                className="text-sm font-normal"
-                                                            >
-                                                                Manage Project Types
-                                                            </Label>
-                                                            <Switch
-                                                                id="can_manage_project_types"
-                                                                checked={
-                                                                    data.can_manage_project_types
-                                                                }
-                                                                onCheckedChange={(checked) =>
-                                                                    setData(
-                                                                        'can_manage_project_types',
-                                                                        checked
-                                                                    )
-                                                                }
-                                                            />
-                                                        </div>
-                                                        <p className="text-xs text-muted-foreground">
-                                                            Managers have implicit access to assign
-                                                            users, finalize estimates, change tags,
-                                                            enforce blind estimation, and update
-                                                            project details.
-                                                        </p>
-                                                    </>
-                                                )}
-                                                {data.role === 'member' && (
-                                                    <>
-                                                        <div className="flex items-center justify-between">
-                                                            <Label
-                                                                htmlFor="can_assign"
-                                                                className="text-sm font-normal"
-                                                            >
-                                                                Can Assign Users
-                                                            </Label>
-                                                            <Switch
-                                                                id="can_assign"
-                                                                checked={data.can_assign}
-                                                                onCheckedChange={(checked) =>
-                                                                    setData('can_assign', checked)
-                                                                }
-                                                            />
-                                                        </div>
-                                                        <div className="flex items-center justify-between">
-                                                            <Label
-                                                                htmlFor="can_finalize"
-                                                                className="text-sm font-normal"
-                                                            >
-                                                                Can Finalize/Unfinalize Estimates
-                                                            </Label>
-                                                            <Switch
-                                                                id="can_finalize"
-                                                                checked={data.can_finalize}
-                                                                onCheckedChange={(checked) =>
-                                                                    setData('can_finalize', checked)
-                                                                }
-                                                            />
-                                                        </div>
-                                                        <div className="flex items-center justify-between">
-                                                            <Label
-                                                                htmlFor="can_change_tags"
-                                                                className="text-sm font-normal"
-                                                            >
-                                                                Can Change Tags
-                                                            </Label>
-                                                            <Switch
-                                                                id="can_change_tags"
-                                                                checked={data.can_change_tags}
-                                                                onCheckedChange={(checked) =>
-                                                                    setData(
-                                                                        'can_change_tags',
-                                                                        checked
-                                                                    )
-                                                                }
-                                                            />
-                                                        </div>
-                                                        <div className="flex items-center justify-between">
-                                                            <Label
-                                                                htmlFor="can_enforce_blind_estimation"
-                                                                className="text-sm font-normal"
-                                                            >
-                                                                Can Enforce Blind Estimation
-                                                            </Label>
-                                                            <Switch
-                                                                id="can_enforce_blind_estimation"
-                                                                checked={
-                                                                    data.can_enforce_blind_estimation
-                                                                }
-                                                                onCheckedChange={(checked) =>
-                                                                    setData(
-                                                                        'can_enforce_blind_estimation',
-                                                                        checked
-                                                                    )
-                                                                }
-                                                            />
-                                                        </div>
-                                                        <div className="flex items-center justify-between">
-                                                            <Label
-                                                                htmlFor="can_update_project_details"
-                                                                className="text-sm font-normal"
-                                                            >
-                                                                Can Update Project Details
-                                                            </Label>
-                                                            <Switch
-                                                                id="can_update_project_details"
-                                                                checked={
-                                                                    data.can_update_project_details
-                                                                }
-                                                                onCheckedChange={(checked) =>
-                                                                    setData(
-                                                                        'can_update_project_details',
-                                                                        checked
-                                                                    )
-                                                                }
-                                                            />
-                                                        </div>
-                                                    </>
-                                                )}
-                                                {data.role === 'admin' && (
-                                                    <p className="text-xs text-muted-foreground">
-                                                        Admins have full access to all permissions.
-                                                    </p>
-                                                )}
-                                            </div>
-                                        </div>
+        <Table>
+            <TableHeader>
+                <TableRow>
+                    <TableHead>Name</TableHead>
+                    <TableHead>Email</TableHead>
+                    <TableHead>Role</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+            </TableHeader>
+            <TableBody>
+                {users.map((user) => (
+                    <TableRow key={user.id}>
+                        <TableCell className="font-medium text-foreground">
+                            {user.name}
+                            {user.email === currentUserEmail && (
+                                <Badge variant="outline" className="ml-2">
+                                    You
+                                </Badge>
+                            )}
+                        </TableCell>
+                        <TableCell className="text-muted-foreground">{user.email}</TableCell>
+                        <TableCell>
+                            <Select
+                                value={user.role}
+                                onValueChange={(newRole) => onChangeRole(user, newRole)}
+                                disabled={user.email === currentUserEmail}
+                            >
+                                <SelectTrigger className="h-8 w-[120px]">
+                                    <div className="flex items-center">
+                                        {getRoleIcon(user.role)}
+                                        <SelectValue />
                                     </div>
-                                    <DialogFooter>
-                                        <Button type="submit" disabled={processing}>
-                                            Create User
-                                        </Button>
-                                    </DialogFooter>
-                                </form>
-                            </DialogContent>
-                        </Dialog>
-                        <Dialog
-                            open={editModal.show}
-                            onOpenChange={(open) => !open && closeEditModal()}
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="member">Member</SelectItem>
+                                    <SelectItem value="manager">Manager</SelectItem>
+                                    <SelectItem value="admin">Admin</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </TableCell>
+                        <TableCell>
+                            <div className="flex items-center gap-2">
+                                <Switch
+                                    checked={user.is_active}
+                                    onCheckedChange={() => onToggleStatus(user)}
+                                    disabled={user.email === currentUserEmail}
+                                />
+                                <Badge variant={user.is_active ? 'default' : 'secondary'}>
+                                    {user.is_active ? 'ACTIVE' : 'DEACTIVATED'}
+                                </Badge>
+                            </div>
+                        </TableCell>
+                        <TableCell className="text-right">
+                            <UserActions
+                                user={user}
+                                currentUserEmail={currentUserEmail}
+                                onEdit={onEdit}
+                                onDelete={onDelete}
+                                onImpersonate={onImpersonate}
+                                onSendPasswordReset={onSendPasswordReset}
+                                canImpersonate={canImpersonate}
+                            />
+                        </TableCell>
+                    </TableRow>
+                ))}
+            </TableBody>
+        </Table>
+    );
+}
+
+/**
+ * User action buttons.
+ */
+function UserActions({
+    user,
+    currentUserEmail,
+    onEdit,
+    onDelete,
+    onImpersonate,
+    onSendPasswordReset,
+    canImpersonate,
+}) {
+    return (
+        <div className="flex justify-end gap-2">
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <span className="inline-flex">
+                        <Button variant="ghost" size="sm" onClick={() => onEdit(user)}>
+                            <Edit className="h-4 w-4" />
+                        </Button>
+                    </span>
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>Edit user</p>
+                </TooltipContent>
+            </Tooltip>
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <span className="inline-flex">
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => onImpersonate(user)}
+                            disabled={!canImpersonate(user)}
                         >
-                            <DialogContent>
-                                <form onSubmit={submitEdit}>
-                                    <DialogHeader>
-                                        <DialogTitle>Edit User</DialogTitle>
-                                        <DialogDescription>
-                                            Update user information and settings.
-                                        </DialogDescription>
-                                    </DialogHeader>
-                                    <div className="grid gap-4 py-4">
-                                        <div className="grid gap-2 text-left">
-                                            <Label htmlFor="edit-name">Name</Label>
-                                            <Input
-                                                id="edit-name"
-                                                value={editData.name}
-                                                onChange={(e) =>
-                                                    setEditData('name', e.target.value)
-                                                }
-                                                required
-                                            />
-                                            {editErrors.name && (
-                                                <div className="text-xs text-destructive">
-                                                    {editErrors.name}
-                                                </div>
-                                            )}
-                                        </div>
-                                        <div className="grid gap-2 text-left">
-                                            <Label htmlFor="edit-email">Email</Label>
-                                            <Input
-                                                id="edit-email"
-                                                type="email"
-                                                value={editData.email}
-                                                onChange={(e) =>
-                                                    setEditData('email', e.target.value)
-                                                }
-                                                required
-                                            />
-                                            {editErrors.email && (
-                                                <div className="text-xs text-destructive">
-                                                    {editErrors.email}
-                                                </div>
-                                            )}
-                                        </div>
-                                        <div className="grid gap-2 text-left">
-                                            <Label htmlFor="edit-role">Role</Label>
-                                            <Select
-                                                value={editData.role}
-                                                onValueChange={handleEditRoleChange}
-                                                disabled={editModal.user?.email === auth.user.email}
-                                            >
-                                                <SelectTrigger>
-                                                    <SelectValue placeholder="Select role" />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    <SelectItem value="member">Member</SelectItem>
-                                                    <SelectItem value="manager">Manager</SelectItem>
-                                                    <SelectItem value="admin">Admin</SelectItem>
-                                                </SelectContent>
-                                            </Select>
-                                            {editErrors.role && (
-                                                <div className="text-xs text-destructive">
-                                                    {editErrors.role}
-                                                </div>
-                                            )}
-                                        </div>
-                                        <div className="flex items-center justify-between">
-                                            <div className="grid gap-1 text-left">
-                                                <Label htmlFor="edit-email-notifications">
-                                                    Email Notifications
-                                                </Label>
-                                                <p className="text-xs text-muted-foreground">
-                                                    Receive email notifications for updates
-                                                </p>
-                                            </div>
-                                            <Switch
-                                                id="edit-email-notifications"
-                                                checked={editData.email_notifications_enabled}
-                                                onCheckedChange={(checked) =>
-                                                    setEditData(
-                                                        'email_notifications_enabled',
-                                                        checked
-                                                    )
-                                                }
-                                            />
-                                        </div>
-                                        <div className="space-y-3">
-                                            <Label className="text-base font-semibold">
-                                                Permissions
-                                            </Label>
-                                            <div className="space-y-2 pl-2">
-                                                {editData.role === 'manager' && (
-                                                    <>
-                                                        <div className="flex items-center justify-between">
-                                                            <Label
-                                                                htmlFor="edit-can_manage_users"
-                                                                className="text-sm font-normal"
-                                                            >
-                                                                Manage Users
-                                                            </Label>
-                                                            <Switch
-                                                                id="edit-can_manage_users"
-                                                                checked={editData.can_manage_users}
-                                                                onCheckedChange={(checked) =>
-                                                                    setEditData(
-                                                                        'can_manage_users',
-                                                                        checked
-                                                                    )
-                                                                }
-                                                            />
-                                                        </div>
-                                                        <div className="flex items-center justify-between">
-                                                            <Label
-                                                                htmlFor="edit-can_manage_project_types"
-                                                                className="text-sm font-normal"
-                                                            >
-                                                                Manage Project Types
-                                                            </Label>
-                                                            <Switch
-                                                                id="edit-can_manage_project_types"
-                                                                checked={
-                                                                    editData.can_manage_project_types
-                                                                }
-                                                                onCheckedChange={(checked) =>
-                                                                    setEditData(
-                                                                        'can_manage_project_types',
-                                                                        checked
-                                                                    )
-                                                                }
-                                                            />
-                                                        </div>
-                                                        <p className="text-xs text-muted-foreground">
-                                                            Managers have implicit access to assign
-                                                            users, finalize estimates, change tags,
-                                                            enforce blind estimation, and update
-                                                            project details.
-                                                        </p>
-                                                    </>
-                                                )}
-                                                {editData.role === 'member' && (
-                                                    <>
-                                                        <div className="flex items-center justify-between">
-                                                            <Label
-                                                                htmlFor="edit-can_assign"
-                                                                className="text-sm font-normal"
-                                                            >
-                                                                Can Assign Users
-                                                            </Label>
-                                                            <Switch
-                                                                id="edit-can_assign"
-                                                                checked={editData.can_assign}
-                                                                onCheckedChange={(checked) =>
-                                                                    setEditData(
-                                                                        'can_assign',
-                                                                        checked
-                                                                    )
-                                                                }
-                                                            />
-                                                        </div>
-                                                        <div className="flex items-center justify-between">
-                                                            <Label
-                                                                htmlFor="edit-can_finalize"
-                                                                className="text-sm font-normal"
-                                                            >
-                                                                Can Finalize/Unfinalize Estimates
-                                                            </Label>
-                                                            <Switch
-                                                                id="edit-can_finalize"
-                                                                checked={editData.can_finalize}
-                                                                onCheckedChange={(checked) =>
-                                                                    setEditData(
-                                                                        'can_finalize',
-                                                                        checked
-                                                                    )
-                                                                }
-                                                            />
-                                                        </div>
-                                                        <div className="flex items-center justify-between">
-                                                            <Label
-                                                                htmlFor="edit-can_change_tags"
-                                                                className="text-sm font-normal"
-                                                            >
-                                                                Can Change Tags
-                                                            </Label>
-                                                            <Switch
-                                                                id="edit-can_change_tags"
-                                                                checked={editData.can_change_tags}
-                                                                onCheckedChange={(checked) =>
-                                                                    setEditData(
-                                                                        'can_change_tags',
-                                                                        checked
-                                                                    )
-                                                                }
-                                                            />
-                                                        </div>
-                                                        <div className="flex items-center justify-between">
-                                                            <Label
-                                                                htmlFor="edit-can_enforce_blind_estimation"
-                                                                className="text-sm font-normal"
-                                                            >
-                                                                Can Enforce Blind Estimation
-                                                            </Label>
-                                                            <Switch
-                                                                id="edit-can_enforce_blind_estimation"
-                                                                checked={
-                                                                    editData.can_enforce_blind_estimation
-                                                                }
-                                                                onCheckedChange={(checked) =>
-                                                                    setEditData(
-                                                                        'can_enforce_blind_estimation',
-                                                                        checked
-                                                                    )
-                                                                }
-                                                            />
-                                                        </div>
-                                                        <div className="flex items-center justify-between">
-                                                            <Label
-                                                                htmlFor="edit-can_update_project_details"
-                                                                className="text-sm font-normal"
-                                                            >
-                                                                Can Update Project Details
-                                                            </Label>
-                                                            <Switch
-                                                                id="edit-can_update_project_details"
-                                                                checked={
-                                                                    editData.can_update_project_details
-                                                                }
-                                                                onCheckedChange={(checked) =>
-                                                                    setEditData(
-                                                                        'can_update_project_details',
-                                                                        checked
-                                                                    )
-                                                                }
-                                                            />
-                                                        </div>
-                                                    </>
-                                                )}
-                                                {editData.role === 'admin' && (
-                                                    <p className="text-xs text-muted-foreground">
-                                                        Admins have full access to all permissions.
-                                                    </p>
-                                                )}
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <DialogFooter>
-                                        <Button type="submit" disabled={editProcessing}>
-                                            Save Changes
-                                        </Button>
-                                    </DialogFooter>
-                                </form>
-                            </DialogContent>
-                        </Dialog>
-                    </div>
-                }
-            >
-                <Head title="User Management" />
-
-                <div className="py-12">
-                    <div className="mx-auto max-w-7xl sm:px-6 lg:px-8">
-                        <div className="overflow-hidden border border-border bg-card p-6 shadow-sm sm:rounded-lg">
-                            <Table>
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead>Name</TableHead>
-                                        <TableHead>Email</TableHead>
-                                        <TableHead>Role</TableHead>
-                                        <TableHead>Status</TableHead>
-                                        <TableHead className="text-right">Actions</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {users.map((user) => (
-                                        <TableRow key={user.id}>
-                                            <TableCell className="font-medium text-foreground">
-                                                {user.name}
-                                                {user.email === auth.user.email && (
-                                                    <Badge variant="outline" className="ml-2">
-                                                        You
-                                                    </Badge>
-                                                )}
-                                            </TableCell>
-                                            <TableCell className="text-muted-foreground">
-                                                {user.email}
-                                            </TableCell>
-                                            <TableCell>
-                                                <Select
-                                                    value={user.role}
-                                                    onValueChange={(newRole) =>
-                                                        changeRole(user, newRole)
-                                                    }
-                                                    disabled={user.email === auth.user.email}
-                                                >
-                                                    <SelectTrigger className="h-8 w-[120px]">
-                                                        <div className="flex items-center">
-                                                            {getRoleIcon(user.role)}
-                                                            <SelectValue />
-                                                        </div>
-                                                    </SelectTrigger>
-                                                    <SelectContent>
-                                                        <SelectItem value="member">
-                                                            Member
-                                                        </SelectItem>
-                                                        <SelectItem value="manager">
-                                                            Manager
-                                                        </SelectItem>
-                                                        <SelectItem value="admin">Admin</SelectItem>
-                                                    </SelectContent>
-                                                </Select>
-                                            </TableCell>
-                                            <TableCell>
-                                                <div className="flex items-center gap-2">
-                                                    <Switch
-                                                        checked={user.is_active}
-                                                        onCheckedChange={() => toggleStatus(user)}
-                                                        disabled={user.email === auth.user.email}
-                                                    />
-                                                    <Badge
-                                                        variant={
-                                                            user.is_active ? 'default' : 'secondary'
-                                                        }
-                                                    >
-                                                        {user.is_active ? 'ACTIVE' : 'DEACTIVATED'}
-                                                    </Badge>
-                                                </div>
-                                            </TableCell>
-                                            <TableCell className="text-right">
-                                                <div className="flex justify-end gap-2">
-                                                    <Tooltip>
-                                                        <TooltipTrigger asChild>
-                                                            <span className="inline-flex">
-                                                                <Button
-                                                                    variant="ghost"
-                                                                    size="sm"
-                                                                    onClick={() =>
-                                                                        openEditModal(user)
-                                                                    }
-                                                                >
-                                                                    <Edit className="h-4 w-4" />
-                                                                </Button>
-                                                            </span>
-                                                        </TooltipTrigger>
-                                                        <TooltipContent>
-                                                            <p>Edit user</p>
-                                                        </TooltipContent>
-                                                    </Tooltip>
-                                                    <Tooltip>
-                                                        <TooltipTrigger asChild>
-                                                            <span className="inline-flex">
-                                                                <Button
-                                                                    variant="ghost"
-                                                                    size="sm"
-                                                                    onClick={() =>
-                                                                        impersonateUser(user)
-                                                                    }
-                                                                    disabled={!canImpersonate(user)}
-                                                                >
-                                                                    <UserCheck className="h-4 w-4" />
-                                                                </Button>
-                                                            </span>
-                                                        </TooltipTrigger>
-                                                        <TooltipContent>
-                                                            <p>
-                                                                {!user.is_active
-                                                                    ? 'Cannot impersonate deactivated user'
-                                                                    : user.email === auth.user.email
-                                                                      ? 'Cannot impersonate yourself'
-                                                                      : 'Impersonate user'}
-                                                            </p>
-                                                        </TooltipContent>
-                                                    </Tooltip>
-                                                    <Tooltip>
-                                                        <TooltipTrigger asChild>
-                                                            <span className="inline-flex">
-                                                                <Button
-                                                                    variant="ghost"
-                                                                    size="sm"
-                                                                    onClick={(event) =>
-                                                                        sendPasswordReset(
-                                                                            user,
-                                                                            event
-                                                                        )
-                                                                    }
-                                                                    disabled={
-                                                                        user.email ===
-                                                                        auth.user.email
-                                                                    }
-                                                                >
-                                                                    <KeyRound className="h-4 w-4" />
-                                                                </Button>
-                                                            </span>
-                                                        </TooltipTrigger>
-                                                        <TooltipContent>
-                                                            <p>
-                                                                {user.email === auth.user.email
-                                                                    ? 'Cannot send reset link to yourself'
-                                                                    : 'Send password reset email'}
-                                                            </p>
-                                                        </TooltipContent>
-                                                    </Tooltip>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="sm"
-                                                        className="text-destructive hover:text-destructive"
-                                                        onClick={() => deleteUser(user)}
-                                                        disabled={user.email === auth.user.email}
-                                                    >
-                                                        <Trash2 className="h-4 w-4" />
-                                                    </Button>
-                                                </div>
-                                            </TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-                        </div>
-                    </div>
-                </div>
-
-                <ConfirmModal
-                    show={confirmModal.show}
-                    title={confirmModal.title}
-                    message={confirmModal.message}
-                    onClose={() => setConfirmModal({ ...confirmModal, show: false })}
-                    onConfirm={confirmModal.onConfirm}
-                />
-            </AuthenticatedLayout>
-        </TooltipProvider>
+                            <UserCheck className="h-4 w-4" />
+                        </Button>
+                    </span>
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>Impersonate user</p>
+                </TooltipContent>
+            </Tooltip>
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <span className="inline-flex">
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => onSendPasswordReset(user, e)}
+                        >
+                            <KeyRound className="h-4 w-4" />
+                        </Button>
+                    </span>
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>Send password reset</p>
+                </TooltipContent>
+            </Tooltip>
+            <Tooltip>
+                <TooltipTrigger asChild>
+                    <span className="inline-flex">
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-destructive hover:text-destructive"
+                            onClick={() => onDelete(user)}
+                            disabled={user.email === currentUserEmail}
+                        >
+                            <Trash2 className="h-4 w-4" />
+                        </Button>
+                    </span>
+                </TooltipTrigger>
+                <TooltipContent>
+                    <p>Delete user</p>
+                </TooltipContent>
+            </Tooltip>
+        </div>
     );
 }

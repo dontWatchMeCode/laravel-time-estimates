@@ -1,0 +1,148 @@
+import { useMemo } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import axios from 'axios';
+import { useIdleDetection } from '@/hooks/useIdleDetection';
+
+/**
+ * Custom hook to manage estimate data with polling based on user idle state.
+ *
+ * @param {Object} initialEstimate - Initial estimate data from server
+ * @param {number} userId - Current user ID
+ * @param {boolean} isLocalBlind - Local blind mode toggle
+ * @param {boolean} isAdminOrManager - Whether user is admin or manager
+ * @returns {Object} - Estimate data and calculated statistics
+ */
+export function useEstimateData(initialEstimate, userId, isLocalBlind, isAdminOrManager) {
+    const queryClient = useQueryClient();
+    const { isIdle } = useIdleDetection(30000);
+
+    const { data: pollData } = useQuery({
+        queryKey: ['estimate', initialEstimate.id],
+        queryFn: async () => {
+            const response = await axios.get(route('estimates.api.show', initialEstimate.id));
+            return response.data.estimate;
+        },
+        initialData: initialEstimate,
+        refetchInterval: isIdle ? 60000 : 3000,
+    });
+
+    const estimate = pollData;
+
+    const stats = useMemo(() => {
+        const isBlind =
+            ((estimate.is_blind && !isAdminOrManager) || isLocalBlind) &&
+            estimate.status === 'draft';
+
+        let totalMeanHours = 0;
+        const rowStats = (estimate.rows || []).map((row) => {
+            const rowStat = calculateRowStats(row, isBlind, userId);
+            totalMeanHours += rowStat.mean;
+
+            return {
+                id: row.id,
+                mean: rowStat.mean,
+                avgConfidence: rowStat.avgConfidence,
+                count: rowStat.visibleCount,
+                totalActualCount: rowStat.totalInputsCount,
+            };
+        });
+
+        const bufferFactor = estimate.buffer_factor || 1;
+        const hourlyRate = estimate.hourly_rate ? parseFloat(estimate.hourly_rate) : 0;
+        const bufferedHours = totalMeanHours * bufferFactor;
+        const totalCost = bufferedHours * hourlyRate;
+
+        return {
+            rowStats,
+            totalMeanHours,
+            bufferedHours,
+            totalCost,
+            isBlind,
+            hasSensitiveData:
+                estimate.buffer_factor !== undefined && estimate.hourly_rate !== undefined,
+        };
+    }, [estimate, userId, isLocalBlind, isAdminOrManager]);
+
+    const invalidateEstimate = () => {
+        queryClient.invalidateQueries(['estimate', estimate.id]);
+    };
+
+    const setOptimisticRows = (updater) => {
+        queryClient.setQueryData(['estimate', estimate.id], (old) => ({
+            ...old,
+            rows: typeof updater === 'function' ? updater(old.rows) : updater,
+        }));
+    };
+
+    const getPreviousData = () => {
+        return queryClient.getQueryData(['estimate', estimate.id]);
+    };
+
+    const restorePreviousData = (previousData) => {
+        queryClient.setQueryData(['estimate', estimate.id], previousData);
+    };
+
+    return {
+        estimate,
+        stats,
+        invalidateEstimate,
+        setOptimisticRows,
+        getPreviousData,
+        restorePreviousData,
+        queryClient,
+    };
+}
+
+/**
+ * Calculate statistics for a single row.
+ */
+function calculateRowStats(row, isBlind, currentUserId) {
+    const inputs = row.inputs || [];
+    const totalInputsCount = inputs.length;
+
+    const visibleInputs = isBlind
+        ? inputs.filter((i) => i.user_id === currentUserId && i.hours !== undefined)
+        : inputs.filter((i) => i.hours !== undefined);
+
+    const vCount = visibleInputs.length;
+    const sum = visibleInputs.reduce((acc, input) => acc + parseFloat(input.hours || 0), 0);
+    const mean = vCount > 0 ? sum / vCount : 0;
+    const avgConfidence =
+        vCount > 0
+            ? visibleInputs.reduce((acc, input) => acc + (input.confidence || 0), 0) / vCount
+            : 0;
+
+    return { mean, avgConfidence, visibleCount: vCount, totalInputsCount };
+}
+
+/**
+ * Calculate totals for an entire estimate.
+ */
+export function calculateEstimateTotals(estimate) {
+    const rows = estimate.rows || [];
+    const totalHours = rows.reduce((sum, row) => {
+        const inputs = row.inputs || [];
+        if (inputs.length === 0) return sum;
+
+        const sumHours = inputs.reduce((acc, input) => acc + (parseFloat(input.hours) || 0), 0);
+        return sum + sumHours / inputs.length;
+    }, 0);
+
+    const bufferFactor = parseFloat(estimate.buffer_factor) || 1;
+    const hourlyRate = parseFloat(estimate.hourly_rate) || 0;
+    const bufferedHours = totalHours * bufferFactor;
+    const totalCost = bufferedHours * hourlyRate;
+
+    return { totalHours, bufferedHours, totalCost };
+}
+
+/**
+ * Calculate raw time for a single row.
+ */
+export function calculateRowRawTime(row) {
+    const inputs = row.inputs || [];
+    if (inputs.length === 0) return 0;
+
+    const sumHours = inputs.reduce((acc, input) => acc + (parseFloat(input.hours) || 0), 0);
+    return sumHours / inputs.length;
+}
