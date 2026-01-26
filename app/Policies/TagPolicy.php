@@ -24,11 +24,11 @@ class TagPolicy
     }
 
     /**
-     * Only admins and managers can delete tags.
-     * The controller handles the "tag in use" validation separately.
+     * Only admins, managers, or users with can_change_tags permission can delete tags.
+     * The controller handles "tag in use" validation separately.
      */
     public function delete(User $user, Tag $tag): bool
     {
-        return $user->isAdminOrManager();
+        return $user->canChangeTags();
     }
 }

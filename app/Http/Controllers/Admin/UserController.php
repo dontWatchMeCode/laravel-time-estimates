@@ -32,6 +32,13 @@ class UserController extends Controller
             'email' => 'required|string|lowercase|email|max:255|unique:'.User::class,
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'role' => 'required|in:member,manager,admin',
+            'can_manage_users' => 'boolean',
+            'can_manage_project_types' => 'boolean',
+            'can_assign' => 'boolean',
+            'can_finalize' => 'boolean',
+            'can_change_tags' => 'boolean',
+            'can_enforce_blind_estimation' => 'boolean',
+            'can_update_project_details' => 'boolean',
         ]);
 
         $user = User::create([
@@ -39,6 +46,13 @@ class UserController extends Controller
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'is_active' => true,
+            'can_manage_users' => $request->boolean('can_manage_users'),
+            'can_manage_project_types' => $request->boolean('can_manage_project_types'),
+            'can_assign' => $request->boolean('can_assign'),
+            'can_finalize' => $request->boolean('can_finalize'),
+            'can_change_tags' => $request->boolean('can_change_tags'),
+            'can_enforce_blind_estimation' => $request->boolean('can_enforce_blind_estimation'),
+            'can_update_project_details' => $request->boolean('can_update_project_details'),
         ]);
         $user->role = $request->role;
         $user->save();
@@ -58,7 +72,7 @@ class UserController extends Controller
             $canChangeRole = auth()->user()->can('changeRole', [$user, $request->role]);
 
             if (! $canChangeRole) {
-                return back()->withErrors(['role' => 'Cannot demote the last admin user.']);
+                return back()->withErrors(['role' => 'Cannot demote last admin user.']);
             }
         }
 
@@ -76,6 +90,27 @@ class UserController extends Controller
         }
         if ($request->has('email_notifications_enabled')) {
             $user->email_notifications_enabled = $request->boolean('email_notifications_enabled');
+        }
+        if ($request->has('can_manage_users')) {
+            $user->can_manage_users = $request->boolean('can_manage_users');
+        }
+        if ($request->has('can_manage_project_types')) {
+            $user->can_manage_project_types = $request->boolean('can_manage_project_types');
+        }
+        if ($request->has('can_assign')) {
+            $user->can_assign = $request->boolean('can_assign');
+        }
+        if ($request->has('can_finalize')) {
+            $user->can_finalize = $request->boolean('can_finalize');
+        }
+        if ($request->has('can_change_tags')) {
+            $user->can_change_tags = $request->boolean('can_change_tags');
+        }
+        if ($request->has('can_enforce_blind_estimation')) {
+            $user->can_enforce_blind_estimation = $request->boolean('can_enforce_blind_estimation');
+        }
+        if ($request->has('can_update_project_details')) {
+            $user->can_update_project_details = $request->boolean('can_update_project_details');
         }
         $user->save();
 

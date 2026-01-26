@@ -48,7 +48,7 @@ class NavigationTest extends TestCase
 
     public function test_manager_can_access_project_types_page(): void
     {
-        $manager = User::factory()->create(['role' => 'manager']);
+        $manager = User::factory()->create(['role' => 'manager', 'can_manage_project_types' => true]);
 
         $response = $this->actingAs($manager)->get(route('admin.project-types.index'));
 

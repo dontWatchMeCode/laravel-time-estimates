@@ -8,17 +8,17 @@ class UserPolicy
 {
     public function viewAny(User $user): bool
     {
-        return $user->isAdmin();
+        return $user->canManageUsers();
     }
 
     public function create(User $user): bool
     {
-        return $user->isAdmin();
+        return $user->canManageUsers();
     }
 
     public function update(User $user, User $model): bool
     {
-        return $user->isAdmin();
+        return $user->canManageUsers();
     }
 
     public function delete(User $user, User $model): bool

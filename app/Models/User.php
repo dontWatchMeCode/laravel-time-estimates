@@ -25,6 +25,13 @@ class User extends Authenticatable
         'role',
         'email_notifications_enabled',
         'impersonated_by',
+        'can_manage_users',
+        'can_manage_project_types',
+        'can_assign',
+        'can_finalize',
+        'can_change_tags',
+        'can_enforce_blind_estimation',
+        'can_update_project_details',
     ];
 
     /**
@@ -49,6 +56,14 @@ class User extends Authenticatable
             'password' => 'hashed',
             'role' => 'string',
             'email_notifications_enabled' => 'boolean',
+            'is_active' => 'boolean',
+            'can_manage_users' => 'boolean',
+            'can_manage_project_types' => 'boolean',
+            'can_assign' => 'boolean',
+            'can_finalize' => 'boolean',
+            'can_change_tags' => 'boolean',
+            'can_enforce_blind_estimation' => 'boolean',
+            'can_update_project_details' => 'boolean',
         ];
     }
 
@@ -120,5 +135,77 @@ class User extends Authenticatable
     public function canUnassignUsers(Estimate $estimate): bool
     {
         return $this->isAdminOrManager() || $estimate->isOwnedBy($this);
+    }
+
+    public function canManageUsers(): bool
+    {
+        return $this->isAdmin() || $this->can_manage_users;
+    }
+
+    public function canManageProjectTypes(): bool
+    {
+        return $this->isAdmin() || $this->can_manage_project_types;
+    }
+
+    public function canAssignUsersOnEstimate(Estimate $estimate): bool
+    {
+        if ($this->isAdminOrManager()) {
+            return true;
+        }
+
+        if ($estimate->isOwnedBy($this)) {
+            return true;
+        }
+
+        return $this->can_assign;
+    }
+
+    public function canFinalizeEstimate(Estimate $estimate): bool
+    {
+        if ($this->isAdminOrManager()) {
+            return true;
+        }
+
+        if ($estimate->isOwnedBy($this) && $this->can_finalize) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public function canUnfinalizeEstimate(Estimate $estimate): bool
+    {
+        if ($this->isAdminOrManager()) {
+            return true;
+        }
+
+        if ($estimate->isOwnedBy($this) && $this->can_finalize) {
+            return true;
+        }
+
+        return false;
+    }
+
+    public function canChangeTags(): bool
+    {
+        return $this->isAdminOrManager() || $this->can_change_tags;
+    }
+
+    public function canEnforceBlindEstimation(): bool
+    {
+        return $this->isAdminOrManager() || $this->can_enforce_blind_estimation;
+    }
+
+    public function canUpdateProjectDetails(Estimate $estimate): bool
+    {
+        if ($this->isAdminOrManager()) {
+            return true;
+        }
+
+        if ($estimate->isOwnedBy($this) && $this->can_update_project_details) {
+            return true;
+        }
+
+        return false;
     }
 }

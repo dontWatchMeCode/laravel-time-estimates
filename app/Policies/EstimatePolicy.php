@@ -49,12 +49,12 @@ class EstimatePolicy
 
     public function updateSensitiveSettings(User $user, Estimate $estimate): bool
     {
-        return $user->isAdminOrManager();
+        return $user->canUpdateProjectDetails($estimate);
     }
 
     public function changeStatus(User $user, Estimate $estimate): bool
     {
-        return $user->isAdminOrManager();
+        return $user->canFinalizeEstimate($estimate) || $user->canUnfinalizeEstimate($estimate);
     }
 
     /**

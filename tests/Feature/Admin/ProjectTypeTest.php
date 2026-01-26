@@ -31,7 +31,7 @@ class ProjectTypeTest extends TestCase
 
     public function test_manager_can_view_project_types_page(): void
     {
-        $manager = User::factory()->create(['role' => 'manager']);
+        $manager = User::factory()->create(['role' => 'manager', 'can_manage_project_types' => true]);
 
         $response = $this->actingAs($manager)->get(route('admin.project-types.index'));
 
@@ -54,7 +54,7 @@ class ProjectTypeTest extends TestCase
 
     public function test_manager_can_create_project_type(): void
     {
-        $manager = User::factory()->create(['role' => 'manager']);
+        $manager = User::factory()->create(['role' => 'manager', 'can_manage_project_types' => true]);
 
         $response = $this->actingAs($manager)->post(route('admin.project-types.store'), [
             'name' => 'New Project Type',
@@ -107,7 +107,7 @@ class ProjectTypeTest extends TestCase
 
     public function test_manager_can_update_project_type(): void
     {
-        $manager = User::factory()->create(['role' => 'manager']);
+        $manager = User::factory()->create(['role' => 'manager', 'can_manage_project_types' => true]);
         $projectType = ProjectType::factory()->create(['name' => 'Old Name']);
 
         $response = $this->actingAs($manager)->patch(route('admin.project-types.update', $projectType), [
@@ -136,7 +136,7 @@ class ProjectTypeTest extends TestCase
 
     public function test_manager_can_delete_project_type(): void
     {
-        $manager = User::factory()->create(['role' => 'manager']);
+        $manager = User::factory()->create(['role' => 'manager', 'can_manage_project_types' => true]);
         $projectType = ProjectType::factory()->create();
 
         $response = $this->actingAs($manager)->delete(route('admin.project-types.destroy', $projectType));

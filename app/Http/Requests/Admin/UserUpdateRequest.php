@@ -21,6 +21,13 @@ class UserUpdateRequest extends FormRequest
             'is_active' => ['sometimes', 'boolean'],
             'role' => ['sometimes', 'string', 'in:member,manager,admin'],
             'email_notifications_enabled' => ['sometimes', 'boolean'],
+            'can_manage_users' => ['sometimes', 'boolean'],
+            'can_manage_project_types' => ['sometimes', 'boolean'],
+            'can_assign' => ['sometimes', 'boolean'],
+            'can_finalize' => ['sometimes', 'boolean'],
+            'can_change_tags' => ['sometimes', 'boolean'],
+            'can_enforce_blind_estimation' => ['sometimes', 'boolean'],
+            'can_update_project_details' => ['sometimes', 'boolean'],
         ];
     }
 
