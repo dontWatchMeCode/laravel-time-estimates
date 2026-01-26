@@ -65,6 +65,7 @@ export default function Show({
     canManageEstimate,
     canInputOnEstimate,
     canAssignUsers,
+    canUpdateProjectDetails,
 }) {
     const queryClient = useQueryClient();
     const isAdminOrManager = isAdmin || auth.user.isManager;
@@ -142,6 +143,7 @@ export default function Show({
         is_blind: estimate.is_blind,
         tags: estimate.tags?.map((tag) => tag.id) || [],
         new_tag_name: '',
+        project_type_id: estimate.project_type_id || '',
     });
 
     // Sync settings form when modal opens
@@ -155,6 +157,7 @@ export default function Show({
                 is_blind: estimate.is_blind,
                 tags: estimate.tags?.map((tag) => tag.id) || [],
                 new_tag_name: '',
+                project_type_id: estimate.project_type_id || '',
             });
         }
     }, [modals.settings]);
@@ -383,6 +386,8 @@ export default function Show({
                     onFinalize={handleFinalize}
                     onUndoFinalize={handleUndoFinalize}
                     onConvertToDetailed={handleConvertToDetailed}
+                    projectTypes={projectTypes}
+                    canUpdateProjectDetails={canUpdateProjectDetails}
                 />
             }
         >
@@ -557,6 +562,8 @@ function EstimateHeader({
     onFinalize,
     onUndoFinalize,
     onConvertToDetailed,
+    projectTypes,
+    canUpdateProjectDetails,
 }) {
     return (
         <div className="flex items-center justify-between">
@@ -601,6 +608,8 @@ function EstimateHeader({
                         availableTags={availableTags}
                         onUpdateSettings={onUpdateSettings}
                         onAddNewTag={onAddNewTag}
+                        projectTypes={projectTypes}
+                        canUpdateProjectDetails={canUpdateProjectDetails}
                     />
                 )}
                 {estimate.estimate_type === 'rough' && (

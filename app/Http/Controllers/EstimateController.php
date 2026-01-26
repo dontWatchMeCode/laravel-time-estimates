@@ -120,6 +120,7 @@ class EstimateController extends Controller
             'canInputOnEstimate' => $user->canInputOnEstimate($estimate),
             'canAssignUsers' => $user->canAssignUsers($estimate),
             'canUnassignUsers' => $user->canUnassignUsers($estimate),
+            'canUpdateProjectDetails' => $user->canUpdateProjectDetails($estimate),
             'isAssigned' => $estimate->isAssignedTo($user),
             'isOwner' => $estimate->isOwnedBy($user),
         ]);
@@ -157,7 +158,7 @@ class EstimateController extends Controller
         $validated = $request->validated();
 
         if (! $request->user()->can('updateSensitiveSettings', $estimate)) {
-            unset($validated['hourly_rate'], $validated['buffer_factor']);
+            unset($validated['hourly_rate'], $validated['buffer_factor'], $validated['project_type_id']);
         }
 
         if ($request->has('is_blind')) {

@@ -27,6 +27,8 @@ export function SettingsModal({
     availableTags,
     onUpdateSettings,
     onAddNewTag,
+    projectTypes,
+    canUpdateProjectDetails,
 }) {
     return (
         <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -56,6 +58,35 @@ export function SettingsModal({
                             onChange={(val) => settingsForm.setData('client_name', val)}
                             placeholder="e.g., Acme Corp"
                         />
+                        {projectTypes && projectTypes.length > 0 && (
+                            <div className="grid gap-2">
+                                <Label htmlFor="project_type_id">Project Type</Label>
+                                <select
+                                    id="project_type_id"
+                                    value={settingsForm.data.project_type_id}
+                                    onChange={(e) =>
+                                        settingsForm.setData(
+                                            'project_type_id',
+                                            e.target.value ? parseInt(e.target.value) : ''
+                                        )
+                                    }
+                                    disabled={!canUpdateProjectDetails}
+                                    className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                    <option value="">No project type</option>
+                                    {projectTypes.map((pt) => (
+                                        <option key={pt.id} value={pt.id}>
+                                            {pt.name}
+                                        </option>
+                                    ))}
+                                </select>
+                                {!canUpdateProjectDetails && (
+                                    <p className="text-[10px] text-muted-foreground">
+                                        You do not have permission to change the project type.
+                                    </p>
+                                )}
+                            </div>
+                        )}
                         <div className="grid gap-2">
                             <Label htmlFor="hourly_rate">Hourly Rate ($)</Label>
                             <Input
