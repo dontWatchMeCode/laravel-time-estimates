@@ -2,6 +2,10 @@
 
 ## Pending
 
+- [ ] Add project type update capability in Estimate Settings
+    - Managers can always update project type
+    - Members can only update project type if "Can Update Project Details" permission is set
+
 ## Completed
 
 - [x] Refactor permission system for Managers and Members
