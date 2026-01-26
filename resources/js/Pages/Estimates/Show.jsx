@@ -65,6 +65,12 @@ export default function Show({
     isAdmin,
     tags: initialAvailableTags,
     projectTypes,
+    canManageEstimate,
+    canInputOnEstimate,
+    canAssignUsers,
+    canUnassignUsers,
+    isAssigned,
+    isOwner,
 }) {
     const queryClient = useQueryClient();
     const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
@@ -581,7 +587,7 @@ export default function Show({
                         </div>
                     </div>
                     <div className="flex gap-2">
-                        {isAdminOrManager && (
+                        {canManageEstimate && (
                             <Dialog
                                 open={isSettingsModalOpen}
                                 onOpenChange={setIsSettingsModalOpen}
@@ -908,7 +914,7 @@ export default function Show({
                                 Convert to Detailed
                             </Button>
                         )}
-                        {isAdminOrManager &&
+                        {canManageEstimate &&
                             (estimate.status === 'draft' ? (
                                 <Button
                                     variant="outline"
@@ -1048,7 +1054,7 @@ export default function Show({
                                                     )}
                                                 </div>
                                             )}
-                                        {estimate.status === 'draft' && (
+                                        {estimate.status === 'draft' && canManageEstimate && (
                                             <>
                                                 <Dialog
                                                     open={isTaskModalOpen}
@@ -1114,114 +1120,127 @@ export default function Show({
                                                         </form>
                                                     </DialogContent>
                                                 </Dialog>
-                                                <Dialog
-                                                    open={isMarkdownTaskModalOpen}
-                                                    onOpenChange={setIsMarkdownTaskModalOpen}
-                                                >
-                                                    <DialogTrigger asChild>
-                                                        <Button size="sm" variant="secondary">
-                                                            <Sparkles className="mr-2 h-4 w-4" />
-                                                            Add Multiple
-                                                        </Button>
-                                                    </DialogTrigger>
-                                                    <DialogContent className="max-w-4xl">
-                                                        <DialogHeader>
-                                                            <DialogTitle>
-                                                                Add Multiple Tasks
-                                                            </DialogTitle>
-                                                            <DialogDescription>
-                                                                Use markdown to create multiple
-                                                                tasks at once.
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() =>
-                                                                        setIsFormatModalOpen(true)
-                                                                    }
-                                                                    className="ml-2 text-primary underline"
-                                                                >
-                                                                    View format guide
-                                                                </button>
-                                                            </DialogDescription>
-                                                        </DialogHeader>
-                                                        <div className="grid grid-cols-2 gap-4 py-4">
-                                                            <div className="grid gap-2">
-                                                                <Label htmlFor="markdown-input">
-                                                                    Markdown Input
-                                                                </Label>
-                                                                <Textarea
-                                                                    id="markdown-input"
-                                                                    placeholder={`# Task 1\nDescription for task 1\n\n# Task 2\nDescription for task 2\n\n# Task 3`}
-                                                                    value={markdownInput}
-                                                                    onChange={
-                                                                        handleMarkdownInputChange
-                                                                    }
-                                                                    rows={12}
-                                                                    className="font-mono text-sm"
-                                                                />
-                                                            </div>
-                                                            <div className="grid gap-2">
-                                                                <Label>Preview</Label>
-                                                                <div className="h-[300px] overflow-y-auto rounded-md border bg-muted p-4">
-                                                                    {markdownTasksPreview.length ===
-                                                                    0 ? (
-                                                                        <p className="text-sm text-muted-foreground">
-                                                                            Enter markdown to see
-                                                                            preview
-                                                                        </p>
-                                                                    ) : (
-                                                                        <div className="space-y-3">
-                                                                            {markdownTasksPreview.map(
-                                                                                (task, index) => (
-                                                                                    <div
-                                                                                        key={index}
-                                                                                        className="rounded-md border bg-card p-3"
-                                                                                    >
-                                                                                        <h4 className="text-sm font-medium">
-                                                                                            {
-                                                                                                task.title
+                                                {canManageEstimate && (
+                                                    <Dialog
+                                                        open={isMarkdownTaskModalOpen}
+                                                        onOpenChange={setIsMarkdownTaskModalOpen}
+                                                    >
+                                                        <DialogTrigger asChild>
+                                                            <Button size="sm" variant="secondary">
+                                                                <Sparkles className="mr-2 h-4 w-4" />
+                                                                Add Multiple
+                                                            </Button>
+                                                        </DialogTrigger>
+                                                        <DialogContent className="max-w-4xl">
+                                                            <DialogHeader>
+                                                                <DialogTitle>
+                                                                    Add Multiple Tasks
+                                                                </DialogTitle>
+                                                                <DialogDescription>
+                                                                    Use markdown to create multiple
+                                                                    tasks at once.
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() =>
+                                                                            setIsFormatModalOpen(
+                                                                                true
+                                                                            )
+                                                                        }
+                                                                        className="ml-2 text-primary underline"
+                                                                    >
+                                                                        View format guide
+                                                                    </button>
+                                                                </DialogDescription>
+                                                            </DialogHeader>
+                                                            <div className="grid grid-cols-2 gap-4 py-4">
+                                                                <div className="grid gap-2">
+                                                                    <Label htmlFor="markdown-input">
+                                                                        Markdown Input
+                                                                    </Label>
+                                                                    <Textarea
+                                                                        id="markdown-input"
+                                                                        placeholder={`# Task 1\nDescription for task 1\n\n# Task 2\nDescription for task 2\n\n# Task 3`}
+                                                                        value={markdownInput}
+                                                                        onChange={
+                                                                            handleMarkdownInputChange
+                                                                        }
+                                                                        rows={12}
+                                                                        className="font-mono text-sm"
+                                                                    />
+                                                                </div>
+                                                                <div className="grid gap-2">
+                                                                    <Label>Preview</Label>
+                                                                    <div className="h-[300px] overflow-y-auto rounded-md border bg-muted p-4">
+                                                                        {markdownTasksPreview.length ===
+                                                                        0 ? (
+                                                                            <p className="text-sm text-muted-foreground">
+                                                                                Enter markdown to
+                                                                                see preview
+                                                                            </p>
+                                                                        ) : (
+                                                                            <div className="space-y-3">
+                                                                                {markdownTasksPreview.map(
+                                                                                    (
+                                                                                        task,
+                                                                                        index
+                                                                                    ) => (
+                                                                                        <div
+                                                                                            key={
+                                                                                                index
                                                                                             }
-                                                                                        </h4>
-                                                                                        {task.description && (
-                                                                                            <p className="mt-1 whitespace-pre-wrap text-xs text-muted-foreground">
+                                                                                            className="rounded-md border bg-card p-3"
+                                                                                        >
+                                                                                            <h4 className="text-sm font-medium">
                                                                                                 {
-                                                                                                    task.description
+                                                                                                    task.title
                                                                                                 }
-                                                                                            </p>
-                                                                                        )}
-                                                                                    </div>
-                                                                                )
-                                                                            )}
-                                                                        </div>
-                                                                    )}
+                                                                                            </h4>
+                                                                                            {task.description && (
+                                                                                                <p className="mt-1 whitespace-pre-wrap text-xs text-muted-foreground">
+                                                                                                    {
+                                                                                                        task.description
+                                                                                                    }
+                                                                                                </p>
+                                                                                            )}
+                                                                                        </div>
+                                                                                    )
+                                                                                )}
+                                                                            </div>
+                                                                        )}
+                                                                    </div>
                                                                 </div>
                                                             </div>
-                                                        </div>
-                                                        <DialogFooter>
-                                                            <Button
-                                                                variant="outline"
-                                                                onClick={() => {
-                                                                    setMarkdownInput('');
-                                                                    setMarkdownTasksPreview([]);
-                                                                }}
-                                                            >
-                                                                Clear
-                                                            </Button>
-                                                            <Button
-                                                                onClick={handleSubmitMarkdownTasks}
-                                                                disabled={
-                                                                    markdownTasksPreview.length ===
-                                                                    0
-                                                                }
-                                                            >
-                                                                Create {markdownTasksPreview.length}{' '}
-                                                                Task
-                                                                {markdownTasksPreview.length !== 1
-                                                                    ? 's'
-                                                                    : ''}
-                                                            </Button>
-                                                        </DialogFooter>
-                                                    </DialogContent>
-                                                </Dialog>
+                                                            <DialogFooter>
+                                                                <Button
+                                                                    variant="outline"
+                                                                    onClick={() => {
+                                                                        setMarkdownInput('');
+                                                                        setMarkdownTasksPreview([]);
+                                                                    }}
+                                                                >
+                                                                    Clear
+                                                                </Button>
+                                                                <Button
+                                                                    onClick={
+                                                                        handleSubmitMarkdownTasks
+                                                                    }
+                                                                    disabled={
+                                                                        markdownTasksPreview.length ===
+                                                                        0
+                                                                    }
+                                                                >
+                                                                    Create{' '}
+                                                                    {markdownTasksPreview.length}{' '}
+                                                                    Task
+                                                                    {markdownTasksPreview.length !==
+                                                                    1
+                                                                        ? 's'
+                                                                        : ''}
+                                                                </Button>
+                                                            </DialogFooter>
+                                                        </DialogContent>
+                                                    </Dialog>
+                                                )}
                                                 <Dialog
                                                     open={isFormatModalOpen}
                                                     onOpenChange={setIsFormatModalOpen}
@@ -1325,6 +1344,7 @@ Design and implement the main dashboard view`}</pre>
                                                     )}
                                                     isBlind={stats.isBlind}
                                                     isAdmin={isAdminOrManager}
+                                                    canInputOnEstimate={canInputOnEstimate}
                                                     onConfirmRow={handleConfirmRow}
                                                     showAlert={showAlert}
                                                     showConfirm={showConfirm}
@@ -1344,6 +1364,7 @@ Design and implement the main dashboard view`}</pre>
                                                     )}
                                                     isBlind={stats.isBlind}
                                                     isAdmin={isAdminOrManager}
+                                                    canInputOnEstimate={canInputOnEstimate}
                                                     onConfirmRow={handleConfirmRow}
                                                     showAlert={showAlert}
                                                     showConfirm={showConfirm}
@@ -1795,7 +1816,7 @@ Design and implement the main dashboard view`}</pre>
                                                 </>
                                             )}
 
-                                            {isAdminOrManager && (
+                                            {canAssignUsers && (
                                                 <>
                                                     <div className="border-t border-border">
                                                         <button
@@ -2043,6 +2064,7 @@ function RowItem({
     stats,
     isBlind,
     isAdmin,
+    canInputOnEstimate,
     onConfirmRow,
     showAlert,
     showConfirm,
@@ -2183,7 +2205,7 @@ function RowItem({
             </div>
             {/* Your Input */}
             <div className="flex items-center p-2">
-                {estimateStatus === 'draft' ? (
+                {estimateStatus === 'draft' && canInputOnEstimate ? (
                     <div className="flex flex-col gap-2">
                         <div className="flex items-center gap-2">
                             {data.is_range ? (

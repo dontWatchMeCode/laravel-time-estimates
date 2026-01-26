@@ -67,7 +67,7 @@ class EstimateWorkflowTest extends TestCase
     public function test_member_can_submit_input()
     {
         $user = User::factory()->create();
-        $estimate = Estimate::factory()->create();
+        $estimate = Estimate::factory()->create(['user_id' => $user->id]);
         $row = EstimateRow::factory()->create(['estimate_id' => $estimate->id]);
 
         $response = $this->actingAs($user)->post('/inputs', [
@@ -405,11 +405,12 @@ class EstimateWorkflowTest extends TestCase
 
     public function test_member_can_submit_input_during_blind_mode()
     {
-        $user = User::factory()->create();
-        $estimate = Estimate::factory()->create(['is_blind' => true, 'status' => 'draft']);
+        $owner = User::factory()->create(['role' => 'member']);
+        $member = User::factory()->create(['role' => 'member']);
+        $estimate = Estimate::factory()->create(['user_id' => $owner->id, 'is_blind' => true, 'status' => 'draft']);
         $row = EstimateRow::factory()->create(['estimate_id' => $estimate->id]);
 
-        $response = $this->actingAs($user)->post('/inputs', [
+        $response = $this->actingAs($member)->post('/inputs', [
             'estimate_row_id' => $row->id,
             'hours_from' => 5,
             'unit' => 'hour',
@@ -417,10 +418,10 @@ class EstimateWorkflowTest extends TestCase
             'confidence' => 4,
         ]);
 
-        $response->assertRedirect();
-        $this->assertDatabaseHas('estimate_inputs', [
+        $response->assertStatus(403);
+        $this->assertDatabaseMissing('estimate_inputs', [
             'estimate_row_id' => $row->id,
-            'user_id' => $user->id,
+            'user_id' => $member->id,
         ]);
     }
 

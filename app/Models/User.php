@@ -101,4 +101,24 @@ class User extends Authenticatable
 
         return $adminCount > 1 || $hasOtherEmailAdmin;
     }
+
+    public function canManageEstimate(Estimate $estimate): bool
+    {
+        return $this->isAdminOrManager() || $estimate->isOwnedBy($this);
+    }
+
+    public function canInputOnEstimate(Estimate $estimate): bool
+    {
+        return $this->canManageEstimate($estimate) || $estimate->isAssignedTo($this);
+    }
+
+    public function canAssignUsers(Estimate $estimate): bool
+    {
+        return $this->isAdminOrManager() || $estimate->isOwnedBy($this);
+    }
+
+    public function canUnassignUsers(Estimate $estimate): bool
+    {
+        return $this->isAdminOrManager() || $estimate->isOwnedBy($this);
+    }
 }

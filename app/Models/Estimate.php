@@ -154,6 +154,11 @@ class Estimate extends Model
         return $this->user_id === $user->id;
     }
 
+    public function isAssignedTo(User $user): bool
+    {
+        return $this->assignedUsers()->where('users.id', $user->id)->exists();
+    }
+
     // ==================
     // Accessors
     // ==================

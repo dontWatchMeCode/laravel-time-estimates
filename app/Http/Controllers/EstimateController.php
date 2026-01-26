@@ -42,8 +42,18 @@ class EstimateController extends Controller
             $query->whereHas('assignedUsers', fn ($q) => $q->where('users.id', auth()->id()));
         }
 
+        $estimates = $query->latest()->get();
+        $user = auth()->user();
+
+        $estimatesWithPermissions = $estimates->map(fn ($estimate) => [
+            ...$estimate->toArray(),
+            'permissions' => [
+                'canDelete' => $user->canManageEstimate($estimate) || $estimate->isOwnedBy($user),
+            ],
+        ]);
+
         return Inertia::render('Estimates/Index', [
-            'estimates' => $query->latest()->get(),
+            'estimates' => $estimatesWithPermissions,
             'projectTypes' => ProjectType::orderBy('name')->get(),
             'tags' => \App\Models\Tag::orderBy('name')->get(),
             'isAdmin' => $this->isAdminOrManager(),
@@ -99,11 +109,19 @@ class EstimateController extends Controller
 
         $this->loadEstimateData($estimate);
 
+        $user = auth()->user();
+
         return Inertia::render('Estimates/Show', [
             'estimate' => (new EstimateResource($estimate))->toArray(request()),
             'tags' => \App\Models\Tag::withCount('estimates')->orderBy('name')->get(),
             'projectTypes' => ProjectType::orderBy('name')->get(),
             'isAdmin' => $this->isAdminOrManager(),
+            'canManageEstimate' => $user->canManageEstimate($estimate),
+            'canInputOnEstimate' => $user->canInputOnEstimate($estimate),
+            'canAssignUsers' => $user->canAssignUsers($estimate),
+            'canUnassignUsers' => $user->canUnassignUsers($estimate),
+            'isAssigned' => $estimate->isAssignedTo($user),
+            'isOwner' => $estimate->isOwnedBy($user),
         ]);
     }
 
@@ -369,6 +387,10 @@ class EstimateController extends Controller
         $this->activity->logUnassignedUser($estimate, $user);
 
         $estimate->assignedUsers()->detach($validated['user_id']);
+
+        \App\Models\EstimateInput::where('user_id', $validated['user_id'])
+            ->whereHas('row', fn ($query) => $query->where('estimate_id', $estimate->id))
+            ->delete();
 
         return response()->json([
             'message' => 'User unassigned successfully',

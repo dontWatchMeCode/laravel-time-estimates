@@ -35,6 +35,7 @@ import ClientAutocomplete from '@/components/ClientAutocomplete';
 import ConfirmModal from '@/Components/ConfirmModal';
 
 export default function Index({ auth, estimates, projectTypes, tags, isAdmin, filters }) {
+    const isCurrentUserAdminOrManager = auth.user.isAdmin || auth.user.isManager;
     const [open, setOpen] = useState(false);
     const [confirmModal, setConfirmModal] = useState({
         show: false,
@@ -402,8 +403,7 @@ export default function Index({ auth, estimates, projectTypes, tags, isAdmin, fi
                                                             View
                                                         </Link>
                                                     </Button>
-                                                    {(isAdminOrManager ||
-                                                        estimate.user_id === auth.user.id) && (
+                                                    {estimate.permissions?.canDelete && (
                                                         <Button
                                                             variant="ghost"
                                                             size="sm"
