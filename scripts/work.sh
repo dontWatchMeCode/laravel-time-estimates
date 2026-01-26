@@ -77,7 +77,7 @@ REQUIRED ACTIONS:
 DO NOT RUN TESTS, BUILD, OR USE BROWSER/PLAYWRIGHT TOOLS. Initial testing was already done by the implementation agent.
 
 IF THE BUILD SUCCEEDS:
-Commit the changes with a descriptive, conventional commit message.
+Commit the changes with a descriptive, conventional commit message. If the current branch is 'dev', 'dev/*', 'feat/*', or any other non-main/master branch, also push the changes to remote after committing.
 "
 
     echo "----------------------------------------"
