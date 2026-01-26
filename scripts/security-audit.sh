@@ -26,7 +26,14 @@ AUDIT SCOPE & PRIORITIES:
 TASKS:
 1. MAP: Scan the codebase for all routes, controllers, and middleware definitions to identify every entry point that lacks authentication guards.
 2. ANALYZE: Review the logic for those public entry points specifically for data leakage or unauthorized state changes.
-3. DOCUMENT: List found vulnerabilities in a new file security-audit.md, categorized by severity (Critical/High/Medium). Provide a brief 'Proof of Concept' description for each.
+3. DOCUMENT: List found vulnerabilities in a new file security-audit.md, categorized by severity (Critical/High/Medium). Provide a brief 'Proof of Concept' description for each. ONLY document actual problems - do not include information about well-implemented features or 'no issues found' sections.
 4. FIX: If a 'Critical' unauthenticated vulnerability is found, implement a fix immediately.
+
+IMPORTANT: Any security issues, recommendations, or fixes that cannot be immediately resolved must be added to @todos.md under a '## Security' section. Each entry must include:
+- A clear, descriptive title of the issue
+- The affected file(s) and line number(s)
+- A detailed explanation of the vulnerability and why it's a problem
+- Step-by-step instructions for how to fix it (written for a less experienced developer)
+- The severity level (Critical/High/Medium)
 
 DO NOT COMMIT."
