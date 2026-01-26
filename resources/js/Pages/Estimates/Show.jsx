@@ -2474,12 +2474,6 @@ function RowItem({
             {estimateStatus === 'draft' && (
                 <div className="flex items-center justify-end p-2">
                     <div className="flex justify-end gap-1">
-                        <div
-                            className="mr-2 flex cursor-grab items-center rounded-md border px-1 py-2 hover:bg-muted active:cursor-grabbing"
-                            onPointerDown={(e) => dragControls.start(e)}
-                        >
-                            <GripVertical className="h-4 w-4 text-muted-foreground" />
-                        </div>
                         <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
                             <DialogTrigger asChild>
                                 <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
@@ -2573,6 +2567,12 @@ function RowItem({
                                 </Tooltip>
                             </TooltipProvider>
                         )}
+                        <div
+                            className="ml-2 flex cursor-grab items-center rounded-md border px-1 py-2 hover:bg-muted active:cursor-grabbing"
+                            onPointerDown={(e) => dragControls.start(e)}
+                        >
+                            <GripVertical className="h-4 w-4 text-muted-foreground" />
+                        </div>
                     </div>
                 </div>
             )}

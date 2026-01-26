@@ -3,7 +3,6 @@
 ## Upcoming
 
 - [ ] Adjust dropdown width for unit & mode to be only as wide as necessary (remove excess right empty space)
-- [ ] Position drag estimate button on the far right of the actions bar
 - [ ] Hide UI elements based on user role and permissions (members & managers should only see elements they have access to)
 - [ ] Add admin permission configuration for manager and member roles
     - Manager toggles: manage users, manage project types (managers can edit/delete/change all estimates)
@@ -12,3 +11,5 @@
 - [ ] Clean up positions when a member is removed from an estimate
 
 ## Needs Manual Review/Testing
+
+- Position drag estimate button on the far right of the actions bar
