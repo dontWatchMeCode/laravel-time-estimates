@@ -38,6 +38,7 @@ class HandleInertiaRequests extends Middleware
                     'email' => $request->user()->email,
                     'isAdmin' => $request->user()->isAdmin(),
                     'isManager' => $request->user()->isManager(),
+                    'canManageProjectTypes' => $request->user()->canManageProjectTypes(),
                     'impersonatedBy' => $request->user()->impersonated_by,
                     'email_notifications_enabled' => $request->user()->email_notifications_enabled,
                 ] : null,

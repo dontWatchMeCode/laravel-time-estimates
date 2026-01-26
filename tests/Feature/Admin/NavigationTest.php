@@ -72,4 +72,54 @@ class NavigationTest extends TestCase
 
         $response->assertStatus(403);
     }
+
+    public function test_admin_has_can_manage_project_types_true(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $response = $this->actingAs($admin)->get(route('dashboard'));
+
+        $response->assertStatus(200);
+        $data = $response->viewData('page')['props']['auth']['user'];
+        $this->assertTrue($data['canManageProjectTypes']);
+    }
+
+    public function test_manager_with_permission_has_can_manage_project_types_true(): void
+    {
+        $manager = User::factory()->create([
+            'role' => 'manager',
+            'can_manage_project_types' => true,
+        ]);
+
+        $response = $this->actingAs($manager)->get(route('dashboard'));
+
+        $response->assertStatus(200);
+        $data = $response->viewData('page')['props']['auth']['user'];
+        $this->assertTrue($data['canManageProjectTypes']);
+    }
+
+    public function test_manager_without_permission_has_can_manage_project_types_false(): void
+    {
+        $manager = User::factory()->create([
+            'role' => 'manager',
+            'can_manage_project_types' => false,
+        ]);
+
+        $response = $this->actingAs($manager)->get(route('dashboard'));
+
+        $response->assertStatus(200);
+        $data = $response->viewData('page')['props']['auth']['user'];
+        $this->assertFalse($data['canManageProjectTypes']);
+    }
+
+    public function test_member_has_can_manage_project_types_false(): void
+    {
+        $member = User::factory()->create(['role' => 'member']);
+
+        $response = $this->actingAs($member)->get(route('dashboard'));
+
+        $response->assertStatus(200);
+        $data = $response->viewData('page')['props']['auth']['user'];
+        $this->assertFalse($data['canManageProjectTypes']);
+    }
 }

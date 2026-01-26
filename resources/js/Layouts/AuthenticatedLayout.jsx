@@ -55,7 +55,7 @@ export default function AuthenticatedLayout({ header, children }) {
                                 >
                                     Estimates
                                 </NavLink>
-                                {(user.isAdmin || user.isManager) && (
+                                {user.canManageProjectTypes && (
                                     <NavLink
                                         href={route('admin.project-types.index')}
                                         active={route().current('admin.project-types.*')}
@@ -203,7 +203,7 @@ export default function AuthenticatedLayout({ header, children }) {
                         >
                             Estimates
                         </ResponsiveNavLink>
-                        {(user.isAdmin || user.isManager) && (
+                        {user.canManageProjectTypes && (
                             <ResponsiveNavLink
                                 href={route('admin.project-types.index')}
                                 active={route().current('admin.project-types.*')}
