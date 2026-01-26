@@ -17,8 +17,14 @@ PENDING=$(count_pending_tasks)
 echo "Current pending tasks: $PENDING"
 echo ""
 
-# Read a single line of input
-read -p "Enter your planning request: " INPUT
+# Logic to handle piped input vs interactive input
+if [ -t 0 ]; then
+    # Input is coming from a terminal (interactive)
+    read -p "Enter your planning request: " INPUT
+else
+    # Input is being piped in
+    INPUT=$(cat)
+fi
 
 if [[ -z "$INPUT" ]]; then
     echo "No input provided. Exiting."

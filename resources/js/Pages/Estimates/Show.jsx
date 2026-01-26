@@ -27,7 +27,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, useMemo, useEffect, useCallback, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { Reorder, useDragControls } from 'framer-motion';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import {
@@ -37,8 +37,7 @@ import {
     Settings,
     Eye,
     EyeOff,
-    ArrowUp,
-    ArrowDown,
+    GripVertical,
     ChevronDown,
     ChevronUp,
     ArrowLeft,
@@ -388,26 +387,18 @@ export default function Show({
         });
     };
 
-    const handleReorder = (rowId, direction) => {
+    const handleReorder = (newOrder) => {
         const previousData = queryClient.getQueryData(['estimate', estimate.id]);
-        const rows = [...estimate.rows];
-        const index = rows.findIndex((r) => r.id === rowId);
-        if (index === -1) return;
-
-        const newIndex = direction === 'up' ? index - 1 : index + 1;
-        if (newIndex < 0 || newIndex >= rows.length) return;
-
-        [rows[index], rows[newIndex]] = [rows[newIndex], rows[index]];
 
         queryClient.setQueryData(['estimate', estimate.id], (old) => ({
             ...old,
-            rows,
+            rows: newOrder,
         }));
 
         axios
             .post(route('rows.reorder'), {
                 estimate_id: estimate.id,
-                ids: rows.map((r) => r.id),
+                ids: newOrder.map((r) => r.id),
             })
             .then(() => {
                 queryClient.invalidateQueries(['estimate', estimate.id]);
@@ -1291,24 +1282,39 @@ Design and implement the main dashboard view`}</pre>
                                     </div>
                                 </div>
 
-                                <Table>
-                                    <TableHeader>
-                                        <TableRow>
-                                            <TableHead className="min-w-[200px]">Task</TableHead>
-                                            <TableHead className="w-[220px]">Your Input</TableHead>
-                                            <TableHead>Team Mean</TableHead>
-                                            <TableHead>Team Confidence</TableHead>
-                                            <TableHead>Team</TableHead>
-                                            {estimate.status === 'draft' && (
-                                                <TableHead className="text-right">
-                                                    Actions
-                                                </TableHead>
-                                            )}
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        <AnimatePresence mode="popLayout">
-                                            {estimate.rows.map((row, index) => (
+                                <div className="w-full text-sm">
+                                    {/* Header */}
+                                    <div
+                                        className={cn(
+                                            'grid border-b font-medium text-muted-foreground',
+                                            estimate.status === 'draft'
+                                                ? 'grid-cols-[minmax(200px,2fr)_220px_100px_120px_100px_100px]'
+                                                : 'grid-cols-[minmax(200px,2fr)_220px_100px_120px_100px]'
+                                        )}
+                                    >
+                                        <div className="flex h-10 items-center px-2">Task</div>
+                                        <div className="flex h-10 items-center px-2">
+                                            Your Input
+                                        </div>
+                                        <div className="flex h-10 items-center px-2">Team Mean</div>
+                                        <div className="flex h-10 items-center px-2">
+                                            Team Confidence
+                                        </div>
+                                        <div className="flex h-10 items-center px-2">Team</div>
+                                        {estimate.status === 'draft' && (
+                                            <div className="flex h-10 items-center justify-end px-2">
+                                                Actions
+                                            </div>
+                                        )}
+                                    </div>
+                                    {/* Body */}
+                                    {estimate.status === 'draft' && estimate.rows.length > 0 ? (
+                                        <Reorder.Group
+                                            axis="y"
+                                            values={estimate.rows}
+                                            onReorder={handleReorder}
+                                        >
+                                            {estimate.rows.map((row) => (
                                                 <RowItem
                                                     key={row.id}
                                                     row={row}
@@ -1318,28 +1324,39 @@ Design and implement the main dashboard view`}</pre>
                                                         (s) => s.id === row.id
                                                     )}
                                                     isBlind={stats.isBlind}
-                                                    onReorder={handleReorder}
-                                                    isFirst={index === 0}
-                                                    isLast={index === estimate.rows.length - 1}
                                                     isAdmin={isAdminOrManager}
                                                     onConfirmRow={handleConfirmRow}
                                                     showAlert={showAlert}
                                                     showConfirm={showConfirm}
                                                 />
                                             ))}
-                                        </AnimatePresence>
-                                        {estimate.rows.length === 0 && (
-                                            <TableRow>
-                                                <TableCell
-                                                    colSpan={estimate.status === 'draft' ? 6 : 5}
-                                                    className="py-12 text-center text-muted-foreground"
-                                                >
+                                        </Reorder.Group>
+                                    ) : (
+                                        <div>
+                                            {estimate.rows.map((row) => (
+                                                <RowItem
+                                                    key={row.id}
+                                                    row={row}
+                                                    estimateStatus={estimate.status}
+                                                    userId={auth.user.id}
+                                                    stats={stats.rowStats.find(
+                                                        (s) => s.id === row.id
+                                                    )}
+                                                    isBlind={stats.isBlind}
+                                                    isAdmin={isAdminOrManager}
+                                                    onConfirmRow={handleConfirmRow}
+                                                    showAlert={showAlert}
+                                                    showConfirm={showConfirm}
+                                                />
+                                            ))}
+                                            {estimate.rows.length === 0 && (
+                                                <div className="py-12 text-center text-muted-foreground">
                                                     No tasks added yet.
-                                                </TableCell>
-                                            </TableRow>
-                                        )}
-                                    </TableBody>
-                                </Table>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
                             </div>
                         </div>
 
@@ -2025,9 +2042,6 @@ function RowItem({
     userId,
     stats,
     isBlind,
-    onReorder,
-    isFirst,
-    isLast,
     isAdmin,
     onConfirmRow,
     showAlert,
@@ -2035,6 +2049,8 @@ function RowItem({
 }) {
     const queryClient = useQueryClient();
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+    const [isDragging, setIsDragging] = useState(false);
+    const dragControls = useDragControls();
     const userPrevInput = row.inputs.find((i) => i.user_id === userId);
 
     const {
@@ -2134,21 +2150,17 @@ function RowItem({
 
     const isHighRisk = stats.avgConfidence <= 2 && stats.count > 0;
 
-    return (
-        <motion.tr
-            layout
-            transition={{
-                layout: { duration: 0.2, ease: [0.4, 0, 0.2, 1] },
-            }}
-            style={{ position: 'relative' }}
-            className={cn(
-                'border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted',
-                isHighRisk && 'bg-destructive/5',
-                row.is_suggested && 'bg-yellow-50 dark:bg-yellow-950/20'
-            )}
-        >
-            <TableCell
+    const gridCols =
+        estimateStatus === 'draft'
+            ? 'grid-cols-[minmax(200px,2fr)_220px_100px_120px_100px_100px]'
+            : 'grid-cols-[minmax(200px,2fr)_220px_100px_120px_100px]';
+
+    const rowContent = (
+        <>
+            {/* Task */}
+            <div
                 className={cn(
+                    'flex flex-col justify-center p-2',
                     estimateStatus === 'draft' &&
                         'cursor-pointer transition-colors hover:bg-secondary/20'
                 )}
@@ -2168,8 +2180,9 @@ function RowItem({
                         Suggested from similar project
                     </div>
                 )}
-            </TableCell>
-            <TableCell>
+            </div>
+            {/* Your Input */}
+            <div className="flex items-center p-2">
                 {estimateStatus === 'draft' ? (
                     <div className="flex flex-col gap-2">
                         <div className="flex items-center gap-2">
@@ -2348,8 +2361,9 @@ function RowItem({
                         )}
                     </div>
                 )}
-            </TableCell>
-            <TableCell>
+            </div>
+            {/* Team Mean */}
+            <div className="flex items-center p-2">
                 <div className="text-sm font-bold text-foreground">
                     {isBlind ? (
                         <span className="font-normal italic text-muted-foreground">Hidden</span>
@@ -2357,8 +2371,9 @@ function RowItem({
                         `${stats.mean.toFixed(1)}h`
                     )}
                 </div>
-            </TableCell>
-            <TableCell>
+            </div>
+            {/* Team Confidence */}
+            <div className="flex items-center p-2">
                 <div className="flex flex-col gap-1">
                     {isBlind ? (
                         <div className="flex gap-0.5">
@@ -2412,8 +2427,9 @@ function RowItem({
                         </TooltipProvider>
                     )}
                 </div>
-            </TableCell>
-            <TableCell>
+            </div>
+            {/* Team */}
+            <div className="flex items-center p-2">
                 <TooltipProvider>
                     <div className="flex -space-x-1.5 overflow-hidden">
                         {row.inputs.map((input) => (
@@ -2453,29 +2469,16 @@ function RowItem({
                         )}
                     </div>
                 </TooltipProvider>
-            </TableCell>
+            </div>
+            {/* Actions */}
             {estimateStatus === 'draft' && (
-                <TableCell className="text-right">
+                <div className="flex items-center justify-end p-2">
                     <div className="flex justify-end gap-1">
-                        <div className="mr-2 flex items-center gap-0.5 rounded-md border">
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                className="h-8 w-8 p-0"
-                                onClick={() => onReorder(row.id, 'up')}
-                                disabled={isFirst}
-                            >
-                                <ArrowUp className="h-3 w-3" />
-                            </Button>
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                className="h-8 w-8 border-l p-0"
-                                onClick={() => onReorder(row.id, 'down')}
-                                disabled={isLast}
-                            >
-                                <ArrowDown className="h-3 w-3" />
-                            </Button>
+                        <div
+                            className="mr-2 flex cursor-grab items-center rounded-md border px-1 py-2 hover:bg-muted active:cursor-grabbing"
+                            onPointerDown={(e) => dragControls.start(e)}
+                        >
+                            <GripVertical className="h-4 w-4 text-muted-foreground" />
                         </div>
                         <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
                             <DialogTrigger asChild>
@@ -2571,10 +2574,36 @@ function RowItem({
                             </TooltipProvider>
                         )}
                     </div>
-                </TableCell>
+                </div>
             )}
-        </motion.tr>
+        </>
     );
+
+    const rowClasses = cn(
+        'grid border-b select-none',
+        gridCols,
+        !isDragging && 'hover:bg-muted/50',
+        isDragging && 'bg-muted shadow-lg z-50',
+        isHighRisk && 'bg-destructive/5',
+        row.is_suggested && 'bg-yellow-50 dark:bg-yellow-950/20'
+    );
+
+    if (estimateStatus === 'draft') {
+        return (
+            <Reorder.Item
+                value={row}
+                dragListener={false}
+                dragControls={dragControls}
+                onDragStart={() => setIsDragging(true)}
+                onDragEnd={() => setIsDragging(false)}
+                className={cn(rowClasses, !isDragging && 'bg-card')}
+            >
+                {rowContent}
+            </Reorder.Item>
+        );
+    }
+
+    return <div className={rowClasses}>{rowContent}</div>;
 }
 
 function ImportRowsModal({
