@@ -1,10 +1,45 @@
 #!/usr/bin/env bash
 
+# Model configuration
+IMPLEMENTATION_MODEL="zai-coding-plan/glm-4.7"
+REVIEW_MODEL="anthropic/claude-opus-4-5"
+
+# Parse command line arguments
+USE_OPUS=true
+for arg in "$@"; do
+    case $arg in
+    --no-opus)
+        USE_OPUS=false
+        REVIEW_MODEL="zai-coding-plan/glm-4.7"
+        shift
+        ;;
+    *)
+        echo "Unknown option: $arg"
+        echo "Usage: $0 [--no-opus]"
+        exit 1
+        ;;
+    esac
+done
+
 # Get the directory where the script is located
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Move to the parent directory of the script
 cd "$SCRIPT_DIR/.." || exit 1
+
+# Print model configuration and request confirmation
+echo "=========================================="
+echo "Work Session Configuration"
+echo "=========================================="
+echo "Implementation Model: $IMPLEMENTATION_MODEL"
+echo "Review Model: $REVIEW_MODEL"
+echo "=========================================="
+read -p "Proceed with these models? (y/n) " -n 1 -r
+echo
+if [[ ! $REPLY =~ ^[Yy]$ ]]; then
+    echo "Aborted."
+    exit 1
+fi
 
 # Function to count pending tasks in todos.md
 count_pending_tasks() {
@@ -36,7 +71,7 @@ while true; do
     echo "Current directory: $(pwd)"
 
     # Step 1: Execute Implementation Agent
-    opencode run -m zai-coding-plan/glm-4.7 "
+    opencode run -m "$IMPLEMENTATION_MODEL" "
 You are an expert full-stack engineer. Refer to AGENTS.md for project architecture and tech stack details.
 
 TASKS:
@@ -63,7 +98,7 @@ DO NOT COMMIT."
     echo "Starting code review..."
 
     # Step 2: Execute Review & QA Agent
-    opencode run -m anthropic/claude-opus-4-5 "
+    opencode run -m "$REVIEW_MODEL" "
 You are a Senior Security & Performance Reviewer. Review the uncommitted changes for logical bugs and security vulnerabilities.
 
 REQUIRED ACTIONS:
