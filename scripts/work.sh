@@ -45,7 +45,7 @@ TASKS:
 3. Refactor logic to eliminate redundancy and simplify complex structures.
 4. Add relevant automated tests (Unit/Feature) for the new implementation.
 
-IMPORTANT: When tasks are completed & tested, move them to '## Needs Manual Review/Testing' with a one-line description. DO NOT delete this section.
+IMPORTANT: When tasks are completed & tested, APPEND them to @todos-for-review.md with a one-line description and timestamp. This file is APPEND-ONLY - never delete or modify existing entries.
 
 IMPORTANT: If there are similar tasks in @todos.md that make sense to complete together (e.g., related features, same component, overlapping logic), feel free to implement multiple tasks in one session and test all features together. Mark all completed tasks with '- [x]' in todos.md.
 
@@ -72,8 +72,7 @@ REQUIRED ACTIONS:
 3. Test Coverage: If coverage is lacking, add a 'Missing Tests' section to @todos.md with specific test cases.
 4. Documentation: Update @todos.md to mark the implemented task as complete with '- [x]', add additional info / tasks if needed.
 5. Clean up @todos.md: Remove redundant notes, finished items, or unnecessary noise while preserving the priority list.
-
-IMPORTANT: DO NOT delete tasks under '## Needs Manual Review/Testing' - preserve this section with one-line descriptions.
+6. Review @todos-for-review.md: Check the items appended by the implementation agent. If descriptions are unclear, incomplete, or incorrect, APPEND corrected/improved entries (do not modify existing lines - this file is APPEND-ONLY). Use format: '- [corrected] Original item description -> Improved description'
 
 DO NOT RUN TESTS, BUILD, OR USE BROWSER/PLAYWRIGHT TOOLS. Initial testing was already done by the implementation agent.
 

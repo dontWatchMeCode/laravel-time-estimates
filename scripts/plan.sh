@@ -43,7 +43,7 @@ STRICT RULES:
 - Be concise and clear in task descriptions
 - Mark new tasks with '- [ ]' to indicate they are pending (MANDATORY - the workflow script will break without this)
 - Mark completed tasks with '- [x]' to indicate they are done
-- DO NOT delete tasks under '## Needs Manual Review/Testing' - preserve this section with one-line descriptions
+- If a task needs manual review, APPEND it to @todos-for-review.md (this file is APPEND-ONLY - never delete or modify existing entries)
 
 USER REQUEST:
 $INPUT
