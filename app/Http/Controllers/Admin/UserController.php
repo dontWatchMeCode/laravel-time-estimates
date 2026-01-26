@@ -41,19 +41,25 @@ class UserController extends Controller
             'can_update_project_details' => 'boolean',
         ]);
 
-        $user = User::create([
+        $userData = [
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'is_active' => true,
-            'can_manage_users' => $request->boolean('can_manage_users'),
-            'can_manage_project_types' => $request->boolean('can_manage_project_types'),
-            'can_assign' => $request->boolean('can_assign'),
-            'can_finalize' => $request->boolean('can_finalize'),
-            'can_change_tags' => $request->boolean('can_change_tags'),
-            'can_enforce_blind_estimation' => $request->boolean('can_enforce_blind_estimation'),
-            'can_update_project_details' => $request->boolean('can_update_project_details'),
-        ]);
+        ];
+
+        if ($request->role === 'manager') {
+            $userData['can_manage_users'] = $request->boolean('can_manage_users');
+            $userData['can_manage_project_types'] = $request->boolean('can_manage_project_types');
+        } elseif ($request->role === 'member') {
+            $userData['can_assign'] = $request->boolean('can_assign');
+            $userData['can_finalize'] = $request->boolean('can_finalize');
+            $userData['can_change_tags'] = $request->boolean('can_change_tags');
+            $userData['can_enforce_blind_estimation'] = $request->boolean('can_enforce_blind_estimation');
+            $userData['can_update_project_details'] = $request->boolean('can_update_project_details');
+        }
+
+        $user = User::create($userData);
         $user->role = $request->role;
         $user->save();
 
@@ -91,26 +97,32 @@ class UserController extends Controller
         if ($request->has('email_notifications_enabled')) {
             $user->email_notifications_enabled = $request->boolean('email_notifications_enabled');
         }
-        if ($request->has('can_manage_users')) {
-            $user->can_manage_users = $request->boolean('can_manage_users');
-        }
-        if ($request->has('can_manage_project_types')) {
-            $user->can_manage_project_types = $request->boolean('can_manage_project_types');
-        }
-        if ($request->has('can_assign')) {
-            $user->can_assign = $request->boolean('can_assign');
-        }
-        if ($request->has('can_finalize')) {
-            $user->can_finalize = $request->boolean('can_finalize');
-        }
-        if ($request->has('can_change_tags')) {
-            $user->can_change_tags = $request->boolean('can_change_tags');
-        }
-        if ($request->has('can_enforce_blind_estimation')) {
-            $user->can_enforce_blind_estimation = $request->boolean('can_enforce_blind_estimation');
-        }
-        if ($request->has('can_update_project_details')) {
-            $user->can_update_project_details = $request->boolean('can_update_project_details');
+
+        $role = $request->has('role') ? $request->role : $user->role;
+
+        if ($role === 'manager') {
+            if ($request->has('can_manage_users')) {
+                $user->can_manage_users = $request->boolean('can_manage_users');
+            }
+            if ($request->has('can_manage_project_types')) {
+                $user->can_manage_project_types = $request->boolean('can_manage_project_types');
+            }
+        } elseif ($role === 'member') {
+            if ($request->has('can_assign')) {
+                $user->can_assign = $request->boolean('can_assign');
+            }
+            if ($request->has('can_finalize')) {
+                $user->can_finalize = $request->boolean('can_finalize');
+            }
+            if ($request->has('can_change_tags')) {
+                $user->can_change_tags = $request->boolean('can_change_tags');
+            }
+            if ($request->has('can_enforce_blind_estimation')) {
+                $user->can_enforce_blind_estimation = $request->boolean('can_enforce_blind_estimation');
+            }
+            if ($request->has('can_update_project_details')) {
+                $user->can_update_project_details = $request->boolean('can_update_project_details');
+            }
         }
         $user->save();
 

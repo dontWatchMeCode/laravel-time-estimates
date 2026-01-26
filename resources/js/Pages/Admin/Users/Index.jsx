@@ -60,6 +60,28 @@ export default function Index({ auth, users }) {
         can_enforce_blind_estimation: false,
         can_update_project_details: false,
     });
+
+    const handleRoleChange = (newRole) => {
+        setData('role', newRole);
+        setData('can_manage_users', false);
+        setData('can_manage_project_types', false);
+        setData('can_assign', false);
+        setData('can_finalize', false);
+        setData('can_change_tags', false);
+        setData('can_enforce_blind_estimation', false);
+        setData('can_update_project_details', false);
+    };
+
+    const handleEditRoleChange = (newRole) => {
+        setEditData('role', newRole);
+        setEditData('can_manage_users', false);
+        setEditData('can_manage_project_types', false);
+        setEditData('can_assign', false);
+        setEditData('can_finalize', false);
+        setEditData('can_change_tags', false);
+        setEditData('can_enforce_blind_estimation', false);
+        setEditData('can_update_project_details', false);
+    };
     const {
         data: editData,
         setData: setEditData,
@@ -270,7 +292,7 @@ export default function Index({ auth, users }) {
                                             <Label htmlFor="role">Role</Label>
                                             <Select
                                                 value={data.role}
-                                                onValueChange={(val) => setData('role', val)}
+                                                onValueChange={handleRoleChange}
                                             >
                                                 <SelectTrigger>
                                                     <SelectValue placeholder="Select role" />
@@ -292,120 +314,151 @@ export default function Index({ auth, users }) {
                                                 Permissions
                                             </Label>
                                             <div className="space-y-2 pl-2">
-                                                <div className="flex items-center justify-between">
-                                                    <Label
-                                                        htmlFor="can_manage_users"
-                                                        className="text-sm font-normal"
-                                                    >
-                                                        Manage Users
-                                                    </Label>
-                                                    <Switch
-                                                        id="can_manage_users"
-                                                        checked={data.can_manage_users}
-                                                        onCheckedChange={(checked) =>
-                                                            setData('can_manage_users', checked)
-                                                        }
-                                                    />
-                                                </div>
-                                                <div className="flex items-center justify-between">
-                                                    <Label
-                                                        htmlFor="can_manage_project_types"
-                                                        className="text-sm font-normal"
-                                                    >
-                                                        Manage Project Types
-                                                    </Label>
-                                                    <Switch
-                                                        id="can_manage_project_types"
-                                                        checked={data.can_manage_project_types}
-                                                        onCheckedChange={(checked) =>
-                                                            setData(
-                                                                'can_manage_project_types',
-                                                                checked
-                                                            )
-                                                        }
-                                                    />
-                                                </div>
-                                                <div className="flex items-center justify-between">
-                                                    <Label
-                                                        htmlFor="can_assign"
-                                                        className="text-sm font-normal"
-                                                    >
-                                                        Can Assign Users
-                                                    </Label>
-                                                    <Switch
-                                                        id="can_assign"
-                                                        checked={data.can_assign}
-                                                        onCheckedChange={(checked) =>
-                                                            setData('can_assign', checked)
-                                                        }
-                                                    />
-                                                </div>
-                                                <div className="flex items-center justify-between">
-                                                    <Label
-                                                        htmlFor="can_finalize"
-                                                        className="text-sm font-normal"
-                                                    >
-                                                        Can Finalize/Unfinalize Estimates
-                                                    </Label>
-                                                    <Switch
-                                                        id="can_finalize"
-                                                        checked={data.can_finalize}
-                                                        onCheckedChange={(checked) =>
-                                                            setData('can_finalize', checked)
-                                                        }
-                                                    />
-                                                </div>
-                                                <div className="flex items-center justify-between">
-                                                    <Label
-                                                        htmlFor="can_change_tags"
-                                                        className="text-sm font-normal"
-                                                    >
-                                                        Can Change Tags
-                                                    </Label>
-                                                    <Switch
-                                                        id="can_change_tags"
-                                                        checked={data.can_change_tags}
-                                                        onCheckedChange={(checked) =>
-                                                            setData('can_change_tags', checked)
-                                                        }
-                                                    />
-                                                </div>
-                                                <div className="flex items-center justify-between">
-                                                    <Label
-                                                        htmlFor="can_enforce_blind_estimation"
-                                                        className="text-sm font-normal"
-                                                    >
-                                                        Can Enforce Blind Estimation
-                                                    </Label>
-                                                    <Switch
-                                                        id="can_enforce_blind_estimation"
-                                                        checked={data.can_enforce_blind_estimation}
-                                                        onCheckedChange={(checked) =>
-                                                            setData(
-                                                                'can_enforce_blind_estimation',
-                                                                checked
-                                                            )
-                                                        }
-                                                    />
-                                                </div>
-                                                <div className="flex items-center justify-between">
-                                                    <Label
-                                                        htmlFor="can_update_project_details"
-                                                        className="text-sm font-normal"
-                                                    >
-                                                        Can Update Project Details
-                                                    </Label>
-                                                    <Switch
-                                                        id="can_update_project_details"
-                                                        checked={data.can_update_project_details}
-                                                        onCheckedChange={(checked) =>
-                                                            setData(
-                                                                'can_update_project_details',
-                                                                checked
-                                                            )
-                                                        }
-                                                    />
-                                                </div>
+                                                {data.role === 'manager' && (
+                                                    <>
+                                                        <div className="flex items-center justify-between">
+                                                            <Label
+                                                                htmlFor="can_manage_users"
+                                                                className="text-sm font-normal"
+                                                            >
+                                                                Manage Users
+                                                            </Label>
+                                                            <Switch
+                                                                id="can_manage_users"
+                                                                checked={data.can_manage_users}
+                                                                onCheckedChange={(checked) =>
+                                                                    setData(
+                                                                        'can_manage_users',
+                                                                        checked
+                                                                    )
+                                                                }
+                                                            />
+                                                        </div>
+                                                        <div className="flex items-center justify-between">
+                                                            <Label
+                                                                htmlFor="can_manage_project_types"
+                                                                className="text-sm font-normal"
+                                                            >
+                                                                Manage Project Types
+                                                            </Label>
+                                                            <Switch
+                                                                id="can_manage_project_types"
+                                                                checked={
+                                                                    data.can_manage_project_types
+                                                                }
+                                                                onCheckedChange={(checked) =>
+                                                                    setData(
+                                                                        'can_manage_project_types',
+                                                                        checked
+                                                                    )
+                                                                }
+                                                            />
+                                                        </div>
+                                                        <p className="text-xs text-muted-foreground">
+                                                            Managers have implicit access to assign
+                                                            users, finalize estimates, change tags,
+                                                            enforce blind estimation, and update
+                                                            project details.
+                                                        </p>
+                                                    </>
+                                                )}
+                                                {data.role === 'member' && (
+                                                    <>
+                                                        <div className="flex items-center justify-between">
+                                                            <Label
+                                                                htmlFor="can_assign"
+                                                                className="text-sm font-normal"
+                                                            >
+                                                                Can Assign Users
+                                                            </Label>
+                                                            <Switch
+                                                                id="can_assign"
+                                                                checked={data.can_assign}
+                                                                onCheckedChange={(checked) =>
+                                                                    setData('can_assign', checked)
+                                                                }
+                                                            />
+                                                        </div>
+                                                        <div className="flex items-center justify-between">
+                                                            <Label
+                                                                htmlFor="can_finalize"
+                                                                className="text-sm font-normal"
+                                                            >
+                                                                Can Finalize/Unfinalize Estimates
+                                                            </Label>
+                                                            <Switch
+                                                                id="can_finalize"
+                                                                checked={data.can_finalize}
+                                                                onCheckedChange={(checked) =>
+                                                                    setData('can_finalize', checked)
+                                                                }
+                                                            />
+                                                        </div>
+                                                        <div className="flex items-center justify-between">
+                                                            <Label
+                                                                htmlFor="can_change_tags"
+                                                                className="text-sm font-normal"
+                                                            >
+                                                                Can Change Tags
+                                                            </Label>
+                                                            <Switch
+                                                                id="can_change_tags"
+                                                                checked={data.can_change_tags}
+                                                                onCheckedChange={(checked) =>
+                                                                    setData(
+                                                                        'can_change_tags',
+                                                                        checked
+                                                                    )
+                                                                }
+                                                            />
+                                                        </div>
+                                                        <div className="flex items-center justify-between">
+                                                            <Label
+                                                                htmlFor="can_enforce_blind_estimation"
+                                                                className="text-sm font-normal"
+                                                            >
+                                                                Can Enforce Blind Estimation
+                                                            </Label>
+                                                            <Switch
+                                                                id="can_enforce_blind_estimation"
+                                                                checked={
+                                                                    data.can_enforce_blind_estimation
+                                                                }
+                                                                onCheckedChange={(checked) =>
+                                                                    setData(
+                                                                        'can_enforce_blind_estimation',
+                                                                        checked
+                                                                    )
+                                                                }
+                                                            />
+                                                        </div>
+                                                        <div className="flex items-center justify-between">
+                                                            <Label
+                                                                htmlFor="can_update_project_details"
+                                                                className="text-sm font-normal"
+                                                            >
+                                                                Can Update Project Details
+                                                            </Label>
+                                                            <Switch
+                                                                id="can_update_project_details"
+                                                                checked={
+                                                                    data.can_update_project_details
+                                                                }
+                                                                onCheckedChange={(checked) =>
+                                                                    setData(
+                                                                        'can_update_project_details',
+                                                                        checked
+                                                                    )
+                                                                }
+                                                            />
+                                                        </div>
+                                                    </>
+                                                )}
+                                                {data.role === 'admin' && (
+                                                    <p className="text-xs text-muted-foreground">
+                                                        Admins have full access to all permissions.
+                                                    </p>
+                                                )}
                                             </div>
                                         </div>
                                     </div>
@@ -467,7 +520,7 @@ export default function Index({ auth, users }) {
                                             <Label htmlFor="edit-role">Role</Label>
                                             <Select
                                                 value={editData.role}
-                                                onValueChange={(val) => setEditData('role', val)}
+                                                onValueChange={handleEditRoleChange}
                                                 disabled={editModal.user?.email === auth.user.email}
                                             >
                                                 <SelectTrigger>
@@ -510,124 +563,157 @@ export default function Index({ auth, users }) {
                                                 Permissions
                                             </Label>
                                             <div className="space-y-2 pl-2">
-                                                <div className="flex items-center justify-between">
-                                                    <Label
-                                                        htmlFor="edit-can_manage_users"
-                                                        className="text-sm font-normal"
-                                                    >
-                                                        Manage Users
-                                                    </Label>
-                                                    <Switch
-                                                        id="edit-can_manage_users"
-                                                        checked={editData.can_manage_users}
-                                                        onCheckedChange={(checked) =>
-                                                            setEditData('can_manage_users', checked)
-                                                        }
-                                                    />
-                                                </div>
-                                                <div className="flex items-center justify-between">
-                                                    <Label
-                                                        htmlFor="edit-can_manage_project_types"
-                                                        className="text-sm font-normal"
-                                                    >
-                                                        Manage Project Types
-                                                    </Label>
-                                                    <Switch
-                                                        id="edit-can_manage_project_types"
-                                                        checked={editData.can_manage_project_types}
-                                                        onCheckedChange={(checked) =>
-                                                            setEditData(
-                                                                'can_manage_project_types',
-                                                                checked
-                                                            )
-                                                        }
-                                                    />
-                                                </div>
-                                                <div className="flex items-center justify-between">
-                                                    <Label
-                                                        htmlFor="edit-can_assign"
-                                                        className="text-sm font-normal"
-                                                    >
-                                                        Can Assign Users
-                                                    </Label>
-                                                    <Switch
-                                                        id="edit-can_assign"
-                                                        checked={editData.can_assign}
-                                                        onCheckedChange={(checked) =>
-                                                            setEditData('can_assign', checked)
-                                                        }
-                                                    />
-                                                </div>
-                                                <div className="flex items-center justify-between">
-                                                    <Label
-                                                        htmlFor="edit-can_finalize"
-                                                        className="text-sm font-normal"
-                                                    >
-                                                        Can Finalize/Unfinalize Estimates
-                                                    </Label>
-                                                    <Switch
-                                                        id="edit-can_finalize"
-                                                        checked={editData.can_finalize}
-                                                        onCheckedChange={(checked) =>
-                                                            setEditData('can_finalize', checked)
-                                                        }
-                                                    />
-                                                </div>
-                                                <div className="flex items-center justify-between">
-                                                    <Label
-                                                        htmlFor="edit-can_change_tags"
-                                                        className="text-sm font-normal"
-                                                    >
-                                                        Can Change Tags
-                                                    </Label>
-                                                    <Switch
-                                                        id="edit-can_change_tags"
-                                                        checked={editData.can_change_tags}
-                                                        onCheckedChange={(checked) =>
-                                                            setEditData('can_change_tags', checked)
-                                                        }
-                                                    />
-                                                </div>
-                                                <div className="flex items-center justify-between">
-                                                    <Label
-                                                        htmlFor="edit-can_enforce_blind_estimation"
-                                                        className="text-sm font-normal"
-                                                    >
-                                                        Can Enforce Blind Estimation
-                                                    </Label>
-                                                    <Switch
-                                                        id="edit-can_enforce_blind_estimation"
-                                                        checked={
-                                                            editData.can_enforce_blind_estimation
-                                                        }
-                                                        onCheckedChange={(checked) =>
-                                                            setEditData(
-                                                                'can_enforce_blind_estimation',
-                                                                checked
-                                                            )
-                                                        }
-                                                    />
-                                                </div>
-                                                <div className="flex items-center justify-between">
-                                                    <Label
-                                                        htmlFor="edit-can_update_project_details"
-                                                        className="text-sm font-normal"
-                                                    >
-                                                        Can Update Project Details
-                                                    </Label>
-                                                    <Switch
-                                                        id="edit-can_update_project_details"
-                                                        checked={
-                                                            editData.can_update_project_details
-                                                        }
-                                                        onCheckedChange={(checked) =>
-                                                            setEditData(
-                                                                'can_update_project_details',
-                                                                checked
-                                                            )
-                                                        }
-                                                    />
-                                                </div>
+                                                {editData.role === 'manager' && (
+                                                    <>
+                                                        <div className="flex items-center justify-between">
+                                                            <Label
+                                                                htmlFor="edit-can_manage_users"
+                                                                className="text-sm font-normal"
+                                                            >
+                                                                Manage Users
+                                                            </Label>
+                                                            <Switch
+                                                                id="edit-can_manage_users"
+                                                                checked={editData.can_manage_users}
+                                                                onCheckedChange={(checked) =>
+                                                                    setEditData(
+                                                                        'can_manage_users',
+                                                                        checked
+                                                                    )
+                                                                }
+                                                            />
+                                                        </div>
+                                                        <div className="flex items-center justify-between">
+                                                            <Label
+                                                                htmlFor="edit-can_manage_project_types"
+                                                                className="text-sm font-normal"
+                                                            >
+                                                                Manage Project Types
+                                                            </Label>
+                                                            <Switch
+                                                                id="edit-can_manage_project_types"
+                                                                checked={
+                                                                    editData.can_manage_project_types
+                                                                }
+                                                                onCheckedChange={(checked) =>
+                                                                    setEditData(
+                                                                        'can_manage_project_types',
+                                                                        checked
+                                                                    )
+                                                                }
+                                                            />
+                                                        </div>
+                                                        <p className="text-xs text-muted-foreground">
+                                                            Managers have implicit access to assign
+                                                            users, finalize estimates, change tags,
+                                                            enforce blind estimation, and update
+                                                            project details.
+                                                        </p>
+                                                    </>
+                                                )}
+                                                {editData.role === 'member' && (
+                                                    <>
+                                                        <div className="flex items-center justify-between">
+                                                            <Label
+                                                                htmlFor="edit-can_assign"
+                                                                className="text-sm font-normal"
+                                                            >
+                                                                Can Assign Users
+                                                            </Label>
+                                                            <Switch
+                                                                id="edit-can_assign"
+                                                                checked={editData.can_assign}
+                                                                onCheckedChange={(checked) =>
+                                                                    setEditData(
+                                                                        'can_assign',
+                                                                        checked
+                                                                    )
+                                                                }
+                                                            />
+                                                        </div>
+                                                        <div className="flex items-center justify-between">
+                                                            <Label
+                                                                htmlFor="edit-can_finalize"
+                                                                className="text-sm font-normal"
+                                                            >
+                                                                Can Finalize/Unfinalize Estimates
+                                                            </Label>
+                                                            <Switch
+                                                                id="edit-can_finalize"
+                                                                checked={editData.can_finalize}
+                                                                onCheckedChange={(checked) =>
+                                                                    setEditData(
+                                                                        'can_finalize',
+                                                                        checked
+                                                                    )
+                                                                }
+                                                            />
+                                                        </div>
+                                                        <div className="flex items-center justify-between">
+                                                            <Label
+                                                                htmlFor="edit-can_change_tags"
+                                                                className="text-sm font-normal"
+                                                            >
+                                                                Can Change Tags
+                                                            </Label>
+                                                            <Switch
+                                                                id="edit-can_change_tags"
+                                                                checked={editData.can_change_tags}
+                                                                onCheckedChange={(checked) =>
+                                                                    setEditData(
+                                                                        'can_change_tags',
+                                                                        checked
+                                                                    )
+                                                                }
+                                                            />
+                                                        </div>
+                                                        <div className="flex items-center justify-between">
+                                                            <Label
+                                                                htmlFor="edit-can_enforce_blind_estimation"
+                                                                className="text-sm font-normal"
+                                                            >
+                                                                Can Enforce Blind Estimation
+                                                            </Label>
+                                                            <Switch
+                                                                id="edit-can_enforce_blind_estimation"
+                                                                checked={
+                                                                    editData.can_enforce_blind_estimation
+                                                                }
+                                                                onCheckedChange={(checked) =>
+                                                                    setEditData(
+                                                                        'can_enforce_blind_estimation',
+                                                                        checked
+                                                                    )
+                                                                }
+                                                            />
+                                                        </div>
+                                                        <div className="flex items-center justify-between">
+                                                            <Label
+                                                                htmlFor="edit-can_update_project_details"
+                                                                className="text-sm font-normal"
+                                                            >
+                                                                Can Update Project Details
+                                                            </Label>
+                                                            <Switch
+                                                                id="edit-can_update_project_details"
+                                                                checked={
+                                                                    editData.can_update_project_details
+                                                                }
+                                                                onCheckedChange={(checked) =>
+                                                                    setEditData(
+                                                                        'can_update_project_details',
+                                                                        checked
+                                                                    )
+                                                                }
+                                                            />
+                                                        </div>
+                                                    </>
+                                                )}
+                                                {editData.role === 'admin' && (
+                                                    <p className="text-xs text-muted-foreground">
+                                                        Admins have full access to all permissions.
+                                                    </p>
+                                                )}
                                             </div>
                                         </div>
                                     </div>

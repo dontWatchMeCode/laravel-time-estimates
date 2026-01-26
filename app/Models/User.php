@@ -149,7 +149,11 @@ class User extends Authenticatable
 
     public function canAssignUsersOnEstimate(Estimate $estimate): bool
     {
-        if ($this->isAdminOrManager()) {
+        if ($this->isManager()) {
+            return true;
+        }
+
+        if ($this->isAdmin()) {
             return true;
         }
 
@@ -162,7 +166,11 @@ class User extends Authenticatable
 
     public function canFinalizeEstimate(Estimate $estimate): bool
     {
-        if ($this->isAdminOrManager()) {
+        if ($this->isManager()) {
+            return true;
+        }
+
+        if ($this->isAdmin()) {
             return true;
         }
 
@@ -175,7 +183,11 @@ class User extends Authenticatable
 
     public function canUnfinalizeEstimate(Estimate $estimate): bool
     {
-        if ($this->isAdminOrManager()) {
+        if ($this->isManager()) {
+            return true;
+        }
+
+        if ($this->isAdmin()) {
             return true;
         }
 
@@ -188,17 +200,29 @@ class User extends Authenticatable
 
     public function canChangeTags(): bool
     {
-        return $this->isAdminOrManager() || $this->can_change_tags;
+        if ($this->isManager()) {
+            return true;
+        }
+
+        return $this->isAdmin() || $this->can_change_tags;
     }
 
     public function canEnforceBlindEstimation(): bool
     {
-        return $this->isAdminOrManager() || $this->can_enforce_blind_estimation;
+        if ($this->isManager()) {
+            return true;
+        }
+
+        return $this->isAdmin() || $this->can_enforce_blind_estimation;
     }
 
     public function canUpdateProjectDetails(Estimate $estimate): bool
     {
-        if ($this->isAdminOrManager()) {
+        if ($this->isManager()) {
+            return true;
+        }
+
+        if ($this->isAdmin()) {
             return true;
         }
 
