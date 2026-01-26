@@ -2230,7 +2230,7 @@ function RowItem({
                                         <ChevronDown className="h-3 w-3" />
                                     </Button>
                                 </PopoverTrigger>
-                                <PopoverContent className="w-48 p-3" align="start">
+                                <PopoverContent className="w-fit p-3" align="start">
                                     <div className="space-y-4">
                                         <div className="space-y-2">
                                             <Label className="text-[10px] font-bold uppercase text-muted-foreground">
