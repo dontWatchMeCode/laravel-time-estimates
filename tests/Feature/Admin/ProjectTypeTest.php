@@ -157,4 +157,45 @@ class ProjectTypeTest extends TestCase
         $response->assertStatus(200);
         $this->assertCount(1, $response->viewData('page')['props']['projectTypes']);
     }
+
+    public function test_admin_can_view_empty_project_types_page(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $response = $this->actingAs($admin)->get(route('admin.project-types.index'));
+
+        $response->assertStatus(200);
+        $this->assertCount(0, $response->viewData('page')['props']['projectTypes']);
+    }
+
+    public function test_manager_can_view_empty_project_types_page(): void
+    {
+        $manager = User::factory()->create(['role' => 'manager', 'can_manage_project_types' => true]);
+
+        $response = $this->actingAs($manager)->get(route('admin.project-types.index'));
+
+        $response->assertStatus(200);
+        $this->assertCount(0, $response->viewData('page')['props']['projectTypes']);
+    }
+
+    public function test_empty_state_props_show_no_project_types(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $response = $this->actingAs($admin)->get(route('admin.project-types.index'));
+
+        $response->assertStatus(200);
+        $this->assertCount(0, $response->viewData('page')['props']['projectTypes']);
+    }
+
+    public function test_empty_state_props_show_project_types_when_exist(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        ProjectType::factory()->create(['name' => 'Test Project Type']);
+
+        $response = $this->actingAs($admin)->get(route('admin.project-types.index'));
+
+        $response->assertStatus(200);
+        $this->assertCount(1, $response->viewData('page')['props']['projectTypes']);
+    }
 }

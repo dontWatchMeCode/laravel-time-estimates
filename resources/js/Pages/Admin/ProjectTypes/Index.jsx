@@ -173,48 +173,59 @@ export default function Index({ auth, projectTypes }) {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {projectTypes.map((type) => (
-                                    <TableRow key={type.id}>
-                                        <TableCell className="font-medium text-foreground">
-                                            <button
-                                                type="button"
-                                                onClick={() => openEdit(type)}
-                                                className="text-primary transition-colors hover:text-primary/80"
-                                            >
-                                                {type.name}
-                                            </button>
-                                        </TableCell>
-                                        <TableCell>
-                                            <span
-                                                className={`rounded-full px-2 py-1 text-xs font-medium ${
-                                                    type.estimates_count > 0
-                                                        ? 'bg-primary text-primary-foreground'
-                                                        : 'bg-secondary text-secondary-foreground'
-                                                }`}
-                                            >
-                                                {type.estimates_count}
-                                            </span>
-                                        </TableCell>
-                                        <TableCell className="text-right">
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                onClick={() => openEdit(type)}
-                                                className="mr-2"
-                                            >
-                                                <Edit className="h-4 w-4" />
-                                            </Button>
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                className="text-destructive hover:text-destructive"
-                                                onClick={() => deleteType(type)}
-                                            >
-                                                <Trash2 className="h-4 w-4" />
-                                            </Button>
+                                {projectTypes.length === 0 ? (
+                                    <TableRow>
+                                        <TableCell
+                                            colSpan={3}
+                                            className="py-8 text-center text-muted-foreground"
+                                        >
+                                            No project types found. Create your first one!
                                         </TableCell>
                                     </TableRow>
-                                ))}
+                                ) : (
+                                    projectTypes.map((type) => (
+                                        <TableRow key={type.id}>
+                                            <TableCell className="font-medium text-foreground">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => openEdit(type)}
+                                                    className="text-primary transition-colors hover:text-primary/80"
+                                                >
+                                                    {type.name}
+                                                </button>
+                                            </TableCell>
+                                            <TableCell>
+                                                <span
+                                                    className={`rounded-full px-2 py-1 text-xs font-medium ${
+                                                        type.estimates_count > 0
+                                                            ? 'bg-primary text-primary-foreground'
+                                                            : 'bg-secondary text-secondary-foreground'
+                                                    }`}
+                                                >
+                                                    {type.estimates_count}
+                                                </span>
+                                            </TableCell>
+                                            <TableCell className="text-right">
+                                                <Button
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    onClick={() => openEdit(type)}
+                                                    className="mr-2"
+                                                >
+                                                    <Edit className="h-4 w-4" />
+                                                </Button>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    className="text-destructive hover:text-destructive"
+                                                    onClick={() => deleteType(type)}
+                                                >
+                                                    <Trash2 className="h-4 w-4" />
+                                                </Button>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))
+                                )}
                             </TableBody>
                         </Table>
                     </div>
