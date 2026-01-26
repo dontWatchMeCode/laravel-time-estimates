@@ -17,3 +17,5 @@
 - [2026-01-26] Limit Team Activity display to latest 5 items with show more button
 - [2026-01-26] Add password reset link button for admins in user list
 - [2026-01-26] Add user edit modal for admins
+- [2026-01-26] Adjusted dropdown width for unit & mode to be only as wide as necessary (removed excess right empty space)
+- [2026-01-26] Position drag estimate button on the far right of the actions bar
