@@ -3,3 +3,17 @@
 > **APPEND-ONLY**: This file is append-only. Never delete or modify existing entries.
 
 - [2026-01-26] Position drag estimate button on the far right of the actions bar - Moved drag handle (GripVertical icon) from left side to right side of RowItem actions, changed margin from `mr-2` to `ml-2`
+- [2026-01-26] Move "Welcome to your dashboard" section above "Team Activity" if both are visible
+- [2026-01-26] Hide project type select dropdown on estimate page when no project types exist
+- [2026-01-26] Add idle detection feature to sync/pulling logic (slow to 1-min polling after 30s idle, instant update on mouse movement)
+- [2026-01-26] Add multiple tasks creation feature with markdown support
+- [2026-01-26] Add toast notification feedback when sending password reset link in user edit view
+- [2026-01-26] Add focus ring styles to import modal checkboxes (accessibility)
+- [2026-01-26] Allow users to assign themselves to estimates
+- [2026-01-26] Improve similar projects and task display
+- [2026-01-26] Optimize RowController@reorder to use batch update
+- [2026-01-26] Implement optimistic updates for task add, delete, and reorder operations
+- [2026-01-26] Fix task ordering mismatch between optimistic updates and backend
+- [2026-01-26] Limit Team Activity display to latest 5 items with show more button
+- [2026-01-26] Add password reset link button for admins in user list
+- [2026-01-26] Add user edit modal for admins
