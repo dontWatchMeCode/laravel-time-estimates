@@ -57,6 +57,11 @@ class EstimatePolicy
         return $user->canFinalizeEstimate($estimate) || $user->canUnfinalizeEstimate($estimate);
     }
 
+    public function enforceBlindMode(User $user, Estimate $estimate): bool
+    {
+        return $user->isAdmin() || $user->can_enforce_blind_estimation;
+    }
+
     /**
      * Check if user can modify (update/delete) the estimate.
      */

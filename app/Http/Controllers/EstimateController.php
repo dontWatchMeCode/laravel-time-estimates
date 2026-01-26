@@ -157,7 +157,11 @@ class EstimateController extends Controller
         $validated = $request->validated();
 
         if (! $request->user()->can('updateSensitiveSettings', $estimate)) {
-            unset($validated['hourly_rate'], $validated['buffer_factor'], $validated['is_blind']);
+            unset($validated['hourly_rate'], $validated['buffer_factor']);
+        }
+
+        if ($request->has('is_blind')) {
+            $this->authorize('enforceBlindMode', $estimate);
         }
 
         if ($request->has('status')) {

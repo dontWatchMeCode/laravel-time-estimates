@@ -383,7 +383,11 @@ class EstimateWorkflowTest extends TestCase
     public function test_manager_can_update_estimate_settings()
     {
         $managerEmail = config('estimates.manager_email');
-        $manager = User::factory()->create(['email' => $managerEmail, 'role' => 'manager']);
+        $manager = User::factory()->create([
+            'email' => $managerEmail,
+            'role' => 'manager',
+            'can_enforce_blind_estimation' => true,
+        ]);
 
         $estimate = Estimate::factory()->create([
             'hourly_rate' => 100,
