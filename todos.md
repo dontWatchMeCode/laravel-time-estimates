@@ -19,6 +19,7 @@
 
 ## Upcoming
 
+- [ ] Position drag estimate button on the far right of the actions bar
 - [ ] Hide UI elements based on user role and permissions (members & managers should only see elements they have access to)
 - [ ] Add admin permission configuration for manager and member roles
     - Manager toggles: manage users, manage project types (managers can edit/delete/change all estimates)
