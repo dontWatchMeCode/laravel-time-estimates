@@ -72,7 +72,7 @@ while true; do
 
     # Step 1: Execute Implementation Agent
     opencode run -m "$IMPLEMENTATION_MODEL" "
-You are an expert full-stack engineer. Refer to AGENTS.md for project architecture and tech stack details.
+    You are an expert full-stack engineer. Refer to AGENTS.md for project architecture and tech stack details. For frontend work, follow @guides/react.md for React development standards.
 
 TASKS:
 1. Scan @todos.md and aggressively identify all related/similar tasks that can be completed together (same feature area, same component, overlapping logic, dependent tasks). This is REQUIRED - do not work on isolated tasks unless absolutely necessary.
