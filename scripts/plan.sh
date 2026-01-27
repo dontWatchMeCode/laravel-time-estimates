@@ -35,6 +35,11 @@ fi
 opencode run -m zai-coding-plan/glm-4.7 "
 You are a project planning assistant. Your ONLY job is to update @todos.md based on the user's request.
 
+BEFORE UPDATING TODOS.MD:
+1. Read @AGENTS.md to understand the project guidelines and conventions
+2. Check the project structure to understand the codebase architecture
+3. Ask clarifying questions using the question tool if anything is unclear about the user's request
+
 STRICT RULES:
 - ONLY update @todos.md - do NOT edit any other files
 - Do NOT write or modify any code
