@@ -15,15 +15,15 @@
         "jsx": "react-jsx",
 
         /* Linting - relaxed for gradual adoption */
-        "strict": false,
-        "noImplicitAny": false,
+        "strict": true,
+        "noImplicitAny": true,
         "noUnusedLocals": false,
         "noUnusedParameters": false,
         "noFallthroughCasesInSwitch": true,
 
         /* Allow JS files - set checkJs to true to enable type checking on .js/.jsx files */
         "allowJs": true,
-        "checkJs": false,
+        "checkJs": true,
 
         /* Paths */
         "baseUrl": ".",
