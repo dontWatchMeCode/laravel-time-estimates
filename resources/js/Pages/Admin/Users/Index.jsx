@@ -383,7 +383,9 @@ function EditUserDialog({
                             value={form.data.role}
                             onChange={onRoleChange}
                             error={form.errors.role}
-                            disabled={user?.email === currentUserEmail}
+                            disabled={
+                                user?.email === currentUserEmail || currentUserRole === 'manager'
+                            }
                             idPrefix="edit-"
                             currentUserRole={currentUserRole}
                         />
@@ -531,6 +533,7 @@ function PermissionsSection({ role, data, setData, idPrefix = '' }) {
 function UsersTable({
     users,
     currentUserEmail,
+    currentUserRole,
     canDelete,
     onEdit,
     onChangeRole,
@@ -547,7 +550,14 @@ function UsersTable({
                     <TableHead>Name</TableHead>
                     <TableHead>Email</TableHead>
                     <TableHead>Role</TableHead>
-                    <TableHead>Status</TableHead>
+                    <TableHead>
+                        <Tooltip>
+                            <TooltipTrigger>Status</TooltipTrigger>
+                            <TooltipContent>
+                                <p>Managers can activate/deactivate members only</p>
+                            </TooltipContent>
+                        </Tooltip>
+                    </TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
             </TableHeader>
@@ -575,7 +585,10 @@ function UsersTable({
                                 <Switch
                                     checked={user.is_active}
                                     onCheckedChange={() => onToggleStatus(user)}
-                                    disabled={user.email === currentUserEmail}
+                                    disabled={
+                                        user.email === currentUserEmail ||
+                                        (currentUserRole === 'manager' && user.role !== 'member')
+                                    }
                                 />
                                 <Badge variant={user.is_active ? 'default' : 'secondary'}>
                                     {user.is_active ? 'ACTIVE' : 'DEACTIVATED'}
@@ -606,7 +619,6 @@ function UsersTable({
  */
 function UserRoleSelect({ user, currentUserRole, onChangeRole }) {
     const isManager = currentUserRole === 'manager';
-    const isCurrentUser = user.email === undefined;
 
     const getRoleIcon = (role) => {
         switch (role) {
@@ -623,7 +635,7 @@ function UserRoleSelect({ user, currentUserRole, onChangeRole }) {
         <Select
             value={user.role}
             onValueChange={(newRole) => onChangeRole(user, newRole)}
-            disabled={user.email === undefined}
+            disabled={isManager}
         >
             <SelectTrigger className="h-8 w-[120px]">
                 <div className="flex items-center">

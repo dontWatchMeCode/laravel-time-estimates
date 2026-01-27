@@ -36,6 +36,7 @@ class HandleInertiaRequests extends Middleware
                     'id' => $request->user()->id,
                     'name' => $request->user()->name,
                     'email' => $request->user()->email,
+                    'role' => $request->user()->role,
                     'isAdmin' => $request->user()->isAdmin(),
                     'isManager' => $request->user()->isManager(),
                     'canManageProjectTypes' => $request->user()->canManageProjectTypes(),
