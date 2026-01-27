@@ -169,7 +169,7 @@ class ManagerUserRestrictionsTest extends TestCase
         ]);
     }
 
-    public function test_manager_cannot_deactivate_other_users(): void
+    public function test_manager_can_deactivate_members(): void
     {
         $manager = User::factory()->create(['role' => 'manager', 'can_manage_users' => true]);
         $member = User::factory()->create(['role' => 'member', 'is_active' => true]);
@@ -178,14 +178,46 @@ class ManagerUserRestrictionsTest extends TestCase
             'is_active' => false,
         ]);
 
-        $response->assertForbidden();
+        $response->assertRedirect();
         $this->assertDatabaseHas('users', [
             'id' => $member->id,
+            'is_active' => false,
+        ]);
+    }
+
+    public function test_manager_cannot_deactivate_other_managers(): void
+    {
+        $manager = User::factory()->create(['role' => 'manager', 'can_manage_users' => true]);
+        $otherManager = User::factory()->create(['role' => 'manager', 'is_active' => true]);
+
+        $response = $this->actingAs($manager)->patch(route('admin.users.update', $otherManager), [
+            'is_active' => false,
+        ]);
+
+        $response->assertForbidden();
+        $this->assertDatabaseHas('users', [
+            'id' => $otherManager->id,
             'is_active' => true,
         ]);
     }
 
-    public function test_manager_cannot_modify_other_users_email(): void
+    public function test_manager_cannot_deactivate_admins(): void
+    {
+        $manager = User::factory()->create(['role' => 'manager', 'can_manage_users' => true]);
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+
+        $response = $this->actingAs($manager)->patch(route('admin.users.update', $admin), [
+            'is_active' => false,
+        ]);
+
+        $response->assertForbidden();
+        $this->assertDatabaseHas('users', [
+            'id' => $admin->id,
+            'is_active' => true,
+        ]);
+    }
+
+    public function test_manager_can_update_member_emails(): void
     {
         $manager = User::factory()->create(['role' => 'manager', 'can_manage_users' => true]);
         $member = User::factory()->create(['role' => 'member', 'email' => 'old@example.com']);
@@ -194,9 +226,41 @@ class ManagerUserRestrictionsTest extends TestCase
             'email' => 'new@example.com',
         ]);
 
-        $response->assertForbidden();
+        $response->assertRedirect();
         $this->assertDatabaseHas('users', [
             'id' => $member->id,
+            'email' => 'new@example.com',
+        ]);
+    }
+
+    public function test_manager_cannot_modify_other_managers_email(): void
+    {
+        $manager = User::factory()->create(['role' => 'manager', 'can_manage_users' => true]);
+        $otherManager = User::factory()->create(['role' => 'manager', 'email' => 'old@example.com']);
+
+        $response = $this->actingAs($manager)->patch(route('admin.users.update', $otherManager), [
+            'email' => 'new@example.com',
+        ]);
+
+        $response->assertForbidden();
+        $this->assertDatabaseHas('users', [
+            'id' => $otherManager->id,
+            'email' => 'old@example.com',
+        ]);
+    }
+
+    public function test_manager_cannot_modify_admins_email(): void
+    {
+        $manager = User::factory()->create(['role' => 'manager', 'can_manage_users' => true]);
+        $admin = User::factory()->create(['role' => 'admin', 'email' => 'old@example.com']);
+
+        $response = $this->actingAs($manager)->patch(route('admin.users.update', $admin), [
+            'email' => 'new@example.com',
+        ]);
+
+        $response->assertForbidden();
+        $this->assertDatabaseHas('users', [
+            'id' => $admin->id,
             'email' => 'old@example.com',
         ]);
     }
@@ -235,12 +299,32 @@ class ManagerUserRestrictionsTest extends TestCase
         ]);
     }
 
-    public function test_manager_cannot_send_password_reset_emails(): void
+    public function test_manager_can_send_password_reset_emails_to_members(): void
     {
         $manager = User::factory()->create(['role' => 'manager', 'can_manage_users' => true]);
         $member = User::factory()->create(['role' => 'member']);
 
         $response = $this->actingAs($manager)->post(route('admin.users.send-password-reset', $member));
+
+        $response->assertRedirect();
+    }
+
+    public function test_manager_cannot_send_password_reset_emails_to_managers(): void
+    {
+        $manager = User::factory()->create(['role' => 'manager', 'can_manage_users' => true]);
+        $otherManager = User::factory()->create(['role' => 'manager']);
+
+        $response = $this->actingAs($manager)->post(route('admin.users.send-password-reset', $otherManager));
+
+        $response->assertForbidden();
+    }
+
+    public function test_manager_cannot_send_password_reset_emails_to_admins(): void
+    {
+        $manager = User::factory()->create(['role' => 'manager', 'can_manage_users' => true]);
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $response = $this->actingAs($manager)->post(route('admin.users.send-password-reset', $admin));
 
         $response->assertForbidden();
     }
@@ -262,6 +346,36 @@ class ManagerUserRestrictionsTest extends TestCase
             'name' => 'New Name',
         ])->assertForbidden();
         $this->actingAs($member)->delete(route('admin.users.destroy', $otherMember))->assertForbidden();
+    }
+
+    public function test_manager_can_impersonate_members(): void
+    {
+        $manager = User::factory()->create(['role' => 'manager', 'can_manage_users' => true]);
+        $member = User::factory()->create(['role' => 'member', 'is_active' => true]);
+
+        $response = $this->actingAs($manager)->post(route('admin.impersonate.start', $member));
+
+        $response->assertRedirect();
+    }
+
+    public function test_manager_cannot_impersonate_managers(): void
+    {
+        $manager = User::factory()->create(['role' => 'manager', 'can_manage_users' => true]);
+        $otherManager = User::factory()->create(['role' => 'manager', 'is_active' => true]);
+
+        $response = $this->actingAs($manager)->post(route('admin.impersonate.start', $otherManager));
+
+        $response->assertForbidden();
+    }
+
+    public function test_manager_cannot_impersonate_admins(): void
+    {
+        $manager = User::factory()->create(['role' => 'manager', 'can_manage_users' => true]);
+        $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+
+        $response = $this->actingAs($manager)->post(route('admin.impersonate.start', $admin));
+
+        $response->assertForbidden();
     }
 
     public function test_admin_can_view_all_users(): void

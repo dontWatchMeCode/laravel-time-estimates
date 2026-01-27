@@ -162,6 +162,8 @@ export default function Index({ auth, users }) {
 
     const canImpersonate = (user) => user.email !== auth.user.email && user.is_active;
 
+    const canDelete = (user) => auth.user.role === 'admin';
+
     return (
         <TooltipProvider>
             <AuthenticatedLayout
@@ -182,6 +184,7 @@ export default function Index({ auth, users }) {
                             handleRoleChange(role, editForm, editForm.setData)
                         }
                         currentUserEmail={auth.user.email}
+                        currentUserRole={auth.user.role}
                     />
                 }
             >
@@ -193,6 +196,8 @@ export default function Index({ auth, users }) {
                             <UsersTable
                                 users={users}
                                 currentUserEmail={auth.user.email}
+                                currentUserRole={auth.user.role}
+                                canDelete={canDelete}
                                 onEdit={openEditModal}
                                 onChangeRole={changeRole}
                                 onToggleStatus={toggleStatus}
@@ -232,6 +237,7 @@ function UsersHeader({
     onSubmitEdit,
     onEditRoleChange,
     currentUserEmail,
+    currentUserRole,
 }) {
     return (
         <div className="flex items-center justify-between">
@@ -242,6 +248,7 @@ function UsersHeader({
                 form={createForm}
                 onSubmit={onSubmitCreate}
                 onRoleChange={onRoleChange}
+                currentUserRole={currentUserRole}
             />
             <EditUserDialog
                 isOpen={editModal.show}
@@ -251,6 +258,7 @@ function UsersHeader({
                 onSubmit={onSubmitEdit}
                 onRoleChange={onEditRoleChange}
                 currentUserEmail={currentUserEmail}
+                currentUserRole={currentUserRole}
             />
         </div>
     );
@@ -259,7 +267,7 @@ function UsersHeader({
 /**
  * Create user dialog.
  */
-function CreateUserDialog({ isOpen, setIsOpen, form, onSubmit, onRoleChange }) {
+function CreateUserDialog({ isOpen, setIsOpen, form, onSubmit, onRoleChange, currentUserRole }) {
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogTrigger asChild>
@@ -313,6 +321,7 @@ function CreateUserDialog({ isOpen, setIsOpen, form, onSubmit, onRoleChange }) {
                             value={form.data.role}
                             onChange={onRoleChange}
                             error={form.errors.role}
+                            currentUserRole={currentUserRole}
                         />
                         <PermissionsSection
                             role={form.data.role}
@@ -334,7 +343,16 @@ function CreateUserDialog({ isOpen, setIsOpen, form, onSubmit, onRoleChange }) {
 /**
  * Edit user dialog.
  */
-function EditUserDialog({ isOpen, onClose, user, form, onSubmit, onRoleChange, currentUserEmail }) {
+function EditUserDialog({
+    isOpen,
+    onClose,
+    user,
+    form,
+    onSubmit,
+    onRoleChange,
+    currentUserEmail,
+    currentUserRole,
+}) {
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
             <DialogContent>
@@ -367,6 +385,7 @@ function EditUserDialog({ isOpen, onClose, user, form, onSubmit, onRoleChange, c
                             error={form.errors.role}
                             disabled={user?.email === currentUserEmail}
                             idPrefix="edit-"
+                            currentUserRole={currentUserRole}
                         />
                         <div className="flex items-center justify-between">
                             <div className="grid gap-1 text-left">
@@ -419,7 +438,9 @@ function FormField({ id, label, type = 'text', value, onChange, error, required 
 /**
  * Role selector component.
  */
-function RoleSelector({ value, onChange, error, disabled, idPrefix = '' }) {
+function RoleSelector({ value, onChange, error, disabled, idPrefix = '', currentUserRole }) {
+    const isManager = currentUserRole === 'manager';
+
     return (
         <div className="grid gap-2 text-left">
             <Label htmlFor={`${idPrefix}role`}>Role</Label>
@@ -429,8 +450,12 @@ function RoleSelector({ value, onChange, error, disabled, idPrefix = '' }) {
                 </SelectTrigger>
                 <SelectContent>
                     <SelectItem value="member">Member</SelectItem>
-                    <SelectItem value="manager">Manager</SelectItem>
-                    <SelectItem value="admin">Admin</SelectItem>
+                    {!isManager && (
+                        <>
+                            <SelectItem value="manager">Manager</SelectItem>
+                            <SelectItem value="admin">Admin</SelectItem>
+                        </>
+                    )}
                 </SelectContent>
             </Select>
             {error && <div className="text-xs text-destructive">{error}</div>}
@@ -506,6 +531,7 @@ function PermissionsSection({ role, data, setData, idPrefix = '' }) {
 function UsersTable({
     users,
     currentUserEmail,
+    canDelete,
     onEdit,
     onChangeRole,
     onToggleStatus,
@@ -514,17 +540,6 @@ function UsersTable({
     onSendPasswordReset,
     canImpersonate,
 }) {
-    const getRoleIcon = (role) => {
-        switch (role) {
-            case 'admin':
-                return <Shield className="mr-1 h-3 w-3" />;
-            case 'manager':
-                return <Users className="mr-1 h-3 w-3" />;
-            default:
-                return null;
-        }
-    };
-
     return (
         <Table>
             <TableHeader>
@@ -549,23 +564,11 @@ function UsersTable({
                         </TableCell>
                         <TableCell className="text-muted-foreground">{user.email}</TableCell>
                         <TableCell>
-                            <Select
-                                value={user.role}
-                                onValueChange={(newRole) => onChangeRole(user, newRole)}
-                                disabled={user.email === currentUserEmail}
-                            >
-                                <SelectTrigger className="h-8 w-[120px]">
-                                    <div className="flex items-center">
-                                        {getRoleIcon(user.role)}
-                                        <SelectValue />
-                                    </div>
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="member">Member</SelectItem>
-                                    <SelectItem value="manager">Manager</SelectItem>
-                                    <SelectItem value="admin">Admin</SelectItem>
-                                </SelectContent>
-                            </Select>
+                            <UserRoleSelect
+                                user={user}
+                                currentUserRole={currentUserRole}
+                                onChangeRole={onChangeRole}
+                            />
                         </TableCell>
                         <TableCell>
                             <div className="flex items-center gap-2">
@@ -583,6 +586,7 @@ function UsersTable({
                             <UserActions
                                 user={user}
                                 currentUserEmail={currentUserEmail}
+                                canDelete={canDelete}
                                 onEdit={onEdit}
                                 onDelete={onDelete}
                                 onImpersonate={onImpersonate}
@@ -598,11 +602,55 @@ function UsersTable({
 }
 
 /**
+ * Role selector for user table.
+ */
+function UserRoleSelect({ user, currentUserRole, onChangeRole }) {
+    const isManager = currentUserRole === 'manager';
+    const isCurrentUser = user.email === undefined;
+
+    const getRoleIcon = (role) => {
+        switch (role) {
+            case 'admin':
+                return <Shield className="mr-1 h-3 w-3" />;
+            case 'manager':
+                return <Users className="mr-1 h-3 w-3" />;
+            default:
+                return null;
+        }
+    };
+
+    return (
+        <Select
+            value={user.role}
+            onValueChange={(newRole) => onChangeRole(user, newRole)}
+            disabled={user.email === undefined}
+        >
+            <SelectTrigger className="h-8 w-[120px]">
+                <div className="flex items-center">
+                    {getRoleIcon(user.role)}
+                    <SelectValue />
+                </div>
+            </SelectTrigger>
+            <SelectContent>
+                <SelectItem value="member">Member</SelectItem>
+                {!isManager && (
+                    <>
+                        <SelectItem value="manager">Manager</SelectItem>
+                        <SelectItem value="admin">Admin</SelectItem>
+                    </>
+                )}
+            </SelectContent>
+        </Select>
+    );
+}
+
+/**
  * User action buttons.
  */
 function UserActions({
     user,
     currentUserEmail,
+    canDelete,
     onEdit,
     onDelete,
     onImpersonate,
@@ -656,24 +704,26 @@ function UserActions({
                     <p>Send password reset</p>
                 </TooltipContent>
             </Tooltip>
-            <Tooltip>
-                <TooltipTrigger asChild>
-                    <span className="inline-flex">
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            className="text-destructive hover:text-destructive"
-                            onClick={() => onDelete(user)}
-                            disabled={user.email === currentUserEmail}
-                        >
-                            <Trash2 className="h-4 w-4" />
-                        </Button>
-                    </span>
-                </TooltipTrigger>
-                <TooltipContent>
-                    <p>Delete user</p>
-                </TooltipContent>
-            </Tooltip>
+            {canDelete(user) && (
+                <Tooltip>
+                    <TooltipTrigger asChild>
+                        <span className="inline-flex">
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                className="text-destructive hover:text-destructive"
+                                onClick={() => onDelete(user)}
+                                disabled={user.email === currentUserEmail}
+                            >
+                                <Trash2 className="h-4 w-4" />
+                            </Button>
+                        </span>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                        <p>Delete user</p>
+                    </TooltipContent>
+                </Tooltip>
+            )}
         </div>
     );
 }

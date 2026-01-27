@@ -2,12 +2,12 @@
 
 ## Pending
 
-- [ ] Fix manager permissions - currently getting 403 error when managers try to update members ("this action is unauthorized") (only if the manager has the Manage Users premission)
-  - update all settings in the Update user information and settings.
-  - update Status
-  - impersonate person
-  - send password reset email
-- [ ] Fix manager ui / remove delte button managers only should be able to update members & deaktivate them not delete them
+## Refinement Tasks
 
-- [ ] Ensure Role select always shows "Member" in the list view
-- [ ] Ensure Role select always shows "Member" in the create user modal
+- [ ] Fix frontend/backend permission mismatch for role changes - The frontend shows managers a role selector with "Member" option, but backend UserPolicy::changeRole() only allows admins to change roles. The role selector should be disabled/hidden for managers since they cannot change any user's role according to current policy.
+
+- [ ] Clarify UI permissions for managers - Consider whether managers should see the delete button and status toggle in the user list. Currently: delete button is hidden for managers (good), status toggle is visible (works correctly via backend). Document the intentional design decision or adjust UI to match backend permissions more explicitly.
+
+## Missing Tests
+
+None - The ManagerUserRestrictionsTest.php suite provides comprehensive coverage for all manager permissions.

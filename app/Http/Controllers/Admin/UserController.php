@@ -175,7 +175,7 @@ class UserController extends Controller
 
     public function sendPasswordReset(User $user): RedirectResponse
     {
-        $this->authorize('sendMail', User::class);
+        $this->authorize('sendMail', $user);
 
         $status = \Illuminate\Support\Facades\Password::sendResetLink(['email' => $user->email]);
 

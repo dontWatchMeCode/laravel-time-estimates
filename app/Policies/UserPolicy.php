@@ -70,7 +70,7 @@ class UserPolicy
             return false;
         }
 
-        return $user->isAdmin();
+        return $user->isAdmin() || ($user->canManageUsers() && $model->role === 'member');
     }
 
     public function impersonate(User $user, User $model): bool
@@ -79,16 +79,24 @@ class UserPolicy
             return false;
         }
 
-        return $user->isAdmin() && $user->id !== $model->id;
+        if ($user->id === $model->id) {
+            return false;
+        }
+
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        return $user->canManageUsers() && $model->role === 'member';
     }
 
-    public function sendMail(User $user): bool
+    public function sendMail(User $user, User $model): bool
     {
-        return $user->isAdmin();
+        return $user->isAdmin() || ($user->canManageUsers() && $model->role === 'member');
     }
 
     public function updateEmail(User $user, User $model): bool
     {
-        return $user->isAdmin();
+        return $user->isAdmin() || ($user->canManageUsers() && $model->role === 'member');
     }
 }
