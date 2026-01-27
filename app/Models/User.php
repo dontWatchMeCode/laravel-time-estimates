@@ -139,12 +139,12 @@ class User extends Authenticatable
 
     public function canManageUsers(): bool
     {
-        return $this->isAdmin() || $this->can_manage_users;
+        return $this->isAdmin() || ($this->isManager() && $this->can_manage_users);
     }
 
     public function canManageProjectTypes(): bool
     {
-        return $this->isAdmin() || $this->can_manage_project_types;
+        return $this->isAdmin() || ($this->isManager() && $this->can_manage_project_types);
     }
 
     public function canAssignUsersOnEstimate(Estimate $estimate): bool

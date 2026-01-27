@@ -18,8 +18,14 @@ class UserController extends Controller
     {
         $this->authorize('viewAny', User::class);
 
+        $query = User::latest();
+
+        if (auth()->user()->isManager()) {
+            $query->where('role', 'member');
+        }
+
         return Inertia::render('Admin/Users/Index', [
-            'users' => User::latest()->get(),
+            'users' => $query->get(),
         ]);
     }
 
@@ -40,6 +46,10 @@ class UserController extends Controller
             'can_enforce_blind_estimation' => 'boolean',
             'can_update_project_details' => 'boolean',
         ]);
+
+        if (auth()->user()->isManager() && ($request->role === 'manager' || $request->role === 'admin')) {
+            return back()->withErrors(['role' => 'Managers can only create member roles.']);
+        }
 
         $userData = [
             'name' => $request->name,
@@ -68,17 +78,30 @@ class UserController extends Controller
 
     public function update(UserUpdateRequest $request, User $user): RedirectResponse
     {
-        if ($request->has('is_active') && ! $request->boolean('is_active') && $user->id === auth()->id()) {
-            $this->authorize('deactivate', $user);
+        $this->authorize('update', $user);
 
+        if ($request->has('is_active') && ! $request->boolean('is_active') && $user->id === auth()->id()) {
             return back()->withErrors(['is_active' => 'You cannot deactivate yourself.']);
+        }
+
+        if ($request->has('is_active')) {
+            $this->authorize('deactivate', $user);
+        }
+
+        if ($request->has('email')) {
+            $this->authorize('updateEmail', $user);
         }
 
         if ($request->has('role')) {
             $canChangeRole = auth()->user()->can('changeRole', [$user, $request->role]);
 
             if (! $canChangeRole) {
-                return back()->withErrors(['role' => 'Cannot demote last admin user.']);
+                $errorMessage = 'Cannot demote last admin user.';
+                if (auth()->user()->isManager() && ($request->role === 'manager' || $request->role === 'admin')) {
+                    $errorMessage = 'Managers cannot promote users to manager or admin roles.';
+                }
+
+                return back()->withErrors(['role' => $errorMessage]);
             }
         }
 
