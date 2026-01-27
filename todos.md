@@ -2,6 +2,16 @@
 
 ## Pending
 
+- [ ] Update UserPolicy to restrict managers from viewing other managers and admins - Modify view, update, and edit policies to return false when a manager tries to access users with manager or admin roles
+- [ ] Update UserController@index to filter visible users for managers - Only show normal members (not managers or admins) when a manager is listing users
+- [ ] Update UserController@store to prevent managers from creating managers or admins - Validate that managers can only assign 'member' role when creating users
+- [ ] Update UserController@update to prevent managers from promoting users - Validate that managers cannot change a user's role to manager or admin
+- [ ] Test that managers can only view normal members in user list
+- [ ] Test that managers cannot view other managers or admins
+- [ ] Test that managers cannot create users with manager or admin roles
+- [ ] Test that managers cannot promote members to manager or admin roles
+- [ ] Test that managers can still update normal member users
+
 ## Refinement Tasks
 
 - [ ] Fix authorization bypass in UserController@update for user deactivation - Add authorization check before allowing is_active field updates to prevent managers with can_manage_users from deactivating other users (UserPolicy::deactivate is admin-only but update method bypasses it)
