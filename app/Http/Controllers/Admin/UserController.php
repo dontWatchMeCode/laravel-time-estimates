@@ -93,15 +93,14 @@ class UserController extends Controller
         }
 
         if ($request->has('role')) {
+            if (auth()->user()->isManager()) {
+                return back()->withErrors(['role' => 'Managers cannot change user roles.']);
+            }
+
             $canChangeRole = auth()->user()->can('changeRole', [$user, $request->role]);
 
             if (! $canChangeRole) {
-                $errorMessage = 'Cannot demote last admin user.';
-                if (auth()->user()->isManager() && ($request->role === 'manager' || $request->role === 'admin')) {
-                    $errorMessage = 'Managers cannot promote users to manager or admin roles.';
-                }
-
-                return back()->withErrors(['role' => $errorMessage]);
+                return back()->withErrors(['role' => 'Cannot demote last admin user.']);
             }
         }
 
