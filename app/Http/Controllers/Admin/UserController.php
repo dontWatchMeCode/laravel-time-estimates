@@ -92,7 +92,7 @@ class UserController extends Controller
             $this->authorize('updateEmail', $user);
         }
 
-        if ($request->has('role')) {
+        if ($request->has('role') && $request->role !== $user->role) {
             if (auth()->user()->isManager()) {
                 return back()->withErrors(['role' => 'Managers cannot change user roles.']);
             }
