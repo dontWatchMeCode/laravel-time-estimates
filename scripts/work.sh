@@ -75,14 +75,12 @@ while true; do
 You are an expert full-stack engineer. Refer to AGENTS.md for project architecture and tech stack details.
 
 TASKS:
-1. Clean up @todos.md: Remove redundant notes, finished items, or unnecessary noise while preserving the priority list.
-2. Implement the top priority task from @todos.md (marked with '- [ ]').
-3. Refactor logic to eliminate redundancy and simplify complex structures.
-4. Add relevant automated tests (Unit/Feature) for the new implementation.
+1. Scan @todos.md and aggressively identify all related/similar tasks that can be completed together (same feature area, same component, overlapping logic, dependent tasks). This is REQUIRED - do not work on isolated tasks unless absolutely necessary.
+2. Implement ALL identified related tasks in a single session, marking each completed task with '- [x]' in todos.md.
+3. Refactor logic to eliminate redundancy and simplify complex structures across all implemented features.
+4. Add relevant automated tests (Unit/Feature) for all new implementations.
 
 IMPORTANT: When tasks are completed & tested, APPEND them to @todos-for-review.md with a one-line description and timestamp. This file is APPEND-ONLY - never delete or modify existing entries.
-
-IMPORTANT: If there are similar tasks in @todos.md that make sense to complete together (e.g., related features, same component, overlapping logic), feel free to implement multiple tasks in one session and test all features together. Mark all completed tasks with '- [x]' in todos.md.
 
 VERIFICATION:
 - Run 'ddev artisan test' for relevant PHP unit tests, 'ddev npm test', 'ddev npm run format', and 'ddev npm run build'.
