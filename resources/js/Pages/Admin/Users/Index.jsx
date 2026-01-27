@@ -321,6 +321,7 @@ function CreateUserDialog({ isOpen, setIsOpen, form, onSubmit, onRoleChange, cur
                             value={form.data.role}
                             onChange={onRoleChange}
                             error={form.errors.role}
+                            disabled={currentUserRole === 'manager'}
                             currentUserRole={currentUserRole}
                         />
                         <PermissionsSection
