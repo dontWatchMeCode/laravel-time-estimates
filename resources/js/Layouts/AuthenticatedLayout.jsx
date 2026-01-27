@@ -63,7 +63,7 @@ export default function AuthenticatedLayout({ header, children }) {
                                         Project Types
                                     </NavLink>
                                 )}
-                                {user.isAdmin && (
+                                {(user.isAdmin || user.canManageUsers) && (
                                     <NavLink
                                         href={route('admin.users.index')}
                                         active={route().current('admin.users.*')}
@@ -211,7 +211,7 @@ export default function AuthenticatedLayout({ header, children }) {
                                 Project Types
                             </ResponsiveNavLink>
                         )}
-                        {user.isAdmin && (
+                        {(user.isAdmin || user.canManageUsers) && (
                             <ResponsiveNavLink
                                 href={route('admin.users.index')}
                                 active={route().current('admin.users.*')}
