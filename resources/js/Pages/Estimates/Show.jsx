@@ -56,11 +56,54 @@ import ConfirmModal from '@/Components/ConfirmModal';
 // Utils
 import { cn } from '@/lib/utils';
 
+/**
+ * @typedef {Object} Props
+ * @property {{
+ *   user: {
+ *     id: number;
+ *     name: string;
+ *     email: string;
+ *     role: string;
+ *     isAdmin: boolean;
+ *     isManager: boolean;
+ *     canManageProjectTypes: boolean;
+ *     canManageUsers: boolean;
+ *     impersonatedBy: number | null;
+ *     email_notifications_enabled: boolean;
+ *   } | null;
+ *   isImpersonating: boolean;
+ * }} auth
+ * @property {{
+ *   id: number;
+ *   title: string;
+ *   client_name: string;
+ *   status: string;
+ *   hourly_rate: string | null;
+ *   buffer_factor: number | null;
+ *   is_blind: boolean;
+ *   tags: Array<{ id: number; name: string; }>;
+ *   project_type_id: number | null;
+ *   estimate_type: string;
+ *   rows: Array<any>;
+ *   assignedUsers: Array<any>;
+ * }} estimate
+ * @property {boolean} isAdmin
+ * @property {Array<{ id: number; name: string; }>} tags
+ * @property {Array<any>} projectTypes
+ * @property {boolean} canManageEstimate
+ * @property {boolean} canInputOnEstimate
+ * @property {boolean} canAssignUsers
+ * @property {boolean} canUpdateProjectDetails
+ */
+
+/**
+ * @param {Props} props
+ */
 export default function Show({
     auth,
-    estimate: initialEstimate,
+    estimate,
     isAdmin,
-    tags: initialAvailableTags,
+    tags,
     projectTypes,
     canManageEstimate,
     canInputOnEstimate,
@@ -100,30 +143,30 @@ export default function Show({
     const [selectedUsersToAssign, setSelectedUsersToAssign] = useState([]);
 
     // Tags state
-    const [availableTags, setAvailableTags] = useState(initialAvailableTags);
+    const [availableTags, setAvailableTags] = useState(tags);
 
     // Confirm/Alert modals
     const { alertModal, confirmModal, showAlert, closeAlert, showConfirm, closeConfirm } =
         useConfirmModal();
 
     // Similar estimates hook
-    const similarEstimates = useSimilarEstimates(initialEstimate.id);
+    const similarEstimates = useSimilarEstimates(estimate.id);
 
     // Polling for estimate data
     const { data: pollData } = useQuery({
-        queryKey: ['estimate', initialEstimate.id],
+        queryKey: ['estimate', estimate.id],
         queryFn: async () => {
-            const response = await axios.get(route('estimates.api.show', initialEstimate.id));
+            const response = await axios.get(route('estimates.api.show', estimate.id));
             return response.data.estimate;
         },
-        initialData: initialEstimate,
+        initialData: estimate,
         refetchInterval: isIdle ? 60000 : 3000,
     });
 
-    const estimate = pollData;
+    const currentEstimate = pollData;
 
     // Calculate stats
-    const stats = useEstimateStats(estimate, auth.user.id, isLocalBlind, isAdminOrManager);
+    const stats = useEstimateStats(currentEstimate, auth.user.id, isLocalBlind, isAdminOrManager);
 
     // Forms
     const rowForm = useForm({

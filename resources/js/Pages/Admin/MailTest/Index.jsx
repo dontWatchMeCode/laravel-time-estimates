@@ -7,6 +7,28 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Mail, Send, CheckCircle } from 'lucide-react';
 import { useEffect } from 'react';
 
+/**
+ * @typedef {Object} Props
+ * @property {{
+ *   user: {
+ *     id: number;
+ *     name: string;
+ *     email: string;
+ *     role: string;
+ *     isAdmin: boolean;
+ *     isManager: boolean;
+ *     canManageProjectTypes: boolean;
+ *     canManageUsers: boolean;
+ *     impersonatedBy: number | null;
+ *     email_notifications_enabled: boolean;
+ *   } | null;
+ *   isImpersonating: boolean;
+ * }} auth
+ */
+
+/**
+ * @param {Props} props
+ */
 export default function Index({ auth }) {
     const { data, setData, post, processing, errors, reset, clearErrors, recentlySuccessful } =
         useForm({
@@ -20,6 +42,9 @@ export default function Index({ auth }) {
         };
     }, []);
 
+    /**
+     * @param {import('react').FormEvent<HTMLFormElement>} e
+     */
     const submit = (e) => {
         e.preventDefault();
         post(route('admin.mail-test.send'), {

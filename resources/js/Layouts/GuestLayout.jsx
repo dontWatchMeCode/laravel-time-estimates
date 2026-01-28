@@ -2,6 +2,14 @@ import ApplicationLogo from '@/Components/ApplicationLogo';
 import { Link } from '@inertiajs/react';
 import { useEffect } from 'react';
 
+/**
+ * @typedef {Object} Props
+ * @property {import('react').ReactNode} children
+ */
+
+/**
+ * @param {Props} props
+ */
 export default function GuestLayout({ children }) {
     useEffect(() => {
         const root = window.document.documentElement;

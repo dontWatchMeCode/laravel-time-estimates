@@ -9,6 +9,15 @@ import { useTheme } from '@/components/theme-provider';
 import { Badge } from '@/components/ui/badge';
 import Toaster from '@/components/ui/sonner';
 
+/**
+ * @typedef {Object} Props
+ * @property {import('react').ReactNode} [header]
+ * @property {import('react').ReactNode} children
+ */
+
+/**
+ * @param {Props} props
+ */
 export default function AuthenticatedLayout({ header, children }) {
     const { auth } = usePage().props;
     const user = auth.user;
@@ -55,7 +64,7 @@ export default function AuthenticatedLayout({ header, children }) {
                                 >
                                     Estimates
                                 </NavLink>
-                                {user.canManageProjectTypes && (
+                                {user?.canManageProjectTypes && (
                                     <NavLink
                                         href={route('admin.project-types.index')}
                                         active={route().current('admin.project-types.*')}
@@ -63,7 +72,7 @@ export default function AuthenticatedLayout({ header, children }) {
                                         Project Types
                                     </NavLink>
                                 )}
-                                {(user.isAdmin || user.canManageUsers) && (
+                                {(user?.isAdmin || user?.canManageUsers) && (
                                     <NavLink
                                         href={route('admin.users.index')}
                                         active={route().current('admin.users.*')}
@@ -71,7 +80,7 @@ export default function AuthenticatedLayout({ header, children }) {
                                         Users
                                     </NavLink>
                                 )}
-                                {user.isAdmin && (
+                                {user?.isAdmin && (
                                     <NavLink
                                         href={route('admin.mail-test.index')}
                                         active={route().current('admin.mail-test.*')}
@@ -97,7 +106,7 @@ export default function AuthenticatedLayout({ header, children }) {
                                                 type="button"
                                                 className="inline-flex items-center rounded-md border border-transparent bg-card px-3 py-2 text-sm font-medium leading-4 text-muted-foreground transition duration-150 ease-in-out hover:text-foreground focus:outline-none"
                                             >
-                                                {user.name}
+                                                {user?.name}
 
                                                 <svg
                                                     className="-me-0.5 ms-2 h-4 w-4"
@@ -203,7 +212,7 @@ export default function AuthenticatedLayout({ header, children }) {
                         >
                             Estimates
                         </ResponsiveNavLink>
-                        {user.canManageProjectTypes && (
+                        {user?.canManageProjectTypes && (
                             <ResponsiveNavLink
                                 href={route('admin.project-types.index')}
                                 active={route().current('admin.project-types.*')}
@@ -211,7 +220,7 @@ export default function AuthenticatedLayout({ header, children }) {
                                 Project Types
                             </ResponsiveNavLink>
                         )}
-                        {(user.isAdmin || user.canManageUsers) && (
+                        {(user?.isAdmin || user?.canManageUsers) && (
                             <ResponsiveNavLink
                                 href={route('admin.users.index')}
                                 active={route().current('admin.users.*')}
@@ -219,7 +228,7 @@ export default function AuthenticatedLayout({ header, children }) {
                                 Users
                             </ResponsiveNavLink>
                         )}
-                        {user.isAdmin && (
+                        {user?.isAdmin && (
                             <ResponsiveNavLink
                                 href={route('admin.mail-test.index')}
                                 active={route().current('admin.mail-test.*')}
@@ -231,9 +240,11 @@ export default function AuthenticatedLayout({ header, children }) {
 
                     <div className="border-t border-border pb-1 pt-4">
                         <div className="px-4">
-                            <div className="text-base font-medium text-foreground">{user.name}</div>
+                            <div className="text-base font-medium text-foreground">
+                                {user?.name}
+                            </div>
                             <div className="text-sm font-medium text-muted-foreground">
-                                {user.email}
+                                {user?.email}
                             </div>
                         </div>
 

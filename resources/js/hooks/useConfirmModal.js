@@ -21,7 +21,7 @@ import { useState, useCallback } from 'react';
  * Custom hook to manage confirm/alert modal states.
  * Centralizes pattern for showing confirmation and alert dialogs.
  *
- * @returns {Object} - Alert and confirm modal states and helper functions
+ * @returns {{ alertModal: AlertModalState, confirmModal: ConfirmModalState, showAlert: (title: string, message: string) => void, closeAlert: () => void, showConfirm: (title: string, message: string, onConfirm: any) => void, closeConfirm: () => void }}
  */
 export function useConfirmModal() {
     const [alertModal, setAlertModal] = useState(

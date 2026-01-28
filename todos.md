@@ -1,28 +1,5 @@
 # Feature Roadmap - Laravel Time Estimates
 
-## Pending
-
-### Type Safety Fixes
-
-- [ ] **Fix type errors in Admin pages**
-    - File: `resources/js/Pages/Admin/MailTest/Index.jsx`
-    - File: `resources/js/Pages/Admin/ProjectTypes/Index.jsx`
-    - File: `resources/js/Pages/Admin/Users/Index.jsx`
-
-- [ ] **Fix type errors in Estimates pages**
-    - File: `resources/js/Pages/Estimates/Show.jsx`
-    - File: `resources/js/Pages/Welcome.jsx`
-
-- [ ] **Fix type errors in UI components**
-    - File: `resources/js/components/estimates/RowItem.jsx`
-
-- [ ] **Fix type errors in AuthenticatedLayout**
-    - File: `resources/js/Layouts/AuthenticatedLayout.jsx`
-    - Add null checks for user properties
-
-- [ ] **Fix type errors in GuestLayout**
-    - File: `resources/js/Layouts/GuestLayout.jsx`
-
 ## Completed
 
 - [x] **Add JSDoc type annotations to Profile pages**
@@ -81,4 +58,16 @@
 
 - [x] **Add JSDoc type annotations to hooks**
     - ✅ Fixed: useLocalStorage.js (with generic template types)
-    - ✅ Fixed: useConfirmModal.js (with proper type definitions)
+    - ✅ Fixed: useConfirmModal.js (with proper return type definition)
+
+- [x] **Add JSDoc type annotations to Admin pages**
+    - ✅ Fixed: MailTest/Index.jsx (component props JSDoc, FormEvent for submit handler)
+    - ✅ Fixed: ProjectTypes/Index.jsx (component props JSDoc, callback types, editingType state)
+    - ✅ Partial: Users/Index.jsx (User typedef and null checks added, subcomponents still need JSDoc)
+
+- [x] **Add JSDoc type annotations to Auth pages**
+    - ✅ Fixed: resources/js/Pages/Welcome.jsx (component props JSDoc, null checks for auth.user)
+
+- [x] **Add JSDoc type annotations to Layouts**
+    - ✅ Fixed: resources/js/Layouts/GuestLayout.jsx (component props JSDoc)
+    - ✅ Fixed: resources/js/Layouts/AuthenticatedLayout.jsx (component props JSDoc, null checks for auth.user properties)

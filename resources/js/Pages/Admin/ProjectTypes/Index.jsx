@@ -25,9 +25,39 @@ import { Trash2, FolderPlus, Folder, Edit } from 'lucide-react';
 import AlertModal from '@/Components/AlertModal';
 import ConfirmModal from '@/Components/ConfirmModal';
 
+/**
+ * @typedef {Object} Props
+ * @property {{
+ *   user: {
+ *     id: number;
+ *     name: string;
+ *     email: string;
+ *     role: string;
+ *     isAdmin: boolean;
+ *     isManager: boolean;
+ *     canManageProjectTypes: boolean;
+ *     canManageUsers: boolean;
+ *     impersonatedBy: number | null;
+ *     email_notifications_enabled: boolean;
+ *   } | null;
+ *   isImpersonating: boolean;
+ * }} auth
+ * @property {Array<{
+ *   id: number;
+ *   name: string;
+ *   estimates_count: number;
+ * }>} projectTypes
+ */
+
+/**
+ * @param {Props} props
+ */
 export default function Index({ auth, projectTypes }) {
     const [open, setOpen] = useState(false);
-    const [editingType, setEditingType] = useState(null);
+    /** @type {[{ id: number; name: string; estimates_count: number; } | null, import('react').Dispatch<import('react').SetStateAction<{ id: number; name: string; estimates_count: number; } | null>>]} */
+    const [editingType, setEditingType] = useState(
+        /** @type {{ id: number; name: string; estimates_count: number; } | null} */ (null)
+    );
     const [alertModal, setAlertModal] = useState({ show: false, title: '', message: '' });
     const [confirmModal, setConfirmModal] = useState({
         show: false,
@@ -39,14 +69,26 @@ export default function Index({ auth, projectTypes }) {
         name: '',
     });
 
+    /**
+     * @param {string} title
+     * @param {string} message
+     */
     const showAlert = useCallback((title, message) => {
         setAlertModal({ show: true, title, message });
     }, []);
 
+    /**
+     * @param {string} title
+     * @param {string} message
+     * @param {() => void} onConfirm
+     */
     const showConfirm = useCallback((title, message, onConfirm) => {
         setConfirmModal({ show: true, title, message, onConfirm });
     }, []);
 
+    /**
+     * @param {import('react').FormEvent<HTMLFormElement>} e
+     */
     const submit = (e) => {
         e.preventDefault();
         if (editingType) {
@@ -73,12 +115,26 @@ export default function Index({ auth, projectTypes }) {
         }
     };
 
+    /**
+     * @param {{
+     *   id: number;
+     *   name: string;
+     *   estimates_count: number;
+     * }} type
+     */
     const openEdit = (type) => {
         setEditingType(type);
         setData('name', type.name);
         setOpen(true);
     };
 
+    /**
+     * @param {{
+     *   id: number;
+     *   name: string;
+     *   estimates_count: number;
+     * }} type
+     */
     const deleteType = (type) => {
         if (type.estimates_count > 0) {
             showAlert(
@@ -96,6 +152,9 @@ export default function Index({ auth, projectTypes }) {
         );
     };
 
+    /**
+     * @param {boolean} open
+     */
     const handleOpenChange = (open) => {
         setOpen(open);
         if (!open) {

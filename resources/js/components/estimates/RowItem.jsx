@@ -33,6 +33,40 @@ import {
 import { cn } from '@/lib/utils';
 
 /**
+ * @typedef {Object} RowStats
+ * @property {number} id
+ * @property {number} mean
+ * @property {number} avgConfidence
+ * @property {number} count
+ * @property {number} totalActualCount
+ */
+
+/**
+ * @typedef {Object} Props
+ * @property {{
+ *   id: number;
+ *   title: string;
+ *   description: string | null;
+ *   order: number;
+ *   is_suggested: boolean;
+ *   estimate_id: number;
+ *   inputs: Array<any>;
+ * }} row
+ * @property {string} estimateStatus
+ * @property {number} userId
+ * @property {RowStats} stats
+ * @property {boolean} isBlind
+ * @property {boolean} canInputOnEstimate
+ * @property {(rowId: number) => void} onConfirmRow
+ * @property {{
+ *   showConfirm: (title: string, message: string, onConfirm: any) => void;
+ *   showAlert: (title: string, message: string) => void;
+ *   closeConfirm: () => void;
+ *   closeAlert: () => void;
+ * }} showConfirm
+ */
+
+/**
  * Single row item in the estimate tasks table.
  */
 export function RowItem({
@@ -227,7 +261,20 @@ export function RowItem({
 }
 
 /**
+ * @typedef {Object} TaskCellProps
+ * @property {{
+ *   id: number;
+ *   title: string;
+ *   description: string | null;
+ *   is_suggested: boolean;
+ * }} row
+ * @property {string} estimateStatus
+ * @property {() => void} onEditClick
+ */
+
+/**
  * Task cell showing title and description.
+ * @param {TaskCellProps} props
  */
 function TaskCell({ row, estimateStatus, onEditClick }) {
     return (
@@ -258,7 +305,32 @@ function TaskCell({ row, estimateStatus, onEditClick }) {
 }
 
 /**
+ * @typedef {Object} InputCellProps
+ * @property {{
+ *   hours: string;
+ *   hours_from: string;
+ *   hours_to: string;
+ *   unit: string;
+ *   is_range: boolean;
+ *   confidence: number;
+ * }} data
+ * @property {(key: string, value: any) => void} setData
+ * @property {{
+ *   hours?: string;
+ *   hours_from?: string;
+ *   hours_to?: string;
+ *   unit?: string;
+ *   is_range?: boolean;
+ *   confidence?: number;
+ * } | undefined} userPrevInput
+ * @property {string} estimateStatus
+ * @property {boolean} canInputOnEstimate
+ * @property {(updates?: object) => void} onSubmitInput
+ */
+
+/**
  * Input cell for user's estimate.
+ * @param {InputCellProps} props
  */
 function InputCell({
     data,
@@ -365,7 +437,22 @@ function InputCell({
 }
 
 /**
+ * @typedef {Object} InputOptionsPopoverProps
+ * @property {{
+ *   hours: string;
+ *   hours_from: string;
+ *   hours_to: string;
+ *   unit: string;
+ *   is_range: boolean;
+ *   confidence: number;
+ * }} data
+ * @property {(key: string, value: any) => void} setData
+ * @property {(updates?: object) => void} onSubmitInput
+ */
+
+/**
  * Popover for input options (unit, mode).
+ * @param {InputOptionsPopoverProps} props
  */
 function InputOptionsPopover({ data, setData, onSubmitInput }) {
     return (
@@ -433,7 +520,14 @@ function InputOptionsPopover({ data, setData, onSubmitInput }) {
 }
 
 /**
+ * @typedef {Object} ConfidenceSelectorProps
+ * @property {number} value
+ * @property {(val: number) => void} onChange
+ */
+
+/**
  * Confidence level selector.
+ * @param {ConfidenceSelectorProps} props
  */
 function ConfidenceSelector({ value, onChange }) {
     return (
@@ -470,7 +564,14 @@ function ConfidenceSelector({ value, onChange }) {
 }
 
 /**
+ * @typedef {Object} TeamMeanCellProps
+ * @property {RowStats} stats
+ * @property {boolean} isBlind
+ */
+
+/**
  * Team mean hours cell.
+ * @param {TeamMeanCellProps} props
  */
 function TeamMeanCell({ stats, isBlind }) {
     return (
@@ -487,7 +588,15 @@ function TeamMeanCell({ stats, isBlind }) {
 }
 
 /**
+ * @typedef {Object} TeamConfidenceCellProps
+ * @property {RowStats} stats
+ * @property {boolean} isBlind
+ * @property {boolean} isHighRisk
+ */
+
+/**
  * Team confidence cell.
+ * @param {TeamConfidenceCellProps} props
  */
 function TeamConfidenceCell({ stats, isBlind, isHighRisk }) {
     if (isBlind) {
@@ -554,7 +663,19 @@ function TeamConfidenceCell({ stats, isBlind, isHighRisk }) {
 }
 
 /**
+ * @typedef {Object} TeamAvatarsCellProps
+ * @property {{
+ *   id: number;
+ *   title: string;
+ *   inputs: Array<{ id: number; user: { name: string }; hours?: string; hours_from?: string; hours_to?: string; unit?: string; is_range?: boolean; confidence?: number; }>;
+ * }} row
+ * @property {boolean} isBlind
+ * @property {number} userId
+ */
+
+/**
  * Team avatars cell.
+ * @param {TeamAvatarsCellProps} props
  */
 function TeamAvatarsCell({ row, isBlind, userId }) {
     return (
@@ -603,7 +724,44 @@ function TeamAvatarsCell({ row, isBlind, userId }) {
 }
 
 /**
+ * @typedef {Object} ActionsCellProps
+ * @property {{
+ *   id: number;
+ *   title: string;
+ *   inputs: Array<any>;
+ * }} row
+ * @property {{
+ *   hours: string;
+ *   hours_from: string;
+ *   hours_to: string;
+ *   unit: string;
+ *   is_range: boolean;
+ *   confidence: number;
+ *   title: string;
+ *   description: string;
+ * }} data
+ * @property {(key: string, value: any) => void} setData
+ * @property {boolean} processing
+ * @property {{
+ *   hours?: string;
+ *   hours_from?: string;
+ *   hours_to?: string;
+ *   unit?: string;
+ *   is_range?: boolean;
+ *   confidence?: number;
+ * } | undefined} userPrevInput
+ * @property {boolean} isEditModalOpen
+ * @property {(open: boolean) => void} setIsEditModalOpen
+ * @property {(e: import('react').FormEvent<HTMLFormElement>) => void} onUpdateRow
+ * @property {() => void} onDelete
+ * @property {() => void} onRemoveEstimate
+ * @property {(rowId: number) => void} onConfirmRow
+ * @property {any} dragControls
+ */
+
+/**
  * Actions cell with edit, delete, and drag handle.
+ * @param {ActionsCellProps} props
  */
 function ActionsCell({
     row,

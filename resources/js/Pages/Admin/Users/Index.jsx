@@ -46,9 +46,51 @@ import { Trash2, UserPlus, Shield, Users, UserCheck, KeyRound, Edit } from 'luci
 // Components
 import ConfirmModal from '@/Components/ConfirmModal';
 
+/**
+ * @typedef {Object} User
+ * @property {number} id
+ * @property {string} name
+ * @property {string} email
+ * @property {string} role
+ * @property {boolean} is_active
+ * @property {boolean} can_manage_users
+ * @property {boolean} can_manage_project_types
+ * @property {boolean} can_assign
+ * @property {boolean} can_finalize
+ * @property {boolean} can_change_tags
+ * @property {boolean} can_enforce_blind_estimation
+ * @property {boolean} can_update_project_details
+ * @property {boolean} [email_notifications_enabled]
+ */
+
+/**
+ * @typedef {Object} Props
+ * @property {{
+ *   user: {
+ *     id: number;
+ *     name: string;
+ *     email: string;
+ *     role: string;
+ *     isAdmin: boolean;
+ *     isManager: boolean;
+ *     canManageProjectTypes: boolean;
+ *     canManageUsers: boolean;
+ *     impersonatedBy: number | null;
+ *     email_notifications_enabled: boolean;
+ *   } | null;
+ *   isImpersonating: boolean;
+ * }} auth
+ * @property {User[]} users
+ */
+
+/**
+ * @param {Props} props
+ */
 export default function Index({ auth, users }) {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-    const [editModal, setEditModal] = useState({ show: false, user: null });
+    const [editModal, setEditModal] = useState(
+        /** @type {{ show: boolean; user: User | null; }} */ ({ show: false, user: null })
+    );
 
     const { confirmModal, showConfirm, closeConfirm } = useConfirmModal();
 
@@ -84,6 +126,11 @@ export default function Index({ auth, users }) {
     });
 
     // Handlers
+    /**
+     * @param {string} newRole
+     * @param {any} form
+     * @param {(key: string, value: any) => void} setData
+     */
     const handleRoleChange = (newRole, form, setData) => {
         setData('role', newRole);
         setData('can_manage_users', false);
@@ -95,6 +142,9 @@ export default function Index({ auth, users }) {
         setData('can_update_project_details', false);
     };
 
+    /**
+     * @param {import('react').FormEvent<HTMLFormElement>} e
+     */
     const submitCreate = (e) => {
         e.preventDefault();
         createForm.post(route('admin.users.store'), {
@@ -105,6 +155,9 @@ export default function Index({ auth, users }) {
         });
     };
 
+    /**
+     * @param {User} user
+     */
     const openEditModal = (user) => {
         setEditModal({ show: true, user });
         editForm.setData({
@@ -127,6 +180,9 @@ export default function Index({ auth, users }) {
         editForm.reset();
     };
 
+    /**
+     * @param {import('react').FormEvent<HTMLFormElement>} e
+     */
     const submitEdit = (e) => {
         e.preventDefault();
         editForm.patch(route('admin.users.update', editModal.user.id), {
@@ -134,24 +190,41 @@ export default function Index({ auth, users }) {
         });
     };
 
+    /**
+     * @param {User} user
+     */
     const toggleStatus = (user) => {
         router.patch(route('admin.users.update', user.id), { is_active: !user.is_active });
     };
 
+    /**
+     * @param {User} user
+     * @param {string} newRole
+     */
     const changeRole = (user, newRole) => {
         router.patch(route('admin.users.update', user.id), { role: newRole });
     };
 
+    /**
+     * @param {User} user
+     */
     const deleteUser = (user) => {
         showConfirm('Delete User', `Are you sure you want to delete ${user.name}?`, () => {
             router.delete(route('admin.users.destroy', user.id));
         });
     };
 
+    /**
+     * @param {User} user
+     */
     const impersonateUser = (user) => {
         router.post(route('admin.impersonate.start', user.id));
     };
 
+    /**
+     * @param {User} user
+     * @param {import('react').MouseEvent<HTMLButtonElement>} [event]
+     */
     const sendPasswordReset = (user, event) => {
         if (event) {
             event.preventDefault();
@@ -160,9 +233,17 @@ export default function Index({ auth, users }) {
         router.post(route('admin.users.send-password-reset', user.id));
     };
 
-    const canImpersonate = (user) => user.email !== auth.user.email && user.is_active;
+    /**
+     * @param {User} user
+     * @returns {boolean}
+     */
+    const canImpersonate = (user) => user.email !== auth.user?.email && user.is_active;
 
-    const canDelete = (user) => auth.user.role === 'admin';
+    /**
+     * @param {User} user
+     * @returns {boolean}
+     */
+    const canDelete = (user) => auth.user?.role === 'admin';
 
     return (
         <TooltipProvider>
@@ -183,8 +264,8 @@ export default function Index({ auth, users }) {
                         onEditRoleChange={(role) =>
                             handleRoleChange(role, editForm, editForm.setData)
                         }
-                        currentUserEmail={auth.user.email}
-                        currentUserRole={auth.user.role}
+                        currentUserEmail={auth.user?.email}
+                        currentUserRole={auth.user?.role}
                     />
                 }
             >
@@ -195,8 +276,8 @@ export default function Index({ auth, users }) {
                         <div className="overflow-hidden border border-border bg-card p-6 shadow-sm sm:rounded-lg">
                             <UsersTable
                                 users={users}
-                                currentUserEmail={auth.user.email}
-                                currentUserRole={auth.user.role}
+                                currentUserEmail={auth.user?.email}
+                                currentUserRole={auth.user?.role}
                                 canDelete={canDelete}
                                 onEdit={openEditModal}
                                 onChangeRole={changeRole}
@@ -223,7 +304,24 @@ export default function Index({ auth, users }) {
 }
 
 /**
+ * @typedef {Object} UsersHeaderProps
+ * @property {boolean} isCreateModalOpen
+ * @property {(open: boolean) => void} setIsCreateModalOpen
+ * @property {any} createForm
+ * @property {(e: import('react').FormEvent<HTMLFormElement>) => void} onSubmitCreate
+ * @property {(newRole: string, form: any, setData: (key: string, value: any) => void) => void} onRoleChange
+ * @property {{ show: boolean; user: User | null; }} editModal
+ * @property {() => void} closeEditModal
+ * @property {any} editForm
+ * @property {(e: import('react').FormEvent<HTMLFormElement>) => void} onSubmitEdit
+ * @property {(newRole: string, form: any, setData: (key: string, value: any) => void) => void} onEditRoleChange
+ * @property {string} currentUserEmail
+ * @property {string} currentUserRole
+ */
+
+/**
  * Page header with create and edit dialogs.
+ * @param {UsersHeaderProps} props
  */
 function UsersHeader({
     isCreateModalOpen,
@@ -265,7 +363,18 @@ function UsersHeader({
 }
 
 /**
+ * @typedef {Object} CreateUserDialogProps
+ * @property {boolean} isOpen
+ * @property {(open: boolean) => void} setIsOpen
+ * @property {any} form
+ * @property {(e: import('react').FormEvent<HTMLFormElement>) => void} onSubmit
+ * @property {(newRole: string, form: any, setData: (key: string, value: any) => void) => void} onRoleChange
+ * @property {string} currentUserRole
+ */
+
+/**
  * Create user dialog.
+ * @param {CreateUserDialogProps} props
  */
 function CreateUserDialog({ isOpen, setIsOpen, form, onSubmit, onRoleChange, currentUserRole }) {
     return (
@@ -342,7 +451,20 @@ function CreateUserDialog({ isOpen, setIsOpen, form, onSubmit, onRoleChange, cur
 }
 
 /**
+ * @typedef {Object} EditUserDialogProps
+ * @property {boolean} isOpen
+ * @property {() => void} onClose
+ * @property {User} user
+ * @property {any} form
+ * @property {(e: import('react').FormEvent<HTMLFormElement>) => void} onSubmit
+ * @property {(newRole: string, form: any, setData: (key: string, value: any) => void) => void} onRoleChange
+ * @property {string} currentUserEmail
+ * @property {string} currentUserRole
+ */
+
+/**
  * Edit user dialog.
+ * @param {EditUserDialogProps} props
  */
 function EditUserDialog({
     isOpen,
@@ -426,7 +548,19 @@ function EditUserDialog({
 }
 
 /**
+ * @typedef {Object} FormFieldProps
+ * @property {string} id
+ * @property {string} label
+ * @property {'text' | 'email' | 'password'} [type]
+ * @property {string} value
+ * @property {(e: import('react').ChangeEvent<HTMLInputElement>) => void} onChange
+ * @property {string} [error]
+ * @property {boolean} [required]
+ */
+
+/**
  * Reusable form field.
+ * @param {FormFieldProps} props
  */
 function FormField({ id, label, type = 'text', value, onChange, error, required }) {
     return (
@@ -439,7 +573,18 @@ function FormField({ id, label, type = 'text', value, onChange, error, required 
 }
 
 /**
+ * @typedef {Object} RoleSelectorProps
+ * @property {string} value
+ * @property {(val: string) => void} onChange
+ * @property {string} [error]
+ * @property {boolean} [disabled]
+ * @property {string} [idPrefix]
+ * @property {string} currentUserRole
+ */
+
+/**
  * Role selector component.
+ * @param {RoleSelectorProps} props
  */
 function RoleSelector({ value, onChange, error, disabled, idPrefix = '', currentUserRole }) {
     const isManager = currentUserRole === 'manager';
@@ -467,7 +612,24 @@ function RoleSelector({ value, onChange, error, disabled, idPrefix = '', current
 }
 
 /**
+ * @typedef {Object} PermissionsSectionProps
+ * @property {string} role
+ * @property {{
+ *   can_manage_users?: boolean;
+ *   can_manage_project_types?: boolean;
+ *   can_assign?: boolean;
+ *   can_finalize?: boolean;
+ *   can_change_tags?: boolean;
+ *   can_enforce_blind_estimation?: boolean;
+ *   can_update_project_details?: boolean;
+ * }} data
+ * @property {(key: string, value: boolean) => void} setData
+ * @property {string} [idPrefix]
+ */
+
+/**
  * Permissions section based on role.
+ * @param {PermissionsSectionProps} props
  */
 function PermissionsSection({ role, data, setData, idPrefix = '' }) {
     const permissions = [
@@ -529,7 +691,23 @@ function PermissionsSection({ role, data, setData, idPrefix = '' }) {
 }
 
 /**
+ * @typedef {Object} UsersTableProps
+ * @property {User[]} users
+ * @property {string} currentUserEmail
+ * @property {string} currentUserRole
+ * @property {(user: User) => boolean} canDelete
+ * @property {(user: User) => void} onEdit
+ * @property {(user: User, newRole: string) => void} onChangeRole
+ * @property {(user: User) => void} onToggleStatus
+ * @property {(user: User) => void} onDelete
+ * @property {(user: User) => void} onImpersonate
+ * @property {(user: User, event?: import('react').MouseEvent<HTMLButtonElement>) => void} onSendPasswordReset
+ * @property {(user: User) => boolean} canImpersonate
+ */
+
+/**
  * Users table.
+ * @param {UsersTableProps} props
  */
 function UsersTable({
     users,
@@ -616,7 +794,15 @@ function UsersTable({
 }
 
 /**
+ * @typedef {Object} UserRoleSelectProps
+ * @property {User} user
+ * @property {string} currentUserRole
+ * @property {(user: User, newRole: string) => void} onChangeRole
+ */
+
+/**
  * Role selector for user table.
+ * @param {UserRoleSelectProps} props
  */
 function UserRoleSelect({ user, currentUserRole, onChangeRole }) {
     const isManager = currentUserRole === 'manager';
@@ -658,7 +844,20 @@ function UserRoleSelect({ user, currentUserRole, onChangeRole }) {
 }
 
 /**
+ * @typedef {Object} UserActionsProps
+ * @property {User} user
+ * @property {string} currentUserEmail
+ * @property {(user: User) => boolean} canDelete
+ * @property {(user: User) => void} onEdit
+ * @property {(user: User) => void} onDelete
+ * @property {(user: User) => void} onImpersonate
+ * @property {(user: User, event?: import('react').MouseEvent<HTMLButtonElement>) => void} onSendPasswordReset
+ * @property {(user: User) => boolean} canImpersonate
+ */
+
+/**
  * User action buttons.
+ * @param {UserActionsProps} props
  */
 function UserActions({
     user,
