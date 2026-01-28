@@ -3,18 +3,60 @@ import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 
 /**
+ * @typedef {Object} SimilarEstimate
+ * @property {number} id
+ * @property {string} title
+ * @property {string} client_name
+ * @property {string|null} hourly_rate
+ * @property {number|null} buffer_factor
+ * @property {boolean} is_blind
+ * @property {string|null} status
+ * @property {string} estimate_type
+ * @property {Array<any>} rows
+ * @property {string|null} total_hours
+ * @property {string|null} created_at
+ * @property {{id: number; name: string; estimates_count: number}[]} tags
+ * @property {{id: number; name: string}|null} project_type
+ * @property {{name: string}|null} user
+ */
+
+/**
+ * @typedef {Object} UseSimilarEstimatesReturn
+ * @property {string} searchQuery
+ * @property {(query: string) => void} setSearchQuery
+ * @property {string} projectTypeFilter
+ * @property {(filter: string) => void} setProjectTypeFilter
+ * @property {string[]} tagFilters
+ * @property {(tagId: string) => void} addTagFilter
+ * @property {(tagId: string) => void} removeTagFilter
+ * @property {() => void} clearTagFilters
+ * @property {boolean} hasActiveFilters
+ * @property {SimilarEstimate[]} similarEstimates
+ * @property {boolean} isLoading
+ * @property {{id: number}|null} selectedEstimate
+ * @property {(estimate: {id: number}|null) => void} setSelectedEstimate
+ * @property {any} selectedEstimateData
+ * @property {boolean} isLoadingSelected
+ * @property {any} selectedError
+ */
+
+/**
  * Custom hook to manage similar estimates search with filters and debouncing.
- * Extracts the complex filtering logic from the Show component.
+ * Extracts complex filtering logic from Show component.
  *
  * @param {number} excludeEstimateId - Current estimate ID to exclude from results
- * @returns {Object} - Search state, filters, and results
+ * @returns {UseSimilarEstimatesReturn} - Search state, filters, and results
  */
-export function useSimilarEstimates(excludeEstimateId) {
+/** @type {(excludeEstimateId: number) => UseSimilarEstimatesReturn} */
+export const useSimilarEstimates = (excludeEstimateId) => {
     const [searchQuery, setSearchQuery] = useState('');
     const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
     const [projectTypeFilter, setProjectTypeFilter] = useState('');
-    const [tagFilters, setTagFilters] = useState([]);
-    const [selectedEstimate, setSelectedEstimate] = useState(null);
+    const [tagFilters, setTagFilters] = useState(/** @type {string[]} */ ([]));
+    const [selectedEstimate, setSelectedEstimate] = useState(
+        /** @type {{id: number}|null} */ (null)
+    );
+    /** @type {import('react').RefObject<ReturnType<typeof setTimeout> | null>} */
     const searchDebounceRef = useRef(null);
 
     useEffect(() => {
@@ -59,7 +101,9 @@ export function useSimilarEstimates(excludeEstimateId) {
     } = useQuery({
         queryKey: ['estimate', selectedEstimate?.id],
         queryFn: async () => {
-            const response = await axios.get(route('estimates.api.show', selectedEstimate.id));
+            const response = await axios.get(
+                route('estimates.api.show', /** @type {{id: number}} */ (selectedEstimate).id)
+            );
             return response.data.estimate;
         },
         enabled: !!selectedEstimate,
@@ -79,8 +123,7 @@ export function useSimilarEstimates(excludeEstimateId) {
         setTagFilters([]);
     };
 
-    // @ts-expect-error - operands might have different types
-    const hasActiveFilters = searchQuery || projectTypeFilter || tagFilters.length > 0;
+    const hasActiveFilters = !!searchQuery || !!projectTypeFilter || tagFilters.length > 0;
 
     return {
         searchQuery,
@@ -100,4 +143,4 @@ export function useSimilarEstimates(excludeEstimateId) {
         isLoadingSelected,
         selectedError,
     };
-}
+};

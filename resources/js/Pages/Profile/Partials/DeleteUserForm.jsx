@@ -7,6 +7,8 @@ import TextInput from '@/Components/TextInput';
 import { useForm } from '@inertiajs/react';
 import { useRef, useState } from 'react';
 
+/** @import {RefObject} from 'react' */
+
 /**
  * @typedef {Object} DeleteUserFormProps
  * @property {string} [className]
@@ -17,7 +19,9 @@ import { useRef, useState } from 'react';
  */
 export default function DeleteUserForm({ className = '' }) {
     const [confirmingUserDeletion, setConfirmingUserDeletion] = useState(false);
-    const passwordInput = useRef();
+
+    /** @type {RefObject<HTMLInputElement | null>} */
+    const passwordInput = useRef(null);
 
     const {
         data,
@@ -35,13 +39,16 @@ export default function DeleteUserForm({ className = '' }) {
         setConfirmingUserDeletion(true);
     };
 
+    /**
+     * @param {import('react').FormEvent<HTMLFormElement>} e
+     */
     const deleteUser = (e) => {
         e.preventDefault();
 
         destroy(route('profile.destroy'), {
             preserveScroll: true,
             onSuccess: () => closeModal(),
-            onError: () => passwordInput.current.focus(),
+            onError: () => passwordInput.current?.focus(),
             onFinish: () => reset(),
         });
     };

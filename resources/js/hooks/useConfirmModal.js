@@ -14,14 +14,24 @@ import { useState, useCallback } from 'react';
  * @property {boolean} show
  * @property {string} title
  * @property {string} message
- * @property {any} onConfirm
+ * @property {(() => void) | null} onConfirm
+ */
+
+/**
+ * @typedef {Object} UseConfirmModalReturn
+ * @property {AlertModalState} alertModal
+ * @property {ConfirmModalState} confirmModal
+ * @property {(title: string, message: string) => void} showAlert
+ * @property {() => void} closeAlert
+ * @property {(title: string, message: string, onConfirm: () => void) => void} showConfirm
+ * @property {() => void} closeConfirm
  */
 
 /**
  * Custom hook to manage confirm/alert modal states.
  * Centralizes pattern for showing confirmation and alert dialogs.
  *
- * @returns {{ alertModal: AlertModalState, confirmModal: ConfirmModalState, showAlert: (title: string, message: string) => void, closeAlert: () => void, showConfirm: (title: string, message: string, onConfirm: any) => void, closeConfirm: () => void }}
+ * @returns {UseConfirmModalReturn}
  */
 export function useConfirmModal() {
     const [alertModal, setAlertModal] = useState(

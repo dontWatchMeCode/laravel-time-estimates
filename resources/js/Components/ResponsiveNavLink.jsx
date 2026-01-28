@@ -8,7 +8,8 @@ import { Link } from '@inertiajs/react';
  * @property {string} [className]
  * @property {ReactNode} children
  * @property {string} href
- * @property {any} [method]
+ * @property {import('@inertiajs/core').Method} [method]
+ * @property {import('react').ElementType} [as]
  */
 
 /**

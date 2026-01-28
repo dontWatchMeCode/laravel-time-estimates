@@ -45,19 +45,51 @@ import { Trash2, Archive, Filter, X } from 'lucide-react';
 import ClientAutocomplete from '@/components/ClientAutocomplete';
 import ConfirmModal from '@/Components/ConfirmModal';
 
+/**
+ * @typedef {Object} FilterOption
+ * @property {number} id
+ * @property {string} name
+ */
+
+/**
+ * @typedef {Object} IndexPageProps
+ * @property {{ user: { isManager: boolean } }} auth
+ * @property {any[]} estimates
+ * @property {any[]} projectTypes
+ * @property {any[]} tags
+ * @property {boolean} isAdmin
+ * @property {{ search?: string; project_type?: string; tag?: string; archived?: string; project_type_id?: string; tag_id?: string; assigned_to_me?: string }} filters
+ */
+
+/**
+ * @param {IndexPageProps} props
+ */
 export default function Index({ auth, estimates, projectTypes, tags, isAdmin, filters }) {
     const isAdminOrManager = isAdmin || auth.user.isManager;
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
 
     const { confirmModal, showConfirm, closeConfirm } = useConfirmModal();
 
-    const { data, setData, post, processing, errors, reset } = useForm({
-        title: '',
-        client_name: '',
-        estimate_type: 'detailed',
-        project_type_id: '',
-    });
+    /**
+     * @typedef {Object} FormData
+     * @property {string} title
+     * @property {string} client_name
+     * @property {string} estimate_type
+     * @property {string} project_type_id
+     */
+    const { data, setData, post, processing, errors, reset } =
+        /** @type {{ data: FormData, setData: (key: string, value: string) => void, post: any, processing: boolean, errors: { [key: string]: string }, reset: () => void }} */ (
+            useForm({
+                title: '',
+                client_name: '',
+                estimate_type: 'detailed',
+                project_type_id: '',
+            })
+        );
 
+    /**
+     * @param {import('react').FormEvent<HTMLFormElement>} e
+     */
     const submit = (e) => {
         e.preventDefault();
         post(route('estimates.store'), {
@@ -68,6 +100,9 @@ export default function Index({ auth, estimates, projectTypes, tags, isAdmin, fi
         });
     };
 
+    /**
+     * @param {{ id: number; title: string }} estimate
+     */
     const deleteEstimate = (estimate) => {
         showConfirm(
             'Delete Estimate',
@@ -110,15 +145,39 @@ export default function Index({ auth, estimates, projectTypes, tags, isAdmin, fi
                 show={confirmModal.show}
                 title={confirmModal.title}
                 message={confirmModal.message}
-                onClose={closeConfirm}
-                onConfirm={confirmModal.onConfirm}
+                onClose={closeConfirm || undefined}
+                onConfirm={confirmModal.onConfirm || undefined}
             />
         </AuthenticatedLayout>
     );
 }
 
 /**
+ * @typedef {Object} FormData
+ * @property {string} title
+ * @property {string} client_name
+ * @property {string} estimate_type
+ * @property {string} project_type_id
+ */
+
+/**
+ * @typedef {Object} EstimatesHeaderProps
+ * @property {boolean} isAdminOrManager
+ * @property {boolean} isCreateModalOpen
+ * @property {function(boolean): void} setIsCreateModalOpen
+ * @property {FormData} data
+ * @property {function} setData
+ * @property {{ [key: string]: string }} errors
+ * @property {boolean} processing
+ * @property {(e: import('react').FormEvent<HTMLFormElement>) => void} onSubmit
+ * @property {any[]} projectTypes
+ * @property {any[]} tags
+ * @property {{ search?: string; project_type?: string; tag?: string; archived?: string; project_type_id?: string; tag_id?: string; assigned_to_me?: string }} filters
+ */
+
+/**
  * Page header with filters and create button.
+ * @param {EstimatesHeaderProps} props
  */
 function EstimatesHeader({
     isAdminOrManager,
@@ -168,7 +227,20 @@ function EstimatesHeader({
 }
 
 /**
+ * @typedef {Object} CreateEstimateDialogProps
+ * @property {boolean} isOpen
+ * @property {function(boolean): void} setIsOpen
+ * @property {FormData} data
+ * @property {function} setData
+ * @property {{ [key: string]: string }} errors
+ * @property {boolean} processing
+ * @property {(e: import('react').FormEvent<HTMLFormElement>) => void} onSubmit
+ * @property {any[]} projectTypes
+ */
+
+/**
  * Create estimate dialog.
+ * @param {CreateEstimateDialogProps} props
  */
 function CreateEstimateDialog({
     isOpen,
@@ -264,12 +336,24 @@ function CreateEstimateDialog({
 }
 
 /**
+ * @typedef {Object} FiltersSectionProps
+ * @property {any[]} tags
+ * @property {any[]} projectTypes
+ * @property {{ search?: string; project_type?: string; tag?: string; archived?: string; project_type_id?: string; tag_id?: string; assigned_to_me?: string }} filters
+ */
+
+/**
  * Filters section.
+ * @param {FiltersSectionProps} props
  */
 function FiltersSection({ tags, projectTypes, filters }) {
     const updateFilter = useCallback(
+        /**
+         * @param {string} key
+         * @param {string} value
+         */
         (key, value) => {
-            const newFilters = { ...filters };
+            const newFilters = /** @type {{ [key: string]: string }} */ ({ ...filters });
             if (value) {
                 newFilters[key] = value;
             } else {
@@ -281,8 +365,11 @@ function FiltersSection({ tags, projectTypes, filters }) {
     );
 
     const clearFilter = useCallback(
+        /**
+         * @param {string} key
+         */
         (key) => {
-            const newFilters = { ...filters };
+            const newFilters = /** @type {{ [key: string]: string }} */ ({ ...filters });
             delete newFilters[key];
             router.get(route('estimates.index'), newFilters, { preserveState: true });
         },
@@ -304,7 +391,7 @@ function FiltersSection({ tags, projectTypes, filters }) {
             {tags && tags.length > 0 && (
                 <FilterRow
                     icon={<Filter className="h-4 w-4 text-muted-foreground" />}
-                    value={filters?.tag_id}
+                    value={filters?.tag_id ?? ''}
                     onChange={(val) => updateFilter('tag_id', val)}
                     onClear={() => clearFilter('tag_id')}
                     placeholder="Filter by tag..."
@@ -314,7 +401,7 @@ function FiltersSection({ tags, projectTypes, filters }) {
             {projectTypes && projectTypes.length > 0 && (
                 <FilterRow
                     label="Project:"
-                    value={filters?.project_type_id}
+                    value={filters?.project_type_id ?? ''}
                     onChange={(val) => updateFilter('project_type_id', val)}
                     onClear={() => clearFilter('project_type_id')}
                     placeholder="All types..."
@@ -340,7 +427,19 @@ function FiltersSection({ tags, projectTypes, filters }) {
 }
 
 /**
+ * @typedef {Object} FilterRowProps
+ * @property {import('react').ReactNode} [icon]
+ * @property {string} [label]
+ * @property {string | undefined} value
+ * @property {(val: string) => void} onChange
+ * @property {() => void} onClear
+ * @property {string} placeholder
+ * @property {any[]} options
+ */
+
+/**
  * Single filter row with select and clear button.
+ * @param {FilterRowProps} props
  */
 function FilterRow({ icon, label, value, onChange, onClear, placeholder, options }) {
     return (
@@ -372,7 +471,14 @@ function FilterRow({ icon, label, value, onChange, onClear, placeholder, options
 }
 
 /**
+ * @typedef {Object} EstimatesTableProps
+ * @property {any[]} estimates
+ * @property {(estimate: any) => void} onDelete
+ */
+
+/**
  * Estimates table.
+ * @param {EstimatesTableProps} props
  */
 function EstimatesTable({ estimates, onDelete }) {
     if (estimates.length === 0) {
@@ -425,7 +531,14 @@ function EstimatesTable({ estimates, onDelete }) {
 }
 
 /**
+ * @typedef {Object} EstimateRowProps
+ * @property {any} estimate
+ * @property {(estimate: any) => void} onDelete
+ */
+
+/**
  * Single estimate row.
+ * @param {EstimateRowProps} props
  */
 function EstimateRow({ estimate, onDelete }) {
     return (
@@ -449,11 +562,16 @@ function EstimateRow({ estimate, onDelete }) {
             </TableCell>
             <TableCell>
                 <div className="flex flex-wrap gap-1">
-                    {estimate.tags?.map((tag) => (
-                        <Badge key={tag.id} variant="outline" className="text-[10px]">
-                            {tag.name}
-                        </Badge>
-                    ))}
+                    {estimate.tags?.map(
+                        /**
+                         * @param {{ id: number; name: string }} tag
+                         */
+                        (tag) => (
+                            <Badge key={tag.id} variant="outline" className="text-[10px]">
+                                {tag.name}
+                            </Badge>
+                        )
+                    )}
                     {(!estimate.tags || estimate.tags.length === 0) && (
                         <span className="text-xs text-muted-foreground">-</span>
                     )}

@@ -14,21 +14,79 @@ import { RotateCcw, ArrowLeft } from 'lucide-react';
 import { useState, useCallback } from 'react';
 import ConfirmModal from '@/Components/ConfirmModal';
 
+/**
+ * @typedef {Object} Estimate
+ * @property {number} id
+ * @property {string} title
+ * @property {string} [archived_at]
+ * @property {number} [estimates_count]
+ * @property {string} [client_name]
+ * @property {{name: string}} [user]
+ * @property {string} status
+ * @property {string} [deleted_at]
+ */
+
+/**
+ * @typedef {Object} ArchivedProps
+ * @property {{
+ *   user: {
+ *     id: number;
+ *     name: string;
+ *     email: string;
+ *     email_verified_at: string | null;
+ *     role: string;
+ *     isAdmin: boolean;
+ *     isManager: boolean;
+ *     canManageProjectTypes: boolean;
+ *     canManageUsers: boolean;
+ *     impersonatedBy: number | null;
+ *     email_notifications_enabled: boolean;
+ *   } | null;
+ *   isImpersonating: boolean;
+ * }} auth
+ * @property {Estimate[]} estimates
+ */
+
+/**
+ * @typedef {Object} ShowConfirmParams
+ * @property {string} title
+ * @property {string} message
+ * @property {() => void} onConfirm
+ */
+
+/**
+ * @param {ArchivedProps} props
+ */
 export default function Archived({ auth, estimates }) {
     const [confirmModal, setConfirmModal] = useState({
         show: false,
         title: '',
         message: '',
-        onConfirm: null,
+        onConfirm: /** @type {() => void} */ (() => {}),
     });
 
-    const showConfirm = useCallback((title, message, onConfirm) => {
-        setConfirmModal({ show: true, title, message, onConfirm });
+    /**
+     * @param {ShowConfirmParams} params
+     */
+    const showConfirm = useCallback((/** @type {ShowConfirmParams} */ params) => {
+        setConfirmModal({
+            show: true,
+            title: params.title,
+            message: params.message,
+            onConfirm: params.onConfirm,
+        });
     }, []);
 
+    /**
+     * @param {Estimate} estimate
+     */
     const restoreEstimate = (estimate) => {
-        showConfirm('Restore Estimate', `Restore ${estimate.title}?`, () => {
-            router.post(route('estimates.restore', estimate.id));
+        showConfirm({
+            title: 'Restore Estimate',
+            message: `Restore ${estimate.title}?`,
+            onConfirm: () => {
+                router.post(route('estimates.restore', estimate.id));
+            },
         });
     };
 
@@ -86,15 +144,19 @@ export default function Archived({ auth, estimates }) {
                                                 {estimate.client_name}
                                             </TableCell>
                                             <TableCell className="text-muted-foreground">
-                                                {estimate.user.name}
+                                                {estimate.user?.name}
                                             </TableCell>
                                             <TableCell>
-                                                <Badge variant="secondary">
-                                                    {estimate.status.toUpperCase()}
+                                                <Badge variant="secondary" className="">
+                                                    {estimate.status?.toUpperCase() || ''}
                                                 </Badge>
                                             </TableCell>
                                             <TableCell className="text-muted-foreground">
-                                                {new Date(estimate.deleted_at).toLocaleDateString()}
+                                                {estimate.deleted_at
+                                                    ? new Date(
+                                                          estimate.deleted_at
+                                                      ).toLocaleDateString()
+                                                    : ''}
                                             </TableCell>
                                             <TableCell className="text-right">
                                                 <Button

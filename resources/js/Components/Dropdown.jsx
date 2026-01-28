@@ -4,6 +4,8 @@ import { createContext, useContext, useState } from 'react';
 
 /** @import {ComponentPropsWithoutRef, ReactNode, Dispatch, SetStateAction} from 'react' */
 
+/** @import {Method} from '@inertiajs/core' */
+
 const DropDownContext = createContext({
     open: false,
     setOpen: /** @type {Dispatch<SetStateAction<boolean>>} */ (() => {}),
@@ -109,7 +111,16 @@ const Content = ({
 };
 
 /**
- * @param {{ className?: string, children?: ReactNode, href?: string }} props
+ * @typedef {Object} DropdownLinkProps
+ * @property {string} [className]
+ * @property {ReactNode} [children]
+ * @property {string} [href]
+ * @property {Method} [method]
+ * @property {import('react').ElementType} [as]
+ */
+
+/**
+ * @param {DropdownLinkProps} props
  */
 const DropdownLink = ({ className = '', children, ...props }) => {
     return (

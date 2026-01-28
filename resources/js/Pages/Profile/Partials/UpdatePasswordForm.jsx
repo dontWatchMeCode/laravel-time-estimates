@@ -6,6 +6,8 @@ import { Transition } from '@headlessui/react';
 import { useForm } from '@inertiajs/react';
 import { useRef } from 'react';
 
+/** @import {RefObject} from 'react' */
+
 /**
  * @typedef {Object} UpdatePasswordFormProps
  * @property {string} [className]
@@ -15,8 +17,10 @@ import { useRef } from 'react';
  * @param {UpdatePasswordFormProps} props
  */
 export default function UpdatePasswordForm({ className = '' }) {
-    const passwordInput = useRef();
-    const currentPasswordInput = useRef();
+    /** @type {RefObject<HTMLInputElement | null>} */
+    const passwordInput = useRef(null);
+    /** @type {RefObject<HTMLInputElement | null>} */
+    const currentPasswordInput = useRef(null);
 
     const { data, setData, errors, put, reset, processing, recentlySuccessful } = useForm({
         current_password: '',
@@ -24,6 +28,9 @@ export default function UpdatePasswordForm({ className = '' }) {
         password_confirmation: '',
     });
 
+    /**
+     * @param {import('react').FormEvent<HTMLFormElement>} e
+     */
     const updatePassword = (e) => {
         e.preventDefault();
 
@@ -33,12 +40,12 @@ export default function UpdatePasswordForm({ className = '' }) {
             onError: (errors) => {
                 if (errors.password) {
                     reset('password', 'password_confirmation');
-                    passwordInput.current.focus();
+                    passwordInput.current?.focus();
                 }
 
                 if (errors.current_password) {
                     reset('current_password');
-                    currentPasswordInput.current.focus();
+                    currentPasswordInput.current?.focus();
                 }
             },
         });

@@ -27,7 +27,12 @@ const ToggleGroup = React.forwardRef(({ className, variant, size, children, ...p
         className={cn('flex items-center justify-center gap-1', className)}
         {...props}
     >
-        <ToggleGroupContext.Provider value={{ variant, size }}>
+        <ToggleGroupContext.Provider
+            value={{
+                variant: /** @type {'default' | 'outline'} */ (variant || 'default'),
+                size: /** @type {'default' | 'sm' | 'lg'} */ (size || 'default'),
+            }}
+        >
             {children}
         </ToggleGroupContext.Provider>
     </ToggleGroupPrimitive.Root>
@@ -56,8 +61,8 @@ const ToggleGroupItem = React.forwardRef(
                 value={value}
                 className={cn(
                     toggleVariants({
-                        variant: context.variant || variant,
-                        size: context.size || size,
+                        variant: /** @type {'default' | 'outline'} */ (context.variant || variant),
+                        size: /** @type {'default' | 'sm' | 'lg'} */ (context.size || size),
                     }),
                     className
                 )}

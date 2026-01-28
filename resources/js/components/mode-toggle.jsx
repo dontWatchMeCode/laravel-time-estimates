@@ -9,7 +9,12 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useTheme } from '@/components/theme-provider';
 
+/** @import {ReactNode} from 'react' */
+
 export function ModeToggle() {
+    /**
+     * @returns {{ setTheme: (theme: 'light' | 'dark' | 'system') => void }}
+     */
     const { setTheme } = useTheme();
 
     return (

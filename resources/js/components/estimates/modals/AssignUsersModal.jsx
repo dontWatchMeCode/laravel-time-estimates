@@ -8,8 +8,31 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 
+/** @import {ReactNode} from 'react' */
+
+/**
+ * @typedef {Object} User
+ * @property {number} id
+ * @property {string} name
+ * @property {string} email
+ */
+
+/** @import {Dispatch, SetStateAction} from 'react' */
+
+/**
+ * @typedef {Object} AssignUsersModalProps
+ * @property {boolean} isOpen
+ * @property {() => void} onClose
+ * @property {() => void} onAssign
+ * @property {User[]} assignedUsers
+ * @property {number[]} selectedUsers
+ * @property {Dispatch<SetStateAction<number[]>>} setSelectedUsers
+ * @property {User[]} [users]
+ */
+
 /**
  * Modal for assigning team members to an estimate.
+ * @param {AssignUsersModalProps} props
  */
 export function AssignUsersModal({
     isOpen,
@@ -20,10 +43,10 @@ export function AssignUsersModal({
     selectedUsers,
     setSelectedUsers,
 }) {
-    const handleToggleUser = (userId) => {
+    const handleToggleUser = (/** @type {number} */ userId) => {
         setSelectedUsers((prev) => {
             if (prev.includes(userId)) {
-                return prev.filter((id) => id !== userId);
+                return prev.filter((/** @type {number} */ id) => id !== userId);
             } else {
                 return [...prev, userId];
             }

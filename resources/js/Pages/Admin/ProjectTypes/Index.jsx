@@ -63,27 +63,42 @@ export default function Index({ auth, projectTypes }) {
         show: false,
         title: '',
         message: '',
-        onConfirm: null,
+        onConfirm: /** @type {() => void} */ (() => {}),
     });
     const { data, setData, post, processing, errors, reset } = useForm({
         name: '',
     });
 
     /**
-     * @param {string} title
-     * @param {string} message
+     * @typedef {Object} ShowAlertParams
+     * @property {string} title
+     * @property {string} message
      */
-    const showAlert = useCallback((title, message) => {
-        setAlertModal({ show: true, title, message });
+
+    /**
+     * @typedef {Object} ShowConfirmParams
+     * @property {string} title
+     * @property {string} message
+     * @property {() => void} onConfirm
+     */
+
+    /**
+     * @param {ShowAlertParams} params
+     */
+    const showAlert = useCallback((/** @type {ShowAlertParams} */ params) => {
+        setAlertModal({ show: true, title: params.title, message: params.message });
     }, []);
 
     /**
-     * @param {string} title
-     * @param {string} message
-     * @param {() => void} onConfirm
+     * @param {import('react').FormEvent<HTMLFormElement>} e
      */
-    const showConfirm = useCallback((title, message, onConfirm) => {
-        setConfirmModal({ show: true, title, message, onConfirm });
+    const showConfirm = useCallback((/** @type {ShowConfirmParams} */ params) => {
+        setConfirmModal({
+            show: true,
+            title: params.title,
+            message: params.message,
+            onConfirm: params.onConfirm,
+        });
     }, []);
 
     /**
@@ -137,19 +152,19 @@ export default function Index({ auth, projectTypes }) {
      */
     const deleteType = (type) => {
         if (type.estimates_count > 0) {
-            showAlert(
-                'Cannot Delete',
-                `Cannot delete "${type.name}" because it is used by ${type.estimates_count} estimate(s).`
-            );
+            showAlert({
+                title: 'Cannot Delete',
+                message: `Cannot delete "${type.name}" because it is used by ${type.estimates_count} estimate(s).`,
+            });
             return;
         }
-        showConfirm(
-            'Delete Project Type',
-            `Are you sure you want to delete "${type.name}"?`,
-            () => {
+        showConfirm({
+            title: 'Delete Project Type',
+            message: `Are you sure you want to delete "${type.name}"?`,
+            onConfirm: () => {
                 router.delete(route('admin.project-types.destroy', type.id));
-            }
-        );
+            },
+        });
     };
 
     /**

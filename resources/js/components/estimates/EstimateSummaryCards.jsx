@@ -1,7 +1,31 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 /**
+ * @typedef {Object} Stats
+ * @property {Array<{ id: number; mean: number; avgConfidence: number; count: number; totalActualCount: number }>} rowStats
+ * @property {number} totalMeanHours
+ * @property {number} bufferedHours
+ * @property {number} totalCost
+ * @property {boolean} isBlind
+ * @property {boolean} hasSensitiveData
+ */
+
+/**
+ * @typedef {Object} EstimateData
+ * @property {number | null} buffer_factor
+ * @property {string | null} hourly_rate
+ */
+
+/**
+ * @typedef {Object} Props
+ * @property {Stats} stats
+ * @property {EstimateData} estimate
+ * @property {boolean} showSummary
+ */
+
+/**
  * Summary cards showing estimate statistics.
+ * @param {Props} props
  */
 export function EstimateSummaryCards({ stats, estimate, showSummary }) {
     if (!showSummary) {
@@ -20,7 +44,7 @@ export function EstimateSummaryCards({ stats, estimate, showSummary }) {
                 </CardHeader>
                 <CardContent>
                     <div className="text-2xl font-bold text-foreground">
-                        {stats.totalMeanHours.toFixed(1)}h
+                        ${estimate.hourly_rate ? parseFloat(estimate.hourly_rate).toFixed(0) : '0'}
                     </div>
                 </CardContent>
             </Card>
@@ -46,7 +70,10 @@ export function EstimateSummaryCards({ stats, estimate, showSummary }) {
                         </CardHeader>
                         <CardContent>
                             <div className="text-2xl font-bold text-foreground">
-                                ${parseFloat(estimate.hourly_rate).toFixed(0)}
+                                $
+                                {estimate.hourly_rate
+                                    ? parseFloat(estimate.hourly_rate).toFixed(0)
+                                    : '0'}
                             </div>
                         </CardContent>
                     </Card>

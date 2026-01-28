@@ -9,7 +9,16 @@ import {
 } from '@/components/ui/dialog';
 
 /**
+ * @typedef {Object} FinalizeModalProps
+ * @property {boolean} isOpen
+ * @property {(open: boolean) => void} onClose
+ * @property {() => void} onConfirm
+ * @property {boolean} processing
+ */
+
+/**
  * Modal for finalizing an estimate.
+ * @param {FinalizeModalProps} props
  */
 export function FinalizeModal({ isOpen, onClose, onConfirm, processing }) {
     return (
@@ -37,6 +46,7 @@ export function FinalizeModal({ isOpen, onClose, onConfirm, processing }) {
 
 /**
  * Modal for unlocking a finalized estimate.
+ * @param {FinalizeModalProps} props
  */
 export function UnlockModal({ isOpen, onClose, onConfirm, processing }) {
     return (

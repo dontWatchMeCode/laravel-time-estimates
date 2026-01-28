@@ -13,13 +13,24 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Sparkles } from 'lucide-react';
 
+/** @import {ChangeEvent, FormEvent, ReactNode} from 'react' */
+
+/**
+ * @typedef {Object} Task
+ * @property {string} title
+ * @property {string} description
+ * @property {number} level
+ */
+
 /**
  * Parse markdown text into task objects.
+ * @param {string} text
+ * @returns {Task[]}
  */
 function parseMarkdownTasks(text) {
     const lines = text.split('\n');
-    const tasks = [];
-    let currentTask = null;
+    const tasks = /** @type {Task[]} */ ([]);
+    let currentTask = /** @type {Task | null} */ (null);
 
     for (const line of lines) {
         const trimmed = line.trim();
@@ -59,13 +70,25 @@ function parseMarkdownTasks(text) {
 }
 
 /**
+ * @typedef {Object} AddMultipleTasksModalProps
+ * @property {boolean} isOpen
+ * @property {(open: boolean) => void} onOpenChange
+ * @property {(tasks: Task[]) => void} onSubmit
+ * @property {(title: string, message: string) => void} showAlert
+ */
+
+/**
  * Modal for adding multiple tasks via markdown input.
+ * @param {AddMultipleTasksModalProps} props
  */
 export function AddMultipleTasksModal({ isOpen, onOpenChange, onSubmit, showAlert }) {
     const [markdownInput, setMarkdownInput] = useState('');
-    const [tasksPreview, setTasksPreview] = useState([]);
+    const [tasksPreview, setTasksPreview] = useState(/** @type {Task[]} */ ([]));
     const [isFormatModalOpen, setIsFormatModalOpen] = useState(false);
 
+    /**
+     * @param {ChangeEvent<HTMLTextAreaElement>} e
+     */
     const handleMarkdownInputChange = (e) => {
         const input = e.target.value;
         setMarkdownInput(input);
@@ -133,21 +156,26 @@ export function AddMultipleTasksModal({ isOpen, onOpenChange, onSubmit, showAler
                                     </p>
                                 ) : (
                                     <div className="space-y-3">
-                                        {tasksPreview.map((task, index) => (
-                                            <div
-                                                key={index}
-                                                className="rounded-md border bg-card p-3"
-                                            >
-                                                <h4 className="text-sm font-medium">
-                                                    {task.title}
-                                                </h4>
-                                                {task.description && (
-                                                    <p className="mt-1 whitespace-pre-wrap text-xs text-muted-foreground">
-                                                        {task.description}
-                                                    </p>
-                                                )}
-                                            </div>
-                                        ))}
+                                        {tasksPreview.map(
+                                            (
+                                                /** @type {Task} */ task,
+                                                /** @type {number} */ index
+                                            ) => (
+                                                <div
+                                                    key={index}
+                                                    className="rounded-md border bg-card p-3"
+                                                >
+                                                    <h4 className="text-sm font-medium">
+                                                        {task.title}
+                                                    </h4>
+                                                    {task.description && (
+                                                        <p className="mt-1 whitespace-pre-wrap text-xs text-muted-foreground">
+                                                            {task.description}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            )
+                                        )}
                                     </div>
                                 )}
                             </div>
@@ -173,7 +201,14 @@ export function AddMultipleTasksModal({ isOpen, onOpenChange, onSubmit, showAler
 }
 
 /**
+ * @typedef {Object} FormatGuideModalProps
+ * @property {boolean} isOpen
+ * @property {() => void} onClose
+ */
+
+/**
  * Modal showing markdown format guide.
+ * @param {FormatGuideModalProps} props
  */
 function FormatGuideModal({ isOpen, onClose }) {
     return (

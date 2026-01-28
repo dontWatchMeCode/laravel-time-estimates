@@ -87,6 +87,10 @@ import ConfirmModal from '@/Components/ConfirmModal';
  * @param {Props} props
  */
 export default function Index({ auth, users }) {
+    if (!auth.user) {
+        return null;
+    }
+
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [editModal, setEditModal] = useState(
         /** @type {{ show: boolean; user: User | null; }} */ ({ show: false, user: null })
@@ -185,9 +189,11 @@ export default function Index({ auth, users }) {
      */
     const submitEdit = (e) => {
         e.preventDefault();
-        editForm.patch(route('admin.users.update', editModal.user.id), {
-            onSuccess: closeEditModal,
-        });
+        if (editModal.user) {
+            editForm.patch(route('admin.users.update', editModal.user.id), {
+                onSuccess: closeEditModal,
+            });
+        }
     };
 
     /**
@@ -295,8 +301,8 @@ export default function Index({ auth, users }) {
                     show={confirmModal.show}
                     title={confirmModal.title}
                     message={confirmModal.message}
-                    onClose={closeConfirm}
-                    onConfirm={confirmModal.onConfirm}
+                    onClose={closeConfirm || undefined}
+                    onConfirm={confirmModal.onConfirm || undefined}
                 />
             </AuthenticatedLayout>
         </TooltipProvider>
@@ -428,7 +434,7 @@ function CreateUserDialog({ isOpen, setIsOpen, form, onSubmit, onRoleChange, cur
                         />
                         <RoleSelector
                             value={form.data.role}
-                            onChange={onRoleChange}
+                            onChange={(val) => onRoleChange(val, form, form.setData)}
                             error={form.errors.role}
                             disabled={currentUserRole === 'manager'}
                             currentUserRole={currentUserRole}
@@ -454,7 +460,7 @@ function CreateUserDialog({ isOpen, setIsOpen, form, onSubmit, onRoleChange, cur
  * @typedef {Object} EditUserDialogProps
  * @property {boolean} isOpen
  * @property {() => void} onClose
- * @property {User} user
+ * @property {User | null} user
  * @property {any} form
  * @property {(e: import('react').FormEvent<HTMLFormElement>) => void} onSubmit
  * @property {(newRole: string, form: any, setData: (key: string, value: any) => void) => void} onRoleChange
@@ -504,7 +510,7 @@ function EditUserDialog({
                         />
                         <RoleSelector
                             value={form.data.role}
-                            onChange={onRoleChange}
+                            onChange={(val) => onRoleChange(val, form, form.setData)}
                             error={form.errors.role}
                             disabled={
                                 user?.email === currentUserEmail || currentUserRole === 'manager'
@@ -632,6 +638,7 @@ function RoleSelector({ value, onChange, error, disabled, idPrefix = '', current
  * @param {PermissionsSectionProps} props
  */
 function PermissionsSection({ role, data, setData, idPrefix = '' }) {
+    /** @type {{key: 'can_manage_users' | 'can_manage_project_types' | 'can_assign' | 'can_finalize' | 'can_change_tags' | 'can_enforce_blind_estimation' | 'can_update_project_details', label: string, roles: string[]}[]} */
     const permissions = [
         { key: 'can_manage_users', label: 'Manage Users', roles: ['manager'] },
         { key: 'can_manage_project_types', label: 'Manage Project Types', roles: ['manager'] },
@@ -658,21 +665,25 @@ function PermissionsSection({ role, data, setData, idPrefix = '' }) {
             <div className="space-y-2 pl-2">
                 {visiblePermissions.length > 0 ? (
                     <>
-                        {visiblePermissions.map((permission) => (
-                            <div key={permission.key} className="flex items-center justify-between">
-                                <Label
-                                    htmlFor={`${idPrefix}${permission.key}`}
-                                    className="text-sm font-normal"
-                                >
-                                    {permission.label}
-                                </Label>
-                                <Switch
-                                    id={`${idPrefix}${permission.key}`}
-                                    checked={data[permission.key]}
-                                    onCheckedChange={(checked) => setData(permission.key, checked)}
-                                />
-                            </div>
-                        ))}
+                        {visiblePermissions.map((permission) => {
+                            /** @type {'can_manage_users' | 'can_manage_project_types' | 'can_assign' | 'can_finalize' | 'can_change_tags' | 'can_enforce_blind_estimation' | 'can_update_project_details'} */
+                            const key = permission.key;
+                            return (
+                                <div key={key} className="flex items-center justify-between">
+                                    <Label
+                                        htmlFor={`${idPrefix}${key}`}
+                                        className="text-sm font-normal"
+                                    >
+                                        {permission.label}
+                                    </Label>
+                                    <Switch
+                                        id={`${idPrefix}${key}`}
+                                        checked={/** @type {boolean} */ (data[key])}
+                                        onCheckedChange={(checked) => setData(key, checked)}
+                                    />
+                                </div>
+                            );
+                        })}
                         {role === 'manager' && (
                             <p className="text-xs text-muted-foreground">
                                 Managers have implicit access to assign users, finalize estimates,
@@ -769,7 +780,10 @@ function UsersTable({
                                         (currentUserRole === 'manager' && user.role !== 'member')
                                     }
                                 />
-                                <Badge variant={user.is_active ? 'default' : 'secondary'}>
+                                <Badge
+                                    variant={user.is_active ? 'default' : 'secondary'}
+                                    className=""
+                                >
                                     {user.is_active ? 'ACTIVE' : 'DEACTIVATED'}
                                 </Badge>
                             </div>
@@ -807,6 +821,9 @@ function UsersTable({
 function UserRoleSelect({ user, currentUserRole, onChangeRole }) {
     const isManager = currentUserRole === 'manager';
 
+    /**
+     * @param {string} role
+     */
     const getRoleIcon = (role) => {
         switch (role) {
             case 'admin':

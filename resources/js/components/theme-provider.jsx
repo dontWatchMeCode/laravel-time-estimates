@@ -1,23 +1,50 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 
+/** @import {Dispatch, SetStateAction, ReactNode} from 'react' */
+
+/**
+ * @typedef {'light' | 'dark' | 'system'} Theme
+ */
+
+/**
+ * @typedef {Object} ThemeContextValue
+ * @property {Theme} theme
+ * @property {(action: Theme | ((prevState: Theme) => Theme)) => void} setTheme
+ */
+
 const initialState = {
-    theme: 'system',
-    setTheme: () => null,
+    theme: /** @type {Theme} */ ('system'),
+    setTheme: /** @type {(theme: Theme) => void} */ (() => {}),
 };
 
 const ThemeProviderContext = createContext(initialState);
 
+/**
+ * @typedef {Object} ThemeProviderProps
+ * @property {ReactNode} [children]
+ * @property {Theme} [defaultTheme]
+ * @property {string} [storageKey]
+ */
+
+/**
+ * @param {ThemeProviderProps} props
+ */
 export function ThemeProvider({
     children,
     defaultTheme = 'system',
     storageKey = 'estimate-theme',
     ...props
 }) {
-    const [theme, setTheme] = useState(() => localStorage.getItem(storageKey) || defaultTheme);
+    const [theme, setTheme] = useState(() => {
+        const stored = localStorage.getItem(storageKey);
+        return stored === 'light' || stored === 'dark' || stored === 'system'
+            ? stored
+            : defaultTheme;
+    });
 
     const value = {
         theme,
-        setTheme: (theme) => {
+        setTheme: (/** @type {Theme} */ theme) => {
             localStorage.setItem(storageKey, theme);
             setTheme(theme);
         },

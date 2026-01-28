@@ -2,9 +2,20 @@ import PrimaryButton from '@/Components/PrimaryButton';
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
 
+/**
+ * @typedef {Object} VerifyEmailProps
+ * @property {string} [status]
+ */
+
+/**
+ * @param {VerifyEmailProps} props
+ */
 export default function VerifyEmail({ status }) {
     const { post, processing } = useForm({});
 
+    /**
+     * @param {import('react').FormEvent<HTMLFormElement>} e
+     */
     const submit = (e) => {
         e.preventDefault();
 

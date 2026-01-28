@@ -11,6 +11,10 @@ declare global {
         env: ImportMetaEnv;
         glob(pattern: string): Record<string, () => Promise<any>>;
     }
+
+    interface Window {
+        axios: typeof import('axios').default;
+    }
 }
 
 declare module '@inertiajs/core' {
@@ -21,6 +25,7 @@ declare module '@inertiajs/core' {
                     id: number;
                     name: string;
                     email: string;
+                    email_verified_at: string | null;
                     role: string;
                     isAdmin: boolean;
                     isManager: boolean;

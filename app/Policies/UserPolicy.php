@@ -90,9 +90,9 @@ class UserPolicy
         return $user->canManageUsers() && $model->role === 'member';
     }
 
-    public function sendMail(User $user, User $model): bool
+    public function sendMail(User $user): bool
     {
-        return $user->isAdmin() || ($user->canManageUsers() && $model->role === 'member');
+        return $user->isAdmin() || $user->canManageUsers();
     }
 
     public function updateEmail(User $user, User $model): bool
