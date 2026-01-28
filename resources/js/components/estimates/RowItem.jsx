@@ -155,7 +155,10 @@ export function RowItem({
         });
     };
 
-    const handleUpdateRow = (/** @type {any} */ e) => {
+    /**
+     * @param {import('react').FormEvent<HTMLFormElement>} e
+     */
+    const handleUpdateRow = (e) => {
         e.preventDefault();
         patch(route('rows.update', row.id), {
             preserveScroll: true,
