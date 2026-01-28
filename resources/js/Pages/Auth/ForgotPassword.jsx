@@ -4,11 +4,22 @@ import TextInput from '@/Components/TextInput';
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, useForm } from '@inertiajs/react';
 
+/**
+ * @typedef {Object} ForgotPasswordProps
+ * @property {string} [status]
+ */
+
+/**
+ * @param {ForgotPasswordProps} props
+ */
 export default function ForgotPassword({ status }) {
     const { data, setData, post, processing, errors } = useForm({
         email: '',
     });
 
+    /**
+     * @param {import('react').FormEvent<HTMLFormElement>} e
+     */
     const submit = (e) => {
         e.preventDefault();
 

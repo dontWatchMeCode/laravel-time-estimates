@@ -26,6 +26,17 @@ const toggleVariants = cva(
     }
 );
 
+/**
+ * @typedef {import('react').ComponentPropsWithoutRef<typeof TogglePrimitive.Root> & {
+ *   className?: string
+ *   variant?: 'default' | 'outline'
+ *   size?: 'default' | 'sm' | 'lg'
+ * }} ToggleProps
+ */
+
+/**
+ * @type {React.ForwardRefExoticComponent<ToggleProps>}
+ */
 const Toggle = React.forwardRef(({ className, variant, size, ...props }, ref) => (
     <TogglePrimitive.Root
         ref={ref}

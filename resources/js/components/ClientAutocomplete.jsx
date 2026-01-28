@@ -4,11 +4,22 @@ import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import axios from 'axios';
 
+/**
+ * @typedef {Object} ClientAutocompleteProps
+ * @property {string} [value]
+ * @property {(value: string) => void} onChange
+ * @property {string} [placeholder]
+ */
+
+/**
+ * @param {ClientAutocompleteProps} props
+ */
 export default function ClientAutocomplete({ value, onChange, placeholder = 'e.g., Acme Corp' }) {
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState(value || '');
     const [suggestions, setSuggestions] = useState([]);
     const [loading, setLoading] = useState(false);
+    /** @type {import('react').RefObject<HTMLInputElement | null>} */
     const inputRef = useRef(null);
 
     useEffect(() => {
@@ -40,6 +51,9 @@ export default function ClientAutocomplete({ value, onChange, placeholder = 'e.g
         return () => clearTimeout(debounceTimer);
     }, [query]);
 
+    /**
+     * @param {import('react').ChangeEvent<HTMLInputElement>} e
+     */
     const handleInputChange = (e) => {
         const newValue = e.target.value;
         setQuery(newValue);
@@ -51,6 +65,9 @@ export default function ClientAutocomplete({ value, onChange, placeholder = 'e.g
         }
     };
 
+    /**
+     * @param {string} client
+     */
     const handleSelectClient = (client) => {
         setQuery(client);
         onChange(client);
@@ -62,15 +79,13 @@ export default function ClientAutocomplete({ value, onChange, placeholder = 'e.g
             <Label>Client Name</Label>
             <Popover open={open && suggestions.length > 0} onOpenChange={setOpen}>
                 <PopoverTrigger asChild>
-                    <div>
-                        <Input
-                            ref={inputRef}
-                            value={query}
-                            onChange={handleInputChange}
-                            placeholder={placeholder}
-                            autoComplete="off"
-                        />
-                    </div>
+                    <Input
+                        ref={inputRef}
+                        value={query}
+                        onChange={handleInputChange}
+                        placeholder={placeholder}
+                        autoComplete="off"
+                    />
                 </PopoverTrigger>
                 <PopoverContent className="w-[200px] p-0" align="start">
                     {loading ? (

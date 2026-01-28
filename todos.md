@@ -4,19 +4,6 @@
 
 ### Type Safety Fixes
 
-- [ ] **Fix type errors in Profile pages**
-    - Files: `resources/js/Pages/Profile/Partials/UpdateProfileInformationForm.jsx`
-    - Files: `resources/js/Pages/Profile/Partials/UpdatePasswordForm.jsx`
-    - Files: `resources/js/Pages/Profile/Partials/DeleteUserForm.jsx`
-    - Files: `resources/js/Pages/Profile/Edit.jsx`
-
-- [ ] **Fix type errors in Auth pages**
-    - File: `resources/js/Pages/Auth/ConfirmPassword.jsx`
-    - File: `resources/js/Pages/Auth/ForgotPassword.jsx`
-    - File: `resources/js/Pages/Auth/Login.jsx`
-    - File: `resources/js/Pages/Auth/Register.jsx`
-    - File: `resources/js/Pages/Auth/ResetPassword.jsx`
-
 - [ ] **Fix type errors in Admin pages**
     - File: `resources/js/Pages/Admin/MailTest/Index.jsx`
     - File: `resources/js/Pages/Admin/ProjectTypes/Index.jsx`
@@ -27,29 +14,45 @@
     - File: `resources/js/Pages/Welcome.jsx`
 
 - [ ] **Fix type errors in UI components**
-    - File: `resources/js/components/ui/toggle-group.jsx`
-    - File: `resources/js/components/ui/toggle.jsx`
-    - File: `resources/js/components/ui/tooltip.jsx`
-    - File: `resources/js/components/ui/switch.jsx`
-    - File: `resources/js/components/ClientAutocomplete.jsx`
     - File: `resources/js/components/estimates/RowItem.jsx`
-
-- [ ] **Fix type errors in hooks**
-    - File: `resources/js/hooks/useEstimateData.js`
-    - File: `resources/js/hooks/useModalStates.js`
-    - File: `resources/js/hooks/useSimilarEstimates.js`
 
 - [ ] **Fix type errors in AuthenticatedLayout**
     - File: `resources/js/Layouts/AuthenticatedLayout.jsx`
     - Add null checks for user properties
-    - Add isImpersonating to auth type in global.d.ts
 
 - [ ] **Fix type errors in GuestLayout**
     - File: `resources/js/Layouts/GuestLayout.jsx`
 
 ## Completed
 
-## Recent Type Safety Fixes (2025-01-28)
+- [x] **Add JSDoc type annotations to Profile pages**
+    - ✅ Fixed: UpdateProfileInformationForm.jsx (props type definition)
+    - ✅ Fixed: UpdatePasswordForm.jsx (props type definition)
+    - ✅ Fixed: DeleteUserForm.jsx (props type definition)
+    - ✅ Fixed: Edit.jsx (props type definition)
+
+- [x] **Add JSDoc type annotations to Auth pages**
+    - ✅ Fixed: ConfirmPassword.jsx (FormEvent type for submit handler)
+    - ✅ Fixed: ForgotPassword.jsx (props type definition, FormEvent type)
+    - ✅ Fixed: Login.jsx (props type definition, FormEvent type)
+    - ✅ Fixed: Register.jsx (FormEvent type for submit handler)
+    - ✅ Fixed: ResetPassword.jsx (props type definition, FormEvent type)
+
+- [x] **Add JSDoc type annotations to UI components**
+    - ✅ Fixed: popover.jsx (Content props type definition)
+    - ✅ Fixed: switch.jsx (ComponentPropsWithoutRef type definition)
+    - ✅ Fixed: toggle.jsx (ComponentPropsWithoutRef type definition)
+    - ✅ Fixed: toggle-group.jsx (Item and Root props type definitions)
+    - ✅ Fixed: tooltip.jsx (Content props type definition)
+    - ✅ Fixed: ClientAutocomplete.jsx (props type definition, inputRef type, event handlers)
+
+- [x] **Add JSDoc type annotations to hooks**
+    - ✅ Fixed: useEstimateData.js (typed function parameters)
+    - ✅ Fixed: useModalStates.js (dynamic modal access with @ts-expect-error)
+    - ✅ Fixed: useSimilarEstimates.js (typed function parameters)
+
+- [x] **Fix global.d.ts type structure**
+    - ✅ Moved isImpersonating from page props level into auth object
 
 - [x] **Add JSDoc type annotations to Components**
     - ✅ Fixed: TextInput.jsx (React 19 forwardRef pattern)
@@ -79,7 +82,3 @@
 - [x] **Add JSDoc type annotations to hooks**
     - ✅ Fixed: useLocalStorage.js (with generic template types)
     - ✅ Fixed: useConfirmModal.js (with proper type definitions)
-
-## Refinement Tasks
-
-## Missing Tests

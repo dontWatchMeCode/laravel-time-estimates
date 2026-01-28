@@ -4,6 +4,15 @@ import DeleteUserForm from './Partials/DeleteUserForm';
 import UpdatePasswordForm from './Partials/UpdatePasswordForm';
 import UpdateProfileInformationForm from './Partials/UpdateProfileInformationForm';
 
+/**
+ * @typedef {Object} EditProfileProps
+ * @property {boolean} mustVerifyEmail
+ * @property {string} [status]
+ */
+
+/**
+ * @param {EditProfileProps} props
+ */
 export default function Edit({ mustVerifyEmail, status }) {
     return (
         <AuthenticatedLayout

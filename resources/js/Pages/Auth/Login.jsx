@@ -6,6 +6,15 @@ import TextInput from '@/Components/TextInput';
 import GuestLayout from '@/Layouts/GuestLayout';
 import { Head, Link, useForm } from '@inertiajs/react';
 
+/**
+ * @typedef {Object} LoginProps
+ * @property {string} [status]
+ * @property {boolean} canResetPassword
+ */
+
+/**
+ * @param {LoginProps} props
+ */
 export default function Login({ status, canResetPassword }) {
     const { data, setData, post, processing, errors, reset } = useForm({
         email: '',
@@ -13,6 +22,9 @@ export default function Login({ status, canResetPassword }) {
         remember: false,
     });
 
+    /**
+     * @param {import('react').FormEvent<HTMLFormElement>} e
+     */
     const submit = (e) => {
         e.preventDefault();
 

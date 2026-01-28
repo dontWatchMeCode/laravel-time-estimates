@@ -10,6 +10,9 @@ export default function ConfirmPassword() {
         password: '',
     });
 
+    /**
+     * @param {import('react').FormEvent<HTMLFormElement>} e
+     */
     const submit = (e) => {
         e.preventDefault();
 

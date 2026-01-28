@@ -9,6 +9,17 @@ const PopoverTrigger = PopoverPrimitive.Trigger;
 
 const PopoverAnchor = PopoverPrimitive.Anchor;
 
+/**
+ * @typedef {import('react').ComponentPropsWithoutRef<typeof PopoverPrimitive.Content> & {
+ *   className?: string
+ *   align?: string
+ *   sideOffset?: number
+ * }} PopoverContentProps
+ */
+
+/**
+ * @type {React.ForwardRefExoticComponent<PopoverContentProps>}
+ */
 const PopoverContent = React.forwardRef(
     ({ className, align = 'center', sideOffset = 4, ...props }, ref) => (
         <PopoverPrimitive.Portal>

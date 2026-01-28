@@ -65,20 +65,21 @@ export function useSimilarEstimates(excludeEstimateId) {
         enabled: !!selectedEstimate,
     });
 
-    const addTagFilter = (tagId) => {
+    const addTagFilter = (/** @type {string} */ tagId) => {
         if (tagId && !tagFilters.includes(tagId)) {
             setTagFilters([...tagFilters, tagId]);
         }
     };
 
-    const removeTagFilter = (tagId) => {
-        setTagFilters(tagFilters.filter((id) => id !== tagId));
+    const removeTagFilter = (/** @type {string} */ tagId) => {
+        setTagFilters(tagFilters.filter((/** @type {string} */ id) => id !== tagId));
     };
 
     const clearTagFilters = () => {
         setTagFilters([]);
     };
 
+    // @ts-expect-error - operands might have different types
     const hasActiveFilters = searchQuery || projectTypeFilter || tagFilters.length > 0;
 
     return {

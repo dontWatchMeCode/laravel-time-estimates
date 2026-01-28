@@ -6,6 +6,14 @@ import { Transition } from '@headlessui/react';
 import { useForm } from '@inertiajs/react';
 import { useRef } from 'react';
 
+/**
+ * @typedef {Object} UpdatePasswordFormProps
+ * @property {string} [className]
+ */
+
+/**
+ * @param {UpdatePasswordFormProps} props
+ */
 export default function UpdatePasswordForm({ className = '' }) {
     const passwordInput = useRef();
     const currentPasswordInput = useRef();

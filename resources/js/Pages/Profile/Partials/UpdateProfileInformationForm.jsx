@@ -6,7 +6,17 @@ import { Switch } from '@/components/ui/switch';
 import { Transition } from '@headlessui/react';
 import { Link, useForm, usePage } from '@inertiajs/react';
 
-export default function UpdateProfileInformation({ mustVerifyEmail, status, className = '' }) {
+/**
+ * @typedef {Object} UpdateProfileInformationFormProps
+ * @property {boolean} mustVerifyEmail
+ * @property {string} [status]
+ * @property {string} [className]
+ */
+
+/**
+ * @param {UpdateProfileInformationFormProps} props
+ */
+export default function UpdateProfileInformationForm({ mustVerifyEmail, status, className = '' }) {
     const user = usePage().props.auth.user;
 
     const { data, setData, patch, errors, processing, recentlySuccessful } = useForm({

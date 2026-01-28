@@ -29,8 +29,8 @@ declare module '@inertiajs/core' {
                     impersonatedBy: number | null;
                     email_notifications_enabled: boolean;
                 } | null;
+                isImpersonating: boolean;
             };
-            isImpersonating: boolean;
             flash: {
                 success: string | null;
                 error: string | null;

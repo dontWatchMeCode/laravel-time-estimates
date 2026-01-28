@@ -13,6 +13,9 @@ export default function Register() {
         password_confirmation: '',
     });
 
+    /**
+     * @param {import('react').FormEvent<HTMLFormElement>} e
+     */
     const submit = (e) => {
         e.preventDefault();
 

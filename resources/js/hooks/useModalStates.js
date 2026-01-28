@@ -22,7 +22,13 @@ export function useModalStates(initialModals = {}) {
         setModals((prev) => ({ ...prev, [modalName]: !prev[modalName] }));
     }, []);
 
-    const isOpen = useCallback((modalName) => modals[modalName] ?? false, [modals]);
+    const isOpen = useCallback(
+        (modalName) => {
+            // @ts-expect-error - dynamic access on modal state
+            return modals[modalName] ?? false;
+        },
+        [modals]
+    );
 
     return {
         modals,

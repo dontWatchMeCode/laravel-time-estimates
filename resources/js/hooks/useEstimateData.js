@@ -34,7 +34,7 @@ export function useEstimateData(initialEstimate, userId, isLocalBlind, isAdminOr
             estimate.status === 'draft';
 
         let totalMeanHours = 0;
-        const rowStats = (estimate.rows || []).map((row) => {
+        const rowStats = (estimate.rows || []).map((/** @type {any} */ row) => {
             const rowStat = calculateRowStats(row, isBlind, userId);
             totalMeanHours += rowStat.mean;
 
@@ -48,7 +48,9 @@ export function useEstimateData(initialEstimate, userId, isLocalBlind, isAdminOr
         });
 
         const bufferFactor = estimate.buffer_factor || 1;
-        const hourlyRate = estimate.hourly_rate ? parseFloat(estimate.hourly_rate) : 0;
+        const hourlyRate = estimate.hourly_rate
+            ? parseFloat(/** @type {string} */ estimate.hourly_rate)
+            : 0;
         const bufferedHours = totalMeanHours * bufferFactor;
         const totalCost = bufferedHours * hourlyRate;
 
@@ -67,10 +69,10 @@ export function useEstimateData(initialEstimate, userId, isLocalBlind, isAdminOr
         queryClient.invalidateQueries(['estimate', estimate.id]);
     };
 
-    const setOptimisticRows = (updater) => {
-        queryClient.setQueryData(['estimate', estimate.id], (old) => ({
+    const setOptimisticRows = (/** @type {any} */ updater) => {
+        queryClient.setQueryData(['estimate', estimate.id], (/** @type {any} */ old) => ({
             ...old,
-            rows: typeof updater === 'function' ? updater(old.rows) : updater,
+            rows: typeof updater === 'function' ? updater(/** @type {any} */ old.rows) : updater,
         }));
     };
 
@@ -78,7 +80,7 @@ export function useEstimateData(initialEstimate, userId, isLocalBlind, isAdminOr
         return queryClient.getQueryData(['estimate', estimate.id]);
     };
 
-    const restorePreviousData = (previousData) => {
+    const restorePreviousData = (/** @type {any} */ previousData) => {
         queryClient.setQueryData(['estimate', estimate.id], previousData);
     };
 
@@ -96,7 +98,7 @@ export function useEstimateData(initialEstimate, userId, isLocalBlind, isAdminOr
 /**
  * Calculate statistics for a single row.
  */
-function calculateRowStats(row, isBlind, currentUserId) {
+function calculateRowStats(/** @type {any} */ row, isBlind, currentUserId) {
     const inputs = row.inputs || [];
     const totalInputsCount = inputs.length;
 
@@ -118,7 +120,7 @@ function calculateRowStats(row, isBlind, currentUserId) {
 /**
  * Calculate totals for an entire estimate.
  */
-export function calculateEstimateTotals(estimate) {
+export function calculateEstimateTotals(/** @type {any} */ estimate) {
     const rows = estimate.rows || [];
     const totalHours = rows.reduce((sum, row) => {
         const inputs = row.inputs || [];
@@ -139,7 +141,7 @@ export function calculateEstimateTotals(estimate) {
 /**
  * Calculate raw time for a single row.
  */
-export function calculateRowRawTime(row) {
+export function calculateRowRawTime(/** @type {any} */ row) {
     const inputs = row.inputs || [];
     if (inputs.length === 0) return 0;
 
