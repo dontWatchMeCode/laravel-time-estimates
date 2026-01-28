@@ -1,3 +1,5 @@
+/** @import {ReactNode} from 'react' */
+
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link } from '@inertiajs/react';
 import { Badge } from '@/components/ui/badge';
@@ -12,6 +14,48 @@ import {
 } from '@/components/ui/table';
 import { useState } from 'react';
 
+/**
+ * @typedef {Object} Activity
+ * @property {string} activity_type
+ * @property {{name: string} | null} user
+ * @property {Record<string, any>} metadata
+ * @property {string} created_at
+ * @property {number} id
+ * @property {string} title
+ * @property {string} client_name
+ * @property {string} status
+ * @property {string} estimate_type
+ * @property {Array<any>} tags
+ * @property {string} updated_at
+ * @property {{role: string, assigned_at: string}} pivot
+ * @property {string} subject_type
+ * @property {Estimate} subject
+ */
+
+/**
+ * @typedef {Object} Estimate
+ * @property {number} id
+ * @property {string} title
+ * @property {string} client_name
+ * @property {string} status
+ * @property {Array<any>} tags
+ * @property {string} estimate_type
+ * @property {{role: string, assigned_at: string}} pivot
+ * @property {{name: string}} user
+ */
+
+/**
+ * @typedef {Object} DashboardProps
+ * @property {Array<Activity>} recentlyEdited
+ * @property {Array<Estimate>} assignedEstimates
+ * @property {Array<Activity>} teamActivities
+ */
+
+/**
+ * Get activity message from activity data.
+ * @param {Activity} activity
+ * @returns {string}
+ */
 function getActivityMessage(activity) {
     const type = activity.activity_type;
     const user = activity.user?.name || 'Unknown user';
@@ -43,6 +87,11 @@ function getActivityMessage(activity) {
     }
 }
 
+/**
+ * Get subject link for activity.
+ * @param {Activity} activity
+ * @returns {ReactNode | null}
+ */
 function getSubjectLink(activity) {
     if (activity.subject_type === 'App\\Models\\Estimate') {
         if (!activity.subject) return null;
@@ -81,6 +130,10 @@ function getSubjectLink(activity) {
     return null;
 }
 
+/**
+ * Dashboard page component.
+ * @param {DashboardProps} props
+ */
 export default function Dashboard({ recentlyEdited, assignedEstimates, teamActivities }) {
     const [isExpanded, setIsExpanded] = useState(false);
     const hasRecentlyEdited = recentlyEdited && recentlyEdited.length > 0;
@@ -150,6 +203,7 @@ export default function Dashboard({ recentlyEdited, assignedEstimates, teamActiv
                                                                 ? 'secondary'
                                                                 : 'default'
                                                         }
+                                                        className="text-xs"
                                                     >
                                                         {estimate.estimate_type}
                                                     </Badge>
@@ -218,6 +272,7 @@ export default function Dashboard({ recentlyEdited, assignedEstimates, teamActiv
                                                                 ? 'secondary'
                                                                 : 'default'
                                                         }
+                                                        className="text-xs"
                                                     >
                                                         {estimate.estimate_type}
                                                     </Badge>

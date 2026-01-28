@@ -1,3 +1,5 @@
+/** @import {ComponentPropsWithoutRef, FormEvent, ChangeEvent} from 'react' */
+
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
@@ -13,13 +15,28 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 
 /**
+ * @typedef {Object} AddTaskModalProps
+ * @property {boolean} isOpen
+ * @property {(open: boolean) => void} onOpenChange
+ * @property {{
+ *   data: { title: string; description: string };
+ *   setData: (key: string, value: string) => void;
+ *   processing: boolean;
+ * }} rowForm
+ * @property {(e: FormEvent<HTMLFormElement>) => void} onSubmit
+ */
+
+/**
  * Modal for adding a single task to an estimate.
+ * @param {AddTaskModalProps} props
  */
 export function AddTaskModal({ isOpen, onOpenChange, rowForm, onSubmit }) {
     return (
         <Dialog open={isOpen} onOpenChange={onOpenChange}>
             <DialogTrigger asChild>
-                <Button size="sm">Add Task</Button>
+                <Button variant="outline" size="sm">
+                    Add Task
+                </Button>
             </DialogTrigger>
             <DialogContent>
                 <form onSubmit={onSubmit}>
@@ -33,7 +50,9 @@ export function AddTaskModal({ isOpen, onOpenChange, rowForm, onSubmit }) {
                             <Input
                                 id="row-title"
                                 value={rowForm.data.title}
-                                onChange={(e) => rowForm.setData('title', e.target.value)}
+                                onChange={(/** @type {ChangeEvent<HTMLInputElement>} */ e) =>
+                                    rowForm.setData('title', e.target.value)
+                                }
                                 required
                             />
                         </div>
@@ -42,7 +61,9 @@ export function AddTaskModal({ isOpen, onOpenChange, rowForm, onSubmit }) {
                             <Textarea
                                 id="row-desc"
                                 value={rowForm.data.description}
-                                onChange={(e) => rowForm.setData('description', e.target.value)}
+                                onChange={(/** @type {ChangeEvent<HTMLTextAreaElement>} */ e) =>
+                                    rowForm.setData('description', e.target.value)
+                                }
                             />
                         </div>
                     </div>

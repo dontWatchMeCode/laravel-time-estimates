@@ -8,15 +8,23 @@ import { Link } from '@inertiajs/react';
  * @property {string} [className]
  * @property {ReactNode} children
  * @property {string} href
+ * @property {any} [method]
  */
 
 /**
  * @param {ResponsiveNavLinkProps} props
  */
-export default function ResponsiveNavLink({ active = false, className = '', children, href }) {
+export default function ResponsiveNavLink({
+    active = false,
+    className = '',
+    children,
+    href,
+    method,
+}) {
     return (
         <Link
             href={href}
+            method={method}
             className={`flex w-full items-start border-l-4 py-2 pe-4 ps-3 ${
                 active
                     ? 'border-primary bg-primary/10 text-primary focus:border-primary focus:bg-primary/20 focus:text-primary'

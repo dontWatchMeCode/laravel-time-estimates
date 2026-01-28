@@ -111,7 +111,7 @@ export default function Show({
     canUpdateProjectDetails,
 }) {
     const queryClient = useQueryClient();
-    const isAdminOrManager = isAdmin || auth.user.isManager;
+    const isAdminOrManager = isAdmin || (auth.user && auth.user.isManager);
 
     // Local storage state
     const [isLocalBlind, setIsLocalBlind] = useLocalStorage('isLocalBlind', true);
@@ -166,7 +166,7 @@ export default function Show({
     const currentEstimate = pollData;
 
     // Calculate stats
-    const stats = useEstimateStats(currentEstimate, auth.user.id, isLocalBlind, isAdminOrManager);
+    const stats = useEstimateStats(currentEstimate, auth.user?.id, isLocalBlind, isAdminOrManager);
 
     // Forms
     const rowForm = useForm({
@@ -1058,7 +1058,7 @@ function TasksTable({
                             key={row.id}
                             row={row}
                             estimateStatus={estimate.status}
-                            userId={auth.user.id}
+                            userId={auth.user?.id}
                             stats={stats.rowStats.find((s) => s.id === row.id)}
                             isBlind={stats.isBlind}
                             canInputOnEstimate={canInputOnEstimate}
@@ -1075,7 +1075,7 @@ function TasksTable({
                             key={row.id}
                             row={row}
                             estimateStatus={estimate.status}
-                            userId={auth.user.id}
+                            userId={auth.user?.id}
                             stats={stats.rowStats.find((s) => s.id === row.id)}
                             isBlind={stats.isBlind}
                             canInputOnEstimate={canInputOnEstimate}

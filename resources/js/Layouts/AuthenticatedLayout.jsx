@@ -1,3 +1,5 @@
+/** @import {ReactNode} from 'react' */
+
 import ApplicationLogo from '@/Components/ApplicationLogo';
 import Dropdown from '@/Components/Dropdown';
 import NavLink from '@/Components/NavLink';
@@ -10,13 +12,13 @@ import { Badge } from '@/components/ui/badge';
 import Toaster from '@/components/ui/sonner';
 
 /**
- * @typedef {Object} Props
- * @property {import('react').ReactNode} [header]
- * @property {import('react').ReactNode} children
+ * @typedef {Object} AuthenticatedLayoutProps
+ * @property {ReactNode} [header]
+ * @property {ReactNode} children
  */
 
 /**
- * @param {Props} props
+ * @param {AuthenticatedLayoutProps} props
  */
 export default function AuthenticatedLayout({ header, children }) {
     const { auth } = usePage().props;

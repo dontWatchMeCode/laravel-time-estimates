@@ -4,13 +4,55 @@ import axios from 'axios';
 import { useIdleDetection } from '@/hooks/useIdleDetection';
 
 /**
+ * @typedef {Object} EstimateRow
+ * @property {number} id
+ * @property {string} title
+ * @property {string|null} description
+ * @property {number|null} min_hours
+ * @property {number|null} max_hours
+ * @property {number|null} buffered_min_hours
+ * @property {number|null} buffered_max_hours
+ * @property {string|null} note
+ * @property {string} status
+ * @property {number} order
+ * @property {number|null} assigned_to
+ * @property {string|null} confirmed_by
+ * @property {Array<any>} inputs
+ */
+
+/**
+ * @typedef {Object} Estimate
+ * @property {number} id
+ * @property {string} title
+ * @property {string} client_name
+ * @property {string} status
+ * @property {string} estimate_type
+ * @property {boolean} is_blind
+ * @property {number|null} hourly_rate
+ * @property {number|null} buffer_factor
+ * @property {Array<any>} tags
+ * @property {Array<EstimateRow>} rows
+ */
+
+/**
+ * @typedef {Object} UseEstimateDataReturn
+ * @property {Estimate} estimate
+ * @property {Object} stats
+ * @property {Object} invalidateEstimate
+ * @property {Object} setOptimisticRows
+ * @property {Object} getPreviousData
+ * @property {Object} restorePreviousData
+ * @property {Object} queryClient
+ */
+
+/**
  * Custom hook to manage estimate data with polling based on user idle state.
  *
- * @param {Object} initialEstimate - Initial estimate data from server
+ * @param {Estimate} initialEstimate - Initial estimate data from server
  * @param {number} userId - Current user ID
  * @param {boolean} isLocalBlind - Local blind mode toggle
  * @param {boolean} isAdminOrManager - Whether user is admin or manager
- * @returns {Object} - Estimate data and calculated statistics
+ * @returns {UseEstimateDataReturn} - Estimate data and calculated statistics
  */
 export function useEstimateData(initialEstimate, userId, isLocalBlind, isAdminOrManager) {
     const queryClient = useQueryClient();
@@ -98,7 +140,14 @@ export function useEstimateData(initialEstimate, userId, isLocalBlind, isAdminOr
 /**
  * Calculate statistics for a single row.
  */
-function calculateRowStats(/** @type {any} */ row, isBlind, currentUserId) {
+/**
+ * Calculate statistics for a single row.
+ * @param {EstimateRow} row
+ * @param {boolean} isBlind
+ * @param {number} currentUserId
+ * @returns {Object}
+ */
+function calculateRowStats(row, isBlind, currentUserId) {
     const inputs = row.inputs || [];
     const totalInputsCount = inputs.length;
 

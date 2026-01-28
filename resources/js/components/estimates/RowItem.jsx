@@ -83,7 +83,7 @@ export function RowItem({
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [isDragging, setIsDragging] = useState(false);
     const dragControls = useDragControls();
-    const userPrevInput = row.inputs.find((i) => i.user_id === userId);
+    const userPrevInput = row.inputs.find((/** @type {any} */ i) => i.user_id === userId);
 
     const {
         data,
@@ -154,7 +154,7 @@ export function RowItem({
         });
     };
 
-    const handleUpdateRow = (e) => {
+    const handleUpdateRow = (/** @type {any} */ e) => {
         e.preventDefault();
         patch(route('rows.update', row.id), {
             preserveScroll: true,
@@ -169,9 +169,9 @@ export function RowItem({
         showConfirm('Delete Task', 'Delete this task?', () => {
             const previousData = queryClient.getQueryData(['estimate', row.estimate_id]);
 
-            queryClient.setQueryData(['estimate', row.estimate_id], (old) => ({
+            queryClient.setQueryData(['estimate', row.estimate_id], (/** @type {any} */ old) => ({
                 ...old,
-                rows: old.rows.filter((r) => r.id !== row.id),
+                rows: old.rows.filter((/** @type {any} */ r) => r.id !== row.id),
             }));
 
             destroy(route('rows.destroy', row.id), {
@@ -349,8 +349,8 @@ function InputCell({
                             <div className="flex items-center gap-2">
                                 <span>
                                     {userPrevInput.is_range
-                                        ? `${parseFloat(userPrevInput.hours_from).toFixed(1)}-${parseFloat(userPrevInput.hours_to).toFixed(1)}${userPrevInput.unit === 'hour' ? 'h' : 'd'}`
-                                        : `${parseFloat(userPrevInput.hours_from).toFixed(1)}${userPrevInput.unit === 'hour' ? 'h' : 'd'}`}
+                                        ? `${parseFloat(userPrevInput.hours_from ?? '0').toFixed(1)}-${parseFloat(userPrevInput.hours_to ?? '0').toFixed(1)}${userPrevInput.unit === 'hour' ? 'h' : 'd'}`
+                                        : `${parseFloat(userPrevInput.hours_from ?? '0').toFixed(1)}${userPrevInput.unit === 'hour' ? 'h' : 'd'}`}
                                 </span>
                                 <div className="flex gap-0.5">
                                     {[1, 2, 3, 4, 5].map((val) => (
@@ -358,7 +358,7 @@ function InputCell({
                                             key={val}
                                             className={cn(
                                                 'h-1.5 w-1.5 rounded-full',
-                                                val <= userPrevInput.confidence
+                                                val <= (userPrevInput?.confidence ?? 0)
                                                     ? 'bg-primary'
                                                     : 'bg-muted'
                                             )}
@@ -703,11 +703,11 @@ function TeamAvatarsCell({ row, isBlind, userId }) {
                                     <div className="text-[10px]">
                                         <p>
                                             {input.is_range
-                                                ? `${parseFloat(input.hours_from).toFixed(1)}-${parseFloat(input.hours_to).toFixed(1)}${input.unit === 'hour' ? 'h' : 'd'}`
-                                                : `${parseFloat(input.hours_from).toFixed(1)}${input.unit === 'hour' ? 'h' : 'd'}`}
+                                                ? `${parseFloat(input.hours_from ?? '0').toFixed(1)}-${parseFloat(input.hours_to ?? '0').toFixed(1)}${input.unit === 'hour' ? 'h' : 'd'}`
+                                                : `${parseFloat(input.hours_from ?? '0').toFixed(1)}${input.unit === 'hour' ? 'h' : 'd'}`}
                                         </p>
                                         <p className="text-muted-foreground">
-                                            ({input.confidence}/5 confidence)
+                                            ({input.confidence ?? 0}/5 confidence)
                                         </p>
                                     </div>
                                 )}
