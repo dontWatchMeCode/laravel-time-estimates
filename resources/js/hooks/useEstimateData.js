@@ -77,7 +77,7 @@ export function useEstimateData(initialEstimate, userId, isLocalBlind, isAdminOr
 
         let totalMeanHours = 0;
         const rowStats = (estimate.rows || []).map((/** @type {any} */ row) => {
-            const rowStat = calculateRowStats(row, isBlind, userId);
+            const rowStat = /** @type {any} */ (calculateRowStats(row, isBlind, userId));
             totalMeanHours += rowStat.mean;
 
             return {
@@ -108,7 +108,7 @@ export function useEstimateData(initialEstimate, userId, isLocalBlind, isAdminOr
     }, [estimate, userId, isLocalBlind, isAdminOrManager]);
 
     const invalidateEstimate = () => {
-        queryClient.invalidateQueries(['estimate', estimate.id]);
+        queryClient.invalidateQueries({ queryKey: ['estimate', estimate.id] });
     };
 
     const setOptimisticRows = (/** @type {any} */ updater) => {
@@ -171,11 +171,11 @@ function calculateRowStats(row, isBlind, currentUserId) {
  */
 export function calculateEstimateTotals(/** @type {any} */ estimate) {
     const rows = estimate.rows || [];
-    const totalHours = rows.reduce((sum, row) => {
+    const totalHours = rows.reduce((/** @type {number} */ sum, /** @type {any} */ row) => {
         const inputs = row.inputs || [];
         if (inputs.length === 0) return sum;
 
-        const sumHours = inputs.reduce((acc, input) => acc + (parseFloat(input.hours) || 0), 0);
+        const sumHours = inputs.reduce((/** @type {number} */ acc, /** @type {any} */ input) => acc + (parseFloat(input.hours) || 0), 0);
         return sum + sumHours / inputs.length;
     }, 0);
 
@@ -194,6 +194,6 @@ export function calculateRowRawTime(/** @type {any} */ row) {
     const inputs = row.inputs || [];
     if (inputs.length === 0) return 0;
 
-    const sumHours = inputs.reduce((acc, input) => acc + (parseFloat(input.hours) || 0), 0);
+    const sumHours = inputs.reduce((/** @type {number} */ acc, /** @type {any} */ input) => acc + (parseFloat(input.hours) || 0), 0);
     return sumHours / inputs.length;
 }

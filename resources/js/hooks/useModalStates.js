@@ -10,20 +10,20 @@ import { useState, useCallback } from 'react';
 export function useModalStates(initialModals = {}) {
     const [modals, setModals] = useState(initialModals);
 
-    const openModal = useCallback((modalName) => {
+    const openModal = useCallback((/** @type {string} */ modalName) => {
         setModals((prev) => ({ ...prev, [modalName]: true }));
     }, []);
 
-    const closeModal = useCallback((modalName) => {
+    const closeModal = useCallback((/** @type {string} */ modalName) => {
         setModals((prev) => ({ ...prev, [modalName]: false }));
     }, []);
 
-    const toggleModal = useCallback((modalName) => {
-        setModals((prev) => ({ ...prev, [modalName]: !prev[modalName] }));
+    const toggleModal = useCallback((/** @type {string} */ modalName) => {
+        setModals((prev) => ({ ...prev, [modalName]: !(/** @type {any} */ (prev)[modalName]) }));
     }, []);
 
     const isOpen = useCallback(
-        (modalName) => {
+        (/** @type {string} */ modalName) => {
             // @ts-expect-error - dynamic access on modal state
             return modals[modalName] ?? false;
         },

@@ -132,15 +132,21 @@ export default function Show({
         formatGuide: false,
     });
 
+    /**
+     * @param {string} name
+     */
     const openModal = (name) => setModals((prev) => ({ ...prev, [name]: true }));
+    /**
+     * @param {string} name
+     */
     const closeModal = (name) => setModals((prev) => ({ ...prev, [name]: false }));
 
     // Accordion state
-    const [accordionOpen, setAccordionOpen] = useState(null);
+    const [accordionOpen, setAccordionOpen] = useState(/** @type {string | null} */ (null));
 
     // Import state
-    const [selectedRowsToImport, setSelectedRowsToImport] = useState([]);
-    const [selectedUsersToAssign, setSelectedUsersToAssign] = useState([]);
+    const [selectedRowsToImport, setSelectedRowsToImport] = useState(/** @type {number[]} */ ([]));
+    const [selectedUsersToAssign, setSelectedUsersToAssign] = useState(/** @type {number[]} */ ([]));
 
     // Tags state
     const [availableTags, setAvailableTags] = useState(tags);
@@ -166,7 +172,7 @@ export default function Show({
     const currentEstimate = pollData;
 
     // Calculate stats
-    const stats = useEstimateStats(currentEstimate, auth.user?.id, isLocalBlind, isAdminOrManager);
+    const stats = useEstimateStats(currentEstimate, auth.user?.id, !!isLocalBlind, !!isAdminOrManager);
 
     // Forms
     const rowForm = useForm({
@@ -215,31 +221,37 @@ export default function Show({
     });
 
     // Handlers
+    /**
+     * @param {import('react').FormEvent<HTMLFormElement>} e
+     */
     const submitRow = (e) => {
         e.preventDefault();
         const previousData = queryClient.getQueryData(['estimate', estimate.id]);
         const tempId = -Date.now();
 
-        queryClient.setQueryData(['estimate', estimate.id], (old) => ({
-            ...old,
-            rows: [
-                ...old.rows,
-                {
-                    id: tempId,
-                    title: rowForm.data.title,
-                    description: rowForm.data.description,
-                    order: old.rows.length,
-                    is_suggested: false,
-                    inputs: [],
-                },
-            ],
-        }));
+        queryClient.setQueryData(['estimate', estimate.id], (/** @type {any} */ old) => {
+            if (!old || typeof old !== 'object') return old;
+            return {
+                ...old,
+                rows: [
+                    ...(old.rows || []),
+                    {
+                        id: tempId,
+                        title: rowForm.data.title,
+                        description: rowForm.data.description,
+                        order: (old.rows || []).length,
+                        is_suggested: false,
+                        inputs: [],
+                    },
+                ],
+            };
+        });
 
         rowForm.post(route('rows.store'), {
             onSuccess: () => {
                 rowForm.reset();
                 closeModal('task');
-                queryClient.invalidateQueries(['estimate', estimate.id]);
+                queryClient.invalidateQueries({ queryKey: ['estimate', estimate.id] });
             },
             onError: () => {
                 queryClient.setQueryData(['estimate', estimate.id], previousData);
@@ -252,7 +264,7 @@ export default function Show({
     const confirmFinalize = () => {
         closeModal('finalize');
         finalizeForm.patch(route('estimates.update', estimate.id), {
-            onSuccess: () => queryClient.invalidateQueries(['estimate', estimate.id]),
+            onSuccess: () => queryClient.invalidateQueries({ queryKey: ['estimate', estimate.id] }),
         });
     };
 
@@ -261,36 +273,45 @@ export default function Show({
     const confirmUndoFinalize = () => {
         closeModal('undoFinalize');
         undoFinalizeForm.patch(route('estimates.update', estimate.id), {
-            onSuccess: () => queryClient.invalidateQueries(['estimate', estimate.id]),
+            onSuccess: () => queryClient.invalidateQueries({ queryKey: ['estimate', estimate.id] }),
         });
     };
 
+    /**
+     * @param {import('react').FormEvent<HTMLFormElement>} e
+     */
     const handleUpdateSettings = (e) => {
         e.preventDefault();
         settingsForm.patch(route('estimates.update', estimate.id), {
             onSuccess: () => {
                 closeModal('settings');
-                queryClient.invalidateQueries(['estimate', estimate.id]);
+                queryClient.invalidateQueries({ queryKey: ['estimate', estimate.id] });
                 settingsForm.setData('new_tag_name', '');
             },
         });
     };
 
+    /**
+     * @param {Array<any>} newOrder
+     */
     const handleReorder = (newOrder) => {
         const previousData = queryClient.getQueryData(['estimate', estimate.id]);
 
-        queryClient.setQueryData(['estimate', estimate.id], (old) => ({
-            ...old,
-            rows: newOrder,
-        }));
+        queryClient.setQueryData(['estimate', estimate.id], (/** @type {any} */ old) => {
+            if (!old || typeof old !== 'object') return old;
+            return {
+                ...old,
+                rows: newOrder,
+            };
+        });
 
         axios
             .post(route('rows.reorder'), {
                 estimate_id: estimate.id,
-                ids: newOrder.map((r) => r.id),
+                ids: newOrder.map((/** @type {any} */ r) => r.id),
             })
             .then(() => {
-                queryClient.invalidateQueries(['estimate', estimate.id]);
+                queryClient.invalidateQueries({ queryKey: ['estimate', estimate.id] });
             })
             .catch(() => {
                 queryClient.setQueryData(['estimate', estimate.id], previousData);
@@ -311,6 +332,9 @@ export default function Show({
         );
     };
 
+    /**
+     * @param {string} tagName
+     */
     const handleAddNewTag = async (tagName) => {
         try {
             const response = await axios.post(route('tags.store'), { name: tagName });
@@ -318,8 +342,9 @@ export default function Show({
             settingsForm.setData('new_tag_name', '');
             settingsForm.setData('tags', [...(settingsForm.data.tags || []), newTag.id]);
             setAvailableTags([...availableTags, newTag]);
-            queryClient.invalidateQueries(['estimate', estimate.id]);
+            queryClient.invalidateQueries({ queryKey: ['estimate', estimate.id] });
         } catch (error) {
+            // @ts-ignore - axios error type
             if (error.response?.status === 422) {
                 showAlert('Error', 'Tag name already exists');
             } else {
@@ -331,30 +356,36 @@ export default function Show({
     const handleImportRows = async () => {
         try {
             await axios.post(route('estimates.import-rows', estimate.id), {
-                source_estimate_id: similarEstimates.selectedEstimate.id,
+                source_estimate_id: similarEstimates.selectedEstimate?.id,
                 row_ids: selectedRowsToImport,
             });
             closeModal('import');
             setSelectedRowsToImport([]);
             similarEstimates.setSelectedEstimate(null);
-            queryClient.invalidateQueries(['estimate', estimate.id]);
+            queryClient.invalidateQueries({ queryKey: ['estimate', estimate.id] });
         } catch (error) {
             showAlert('Error', 'Failed to import rows. Please try again.');
         }
     };
 
+    /**
+     * @param {number} rowId
+     */
     const handleConfirmRow = async (rowId) => {
         try {
             await axios.patch(route('rows.update', rowId), { is_suggested: false });
-            queryClient.invalidateQueries(['estimate', estimate.id]);
+            queryClient.invalidateQueries({ queryKey: ['estimate', estimate.id] });
         } catch (error) {
             showAlert('Error', 'Failed to confirm row. Please try again.');
         }
     };
 
+    /**
+     * @param {number | null} rowId
+     */
     const handleToggleRowToImport = (rowId) => {
         if (rowId === null) {
-            const allRowIds = similarEstimates.selectedEstimateData?.rows?.map((r) => r.id) || [];
+            const allRowIds = similarEstimates.selectedEstimateData?.rows?.map((/** @type {any} */ r) => r.id) || [];
             setSelectedRowsToImport((prev) =>
                 prev.length === allRowIds.length && allRowIds.length > 0 ? [] : allRowIds
             );
@@ -378,23 +409,29 @@ export default function Show({
             });
             closeModal('assignUsers');
             setSelectedUsersToAssign([]);
-            queryClient.invalidateQueries(['estimate', estimate.id]);
+            queryClient.invalidateQueries({ queryKey: ['estimate', estimate.id] });
         } catch (error) {
             showAlert('Error', 'Failed to assign users. Please try again.');
         }
     };
 
+    /**
+     * @param {number} userId
+     */
     const handleUnassignUser = async (userId) => {
         showConfirm('Remove User', 'Remove this user from the estimate?', async () => {
             try {
                 await axios.post(route('estimates.unassign', estimate.id), { user_id: userId });
-                queryClient.invalidateQueries(['estimate', estimate.id]);
+                queryClient.invalidateQueries({ queryKey: ['estimate', estimate.id] });
             } catch (error) {
                 showAlert('Error', 'Failed to unassign user. Please try again.');
             }
         });
     };
 
+    /**
+     * @param {Array<{title: string, description: string}>} tasks
+     */
     const handleSubmitMarkdownTasks = async (tasks) => {
         try {
             for (const task of tasks) {
@@ -405,7 +442,7 @@ export default function Show({
                 });
             }
             closeModal('markdownTask');
-            queryClient.invalidateQueries(['estimate', estimate.id]);
+            queryClient.invalidateQueries({ queryKey: ['estimate', estimate.id] });
         } catch (error) {
             showAlert('Error', 'Failed to create tasks. Please try again.');
         }
@@ -530,7 +567,7 @@ export default function Show({
                 title={confirmModal.title}
                 message={confirmModal.message}
                 onClose={closeConfirm}
-                onConfirm={confirmModal.onConfirm}
+                onConfirm={confirmModal.onConfirm || (() => {})}
             />
         </AuthenticatedLayout>
     );
@@ -538,26 +575,30 @@ export default function Show({
 
 /**
  * Custom hook to calculate estimate statistics.
+ * @param {any} estimate
+ * @param {number | undefined} userId
+ * @param {boolean} isLocalBlind
+ * @param {boolean} isAdminOrManager
  */
 function useEstimateStats(estimate, userId, isLocalBlind, isAdminOrManager) {
     const isBlind =
         ((estimate.is_blind && !isAdminOrManager) || isLocalBlind) && estimate.status === 'draft';
 
     let totalMeanHours = 0;
-    const rowStats = (estimate.rows || []).map((row) => {
+    const rowStats = (estimate.rows || []).map((/** @type {any} */ row) => {
         const inputs = row.inputs || [];
         const totalInputsCount = inputs.length;
 
         const visibleInputs = isBlind
-            ? inputs.filter((i) => i.user_id === userId && i.hours !== undefined)
-            : inputs.filter((i) => i.hours !== undefined);
+            ? inputs.filter((/** @type {any} */ i) => i.user_id === userId && i.hours !== undefined)
+            : inputs.filter((/** @type {any} */ i) => i.hours !== undefined);
 
         const vCount = visibleInputs.length;
-        const sum = visibleInputs.reduce((acc, input) => acc + parseFloat(input.hours || 0), 0);
+        const sum = visibleInputs.reduce((/** @type {number} */ acc, /** @type {any} */ input) => acc + parseFloat(input.hours || 0), 0);
         const mean = vCount > 0 ? sum / vCount : 0;
         const avgConfidence =
             vCount > 0
-                ? visibleInputs.reduce((acc, input) => acc + (input.confidence || 0), 0) / vCount
+                ? visibleInputs.reduce((/** @type {number} */ acc, /** @type {any} */ input) => acc + (input.confidence || 0), 0) / vCount
                 : 0;
 
         totalMeanHours += mean;
@@ -589,7 +630,9 @@ function useEstimateStats(estimate, userId, isLocalBlind, isAdminOrManager) {
 
 /**
  * Estimate header component.
+ * @param {any} props
  */
+// @ts-ignore
 function EstimateHeader({
     estimate,
     canManageEstimate,
@@ -631,7 +674,7 @@ function EstimateHeader({
                         <div className="mt-2 flex flex-wrap items-center gap-2">
                             <TagIcon className="h-3 w-3 text-muted-foreground" />
                             <div className="flex flex-wrap gap-1.5">
-                                {estimate.tags.map((tag) => (
+                                {estimate.tags.map((/** @type {any} */ tag) => (
                                     <Badge key={tag.id} variant="secondary" className="text-[10px]">
                                         {tag.name}
                                     </Badge>
@@ -645,7 +688,7 @@ function EstimateHeader({
                 {canManageEstimate && (
                     <SettingsModal
                         isOpen={isSettingsOpen}
-                        onOpenChange={(open) => (open ? onOpenSettings() : onCloseSettings())}
+                        onOpenChange={(/** @type {boolean} */ open) => (open ? onOpenSettings() : onCloseSettings())}
                         settingsForm={settingsForm}
                         estimate={estimate}
                         availableTags={availableTags}
@@ -686,6 +729,7 @@ function EstimateHeader({
 
 /**
  * Tasks section component.
+ * @param {any} props
  */
 function TasksSection({
     estimate,
@@ -728,7 +772,7 @@ function TasksSection({
                         <>
                             <AddTaskDialog
                                 isOpen={isTaskModalOpen}
-                                onOpenChange={(open) =>
+                                onOpenChange={(/** @type {boolean} */ open) =>
                                     open ? onOpenTaskModal() : onCloseTaskModal()
                                 }
                                 rowForm={rowForm}
@@ -736,7 +780,7 @@ function TasksSection({
                             />
                             <AddMultipleTasksDialog
                                 isOpen={isMarkdownTaskModalOpen}
-                                onOpenChange={(open) =>
+                                onOpenChange={(/** @type {boolean} */ open) =>
                                     open ? onOpenMarkdownTaskModal() : onCloseMarkdownTaskModal()
                                 }
                                 onSubmit={onSubmitMarkdownTasks}
@@ -763,6 +807,7 @@ function TasksSection({
 
 /**
  * Summary toggle switch.
+ * @param {any} props
  */
 function SummaryToggle({ showSummary, setShowSummary }) {
     return (
@@ -784,6 +829,7 @@ function SummaryToggle({ showSummary, setShowSummary }) {
 
 /**
  * Blind mode toggle switch.
+ * @param {any} props
  */
 function BlindToggle({ isLocalBlind, setIsLocalBlind }) {
     return (
@@ -810,6 +856,7 @@ function BlindToggle({ isLocalBlind, setIsLocalBlind }) {
 
 /**
  * Add task dialog.
+ * @param {any} props
  */
 function AddTaskDialog({ isOpen, onOpenChange, rowForm, onSubmit }) {
     return (
@@ -855,12 +902,16 @@ function AddTaskDialog({ isOpen, onOpenChange, rowForm, onSubmit }) {
 
 /**
  * Add multiple tasks dialog.
+ * @param {any} props
  */
 function AddMultipleTasksDialog({ isOpen, onOpenChange, onSubmit, showAlert }) {
     const [markdownInput, setMarkdownInput] = useState('');
-    const [tasksPreview, setTasksPreview] = useState([]);
+    const [tasksPreview, setTasksPreview] = useState(/** @type {Array<{title: string, description: string, level: number}>} */ ([]));
     const [isFormatModalOpen, setIsFormatModalOpen] = useState(false);
 
+    /**
+     * @param {string} text
+     */
     const parseMarkdownTasks = (text) => {
         const lines = text.split('\n');
         const tasks = [];
@@ -896,6 +947,9 @@ function AddMultipleTasksDialog({ isOpen, onOpenChange, onSubmit, showAlert }) {
         return tasks;
     };
 
+    /**
+     * @param {import('react').ChangeEvent<HTMLTextAreaElement>} e
+     */
     const handleInputChange = (e) => {
         const input = e.target.value;
         setMarkdownInput(input);
@@ -1022,6 +1076,7 @@ function AddMultipleTasksDialog({ isOpen, onOpenChange, onSubmit, showAlert }) {
 
 /**
  * Tasks table component.
+ * @param {any} props
  */
 function TasksTable({
     estimate,
@@ -1053,34 +1108,32 @@ function TasksTable({
 
             {estimate.status === 'draft' && estimate.rows.length > 0 ? (
                 <Reorder.Group axis="y" values={estimate.rows} onReorder={onReorder}>
-                    {estimate.rows.map((row) => (
+                    {estimate.rows.map((/** @type {any} */ row) => (
                         <RowItem
                             key={row.id}
                             row={row}
                             estimateStatus={estimate.status}
                             userId={auth.user?.id}
-                            stats={stats.rowStats.find((s) => s.id === row.id)}
+                            stats={stats.rowStats.find((/** @type {any} */ s) => s.id === row.id)}
                             isBlind={stats.isBlind}
                             canInputOnEstimate={canInputOnEstimate}
                             onConfirmRow={onConfirmRow}
-                            showAlert={showAlert}
                             showConfirm={showConfirm}
                         />
                     ))}
                 </Reorder.Group>
             ) : (
                 <div>
-                    {estimate.rows.map((row) => (
+                    {estimate.rows.map((/** @type {any} */ row) => (
                         <RowItem
                             key={row.id}
                             row={row}
                             estimateStatus={estimate.status}
                             userId={auth.user?.id}
-                            stats={stats.rowStats.find((s) => s.id === row.id)}
+                            stats={stats.rowStats.find((/** @type {any} */ s) => s.id === row.id)}
                             isBlind={stats.isBlind}
                             canInputOnEstimate={canInputOnEstimate}
                             onConfirmRow={onConfirmRow}
-                            showAlert={showAlert}
                             showConfirm={showConfirm}
                         />
                     ))}
@@ -1097,6 +1150,7 @@ function TasksTable({
 
 /**
  * Sidebar section component.
+ * @param {any} props
  */
 function SidebarSection({
     estimate,

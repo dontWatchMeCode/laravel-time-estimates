@@ -4,6 +4,7 @@ import { ChevronDown, ChevronUp, Users, UserPlus, UserMinus } from 'lucide-react
 
 /**
  * Sidebar section for managing team assignments.
+ * @param {any} props
  */
 export function TeamAssignments({
     isOpen,
@@ -38,7 +39,7 @@ export function TeamAssignments({
             <CardContent className={isOpen ? 'space-y-4 pt-4' : 'hidden'}>
                 {assignedUsers && assignedUsers.length > 0 ? (
                     <div className="space-y-2">
-                        {assignedUsers.map((assignedUser) => (
+                        {assignedUsers.map((/** @type {any} */ assignedUser) => (
                             <AssignedUserCard
                                 key={assignedUser.id}
                                 user={assignedUser}
@@ -62,11 +63,12 @@ export function TeamAssignments({
 
 /**
  * Card for a single assigned user.
+ * @param {any} props
  */
 function AssignedUserCard({ user, onUnassign }) {
     const initials = user.name
         .split(' ')
-        .map((n) => n[0])
+        .map((/** @type {string} */ n) => n[0])
         .join('');
 
     return (

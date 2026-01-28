@@ -68,6 +68,7 @@ import { cn } from '@/lib/utils';
 
 /**
  * Single row item in the estimate tasks table.
+ * @param {any} props
  */
 export function RowItem({
     row,
@@ -132,7 +133,7 @@ export function RowItem({
                 hours_to: payload.hours_to,
                 ...updates,
             }));
-            queryClient.invalidateQueries(['estimate', row.estimate_id]);
+            queryClient.invalidateQueries({ queryKey: ['estimate', row.estimate_id] });
         });
     };
 
@@ -148,7 +149,7 @@ export function RowItem({
                         hours_to: '',
                         confidence: 4,
                     });
-                    queryClient.invalidateQueries(['estimate', row.estimate_id]);
+                    queryClient.invalidateQueries({ queryKey: ['estimate', row.estimate_id] });
                 },
             });
         });
@@ -160,7 +161,7 @@ export function RowItem({
             preserveScroll: true,
             onSuccess: () => {
                 setIsEditModalOpen(false);
-                queryClient.invalidateQueries(['estimate', row.estimate_id]);
+                queryClient.invalidateQueries({ queryKey: ['estimate', row.estimate_id] });
             },
         });
     };
@@ -176,7 +177,7 @@ export function RowItem({
 
             destroy(route('rows.destroy', row.id), {
                 preserveScroll: true,
-                onSuccess: () => queryClient.invalidateQueries(['estimate', row.estimate_id]),
+                onSuccess: () => queryClient.invalidateQueries({ queryKey: ['estimate', row.estimate_id] }),
                 onError: () =>
                     queryClient.setQueryData(['estimate', row.estimate_id], previousData),
             });
@@ -694,7 +695,7 @@ function TeamAvatarsCell({ row, isBlind, userId }) {
                             </TooltipTrigger>
                             <TooltipContent>
                                 <p className="text-xs font-bold">{input.user.name}</p>
-                                {(isBlind && input.user_id !== userId) ||
+                                {(isBlind && /** @type {any} */ (input).user_id !== userId) ||
                                 input.hours === undefined ? (
                                     <p className="text-[10px] italic text-muted-foreground">
                                         Hidden (Privacy mode active)
@@ -849,7 +850,7 @@ function ActionsCell({
                         </Tooltip>
                     </TooltipProvider>
                 )}
-                {row.is_suggested && onConfirmRow && (
+                {/** @type {any} */ (row).is_suggested && onConfirmRow && (
                     <TooltipProvider>
                         <Tooltip>
                             <TooltipTrigger asChild>

@@ -8,6 +8,7 @@ import { calculateEstimateTotals } from '@/hooks/useEstimateData';
 
 /**
  * Sidebar section for browsing and selecting similar projects.
+ * @param {any} props
  */
 export function SimilarProjectsList({
     isOpen,
@@ -75,7 +76,7 @@ export function SimilarProjectsList({
                     <div className="border-t border-border pt-3">
                         {similarEstimates && similarEstimates.length > 0 ? (
                             <div className="space-y-3">
-                                {similarEstimates.map((similarEstimate) => (
+                                {similarEstimates.map((/** @type {any} */ similarEstimate) => (
                                     <SimilarEstimateCard
                                         key={similarEstimate.id}
                                         estimate={similarEstimate}
@@ -99,6 +100,7 @@ export function SimilarProjectsList({
 
 /**
  * Search filters for similar projects.
+ * @param {any} props
  */
 function SearchFilters({
     searchQuery,
@@ -135,7 +137,7 @@ function SearchFilters({
                 className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
             >
                 <option value="">All Project Types</option>
-                {projectTypes?.map((pt) => (
+                {projectTypes?.map((/** @type {any} */ pt) => (
                     <option key={pt.id} value={pt.id}>
                         {pt.name}
                     </option>
@@ -153,7 +155,7 @@ function SearchFilters({
                 className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
             >
                 <option value="">Add Tag Filter</option>
-                {availableTags?.map((tag) => (
+                {availableTags?.map((/** @type {any} */ tag) => (
                     <option key={tag.id} value={tag.id} disabled={tagFilters.includes(tag.id)}>
                         {tag.name} ({tag.estimates_count})
                     </option>
@@ -161,8 +163,8 @@ function SearchFilters({
             </select>
             {tagFilters.length > 0 && (
                 <div className="flex flex-wrap gap-1">
-                    {tagFilters.map((tagId) => {
-                        const tag = availableTags?.find((t) => t.id === tagId);
+                    {tagFilters.map((/** @type {number} */ tagId) => {
+                        const tag = availableTags?.find((/** @type {any} */ t) => t.id === tagId);
                         return (
                             <Badge
                                 key={tagId}
@@ -191,6 +193,7 @@ function SearchFilters({
 
 /**
  * Card for a single similar estimate.
+ * @param {any} props
  */
 function SimilarEstimateCard({ estimate, onClick }) {
     return (
@@ -216,7 +219,7 @@ function SimilarEstimateCard({ estimate, onClick }) {
                         <>
                             <span>•</span>
                             <div className="flex gap-1">
-                                {estimate.tags.slice(0, 3).map((tag) => (
+                                {estimate.tags.slice(0, 3).map((/** @type {any} */ tag) => (
                                     <Badge
                                         key={tag.id}
                                         variant="outline"
@@ -241,6 +244,7 @@ function SimilarEstimateCard({ estimate, onClick }) {
 
 /**
  * View for selected estimate details.
+ * @param {any} props
  */
 function SelectedEstimateView({ estimate, isLoading, error, onBack, onImport }) {
     if (isLoading) {
@@ -388,7 +392,7 @@ function SelectedEstimateView({ estimate, isLoading, error, onBack, onImport }) 
                             Tags
                         </div>
                         <div className="flex flex-wrap gap-1">
-                            {estimate.tags.map((tag) => (
+                            {estimate.tags.map((/** @type {any} */ tag) => (
                                 <Badge key={tag.id} variant="secondary" className="text-[10px]">
                                     {tag.name}
                                 </Badge>

@@ -11,6 +11,7 @@ import { calculateRowRawTime } from '@/hooks/useEstimateData';
 
 /**
  * Modal for importing tasks from similar estimates.
+ * @param {any} props
  */
 export function ImportRowsModal({
     sourceEstimate,
@@ -51,7 +52,7 @@ export function ImportRowsModal({
                         </div>
                         <div className="text-xs font-medium text-muted-foreground">Time</div>
                     </div>
-                    {allRows.map((row) => {
+                    {allRows.map((/** @type {any} */ row) => {
                         const rowRawTime = calculateRowRawTime(row);
                         return (
                             <div

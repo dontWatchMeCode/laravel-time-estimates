@@ -5,6 +5,7 @@ import { ChevronDown, ChevronUp, GitBranch } from 'lucide-react';
 
 /**
  * Sidebar section showing estimate version history (parent/children).
+ * @param {any} props
  */
 export function VersionHistory({ isOpen, onToggle, estimate }) {
     const hasVersionHistory = estimate.parent !== null || estimate.children?.length > 0;
@@ -43,6 +44,7 @@ export function VersionHistory({ isOpen, onToggle, estimate }) {
 
 /**
  * Card showing the parent estimate.
+ * @param {any} props
  */
 function ParentEstimateCard({ parent }) {
     return (
@@ -75,6 +77,7 @@ function ParentEstimateCard({ parent }) {
 
 /**
  * List of child estimates.
+ * @param {any} props
  */
 function ChildEstimatesList({ children }) {
     return (
@@ -83,7 +86,7 @@ function ChildEstimatesList({ children }) {
                 Detailed Versions ({children.length})
             </div>
             <div className="space-y-2">
-                {children.map((child) => (
+                {children.map((/** @type {any} */ child) => (
                     <div
                         key={child.id}
                         className="flex items-start gap-3 rounded-lg border border-blue-100 bg-blue-50/50 p-3 dark:border-blue-900/30 dark:bg-blue-950/20"

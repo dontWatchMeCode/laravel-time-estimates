@@ -18,6 +18,7 @@ import ClientAutocomplete from '@/components/ClientAutocomplete';
 
 /**
  * Modal for editing estimate settings.
+ * @param {any} props
  */
 export function SettingsModal({
     isOpen,
@@ -74,7 +75,7 @@ export function SettingsModal({
                                     className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                                 >
                                     <option value="">No project type</option>
-                                    {projectTypes.map((pt) => (
+                                    {projectTypes.map((/** @type {any} */ pt) => (
                                         <option key={pt.id} value={pt.id}>
                                             {pt.name}
                                         </option>
@@ -132,8 +133,8 @@ export function SettingsModal({
                             selectedTags={settingsForm.data.tags}
                             availableTags={availableTags}
                             newTagName={settingsForm.data.new_tag_name}
-                            onNewTagNameChange={(val) => settingsForm.setData('new_tag_name', val)}
-                            onTagsChange={(tags) => settingsForm.setData('tags', tags)}
+                            onNewTagNameChange={(/** @type {string} */ val) => settingsForm.setData('new_tag_name', val)}
+                            onTagsChange={(/** @type {any} */ tags) => settingsForm.setData('tags', tags)}
                             onAddNewTag={onAddNewTag}
                         />
                     </div>
@@ -150,6 +151,7 @@ export function SettingsModal({
 
 /**
  * Tag selector component for settings modal.
+ * @param {any} props
  */
 function TagSelector({
     selectedTags,
@@ -159,10 +161,16 @@ function TagSelector({
     onTagsChange,
     onAddNewTag,
 }) {
+    /**
+     * @param {number} tagId
+     */
     const removeTag = (tagId) => {
-        onTagsChange((selectedTags || []).filter((id) => id !== tagId));
+        onTagsChange((selectedTags || []).filter((/** @type {number} */ id) => id !== tagId));
     };
 
+    /**
+     * @param {number} tagId
+     */
     const addTag = (tagId) => {
         if (!selectedTags?.includes(tagId)) {
             onTagsChange([...(selectedTags || []), tagId]);
@@ -170,6 +178,9 @@ function TagSelector({
         onNewTagNameChange('');
     };
 
+    /**
+     * @param {import('react').KeyboardEvent} e
+     */
     const handleKeyPress = (e) => {
         if (e.key === 'Enter' && newTagName?.trim()) {
             e.preventDefault();
@@ -182,8 +193,8 @@ function TagSelector({
             <Label>Tags</Label>
             <div className="space-y-2">
                 <div className="flex min-h-[38px] flex-wrap gap-2 rounded-md border bg-background p-2">
-                    {selectedTags?.map((tagId) => {
-                        const tag = availableTags?.find((t) => t.id === tagId);
+                    {selectedTags?.map((/** @type {number} */ tagId) => {
+                        const tag = availableTags?.find((/** @type {any} */ t) => t.id === tagId);
                         if (!tag) return null;
                         return (
                             <Badge
@@ -223,7 +234,7 @@ function TagSelector({
                             </button>
                         )}
                         {!newTagName &&
-                            availableTags?.map((tag) => (
+                            availableTags?.map((/** @type {any} */ tag) => (
                                 <button
                                     type="button"
                                     key={tag.id}
