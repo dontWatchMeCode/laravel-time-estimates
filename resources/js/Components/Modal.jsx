@@ -1,5 +1,19 @@
 import { Dialog, DialogPanel, Transition, TransitionChild } from '@headlessui/react';
 
+/** @import {ComponentPropsWithoutRef, ReactNode} from 'react' */
+
+/**
+ * @typedef {Object} ModalProps
+ * @property {ReactNode} children
+ * @property {boolean} [show]
+ * @property {'sm' | 'md' | 'lg' | 'xl' | '2xl'} [maxWidth]
+ * @property {boolean} [closeable]
+ * @property {() => void} [onClose]
+ */
+
+/**
+ * @param {ModalProps} props
+ */
 export default function Modal({
     children,
     show = false,

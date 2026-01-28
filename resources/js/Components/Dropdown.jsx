@@ -2,12 +2,24 @@ import { Transition } from '@headlessui/react';
 import { Link } from '@inertiajs/react';
 import { createContext, useContext, useState } from 'react';
 
+/** @import {ComponentPropsWithoutRef, ReactNode, Dispatch, SetStateAction} from 'react' */
+
 const DropDownContext = createContext({
     open: false,
-    setOpen: () => {},
+    setOpen: /** @type {Dispatch<SetStateAction<boolean>>} */ (() => {}),
     toggleOpen: () => {},
 });
 
+/**
+ * @typedef {Object} DropdownContextType
+ * @property {boolean} open
+ * @property {Dispatch<SetStateAction<boolean>>} setOpen
+ * @property {() => void} toggleOpen
+ */
+
+/**
+ * @param {{ children?: ReactNode }} props
+ */
 const Dropdown = ({ children }) => {
     const [open, setOpen] = useState(false);
 
@@ -22,6 +34,9 @@ const Dropdown = ({ children }) => {
     );
 };
 
+/**
+ * @param {{ children?: ReactNode }} props
+ */
 const Trigger = ({ children }) => {
     const { open, setOpen, toggleOpen } = useContext(DropDownContext);
 
@@ -34,6 +49,17 @@ const Trigger = ({ children }) => {
     );
 };
 
+/**
+ * @typedef {Object} ContentProps
+ * @property {'left' | 'right'} [align]
+ * @property {string} [width]
+ * @property {string} [contentClasses]
+ * @property {ReactNode} children
+ */
+
+/**
+ * @param {ContentProps} props
+ */
 const Content = ({
     align = 'right',
     width = '48',
@@ -82,6 +108,9 @@ const Content = ({
     );
 };
 
+/**
+ * @param {{ className?: string, children?: ReactNode, href?: string }} props
+ */
 const DropdownLink = ({ className = '', children, ...props }) => {
     return (
         <Link

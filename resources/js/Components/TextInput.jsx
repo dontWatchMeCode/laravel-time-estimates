@@ -1,30 +1,48 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 
-export default forwardRef(function TextInput(
-    { type = 'text', className = '', isFocused = false, ...props },
-    ref
-) {
-    const localRef = useRef(null);
+/** @import {ComponentPropsWithoutRef, RefObject} from 'react' */
 
-    useImperativeHandle(ref, () => ({
-        focus: () => localRef.current?.focus(),
-    }));
+/**
+ * @typedef {Object} TextInputHandle
+ * @property {() => void} focus
+ */
 
-    useEffect(() => {
-        if (isFocused) {
-            localRef.current?.focus();
-        }
-    }, [isFocused]);
+/**
+ * @typedef {ComponentPropsWithoutRef<'input'> & { isFocused?: boolean }} InputProps
+ */
 
-    return (
-        <input
-            {...props}
-            type={type}
-            className={
-                'rounded-md border-border bg-background text-foreground shadow-sm focus:border-primary focus:ring-primary ' +
-                className
+const TextInput = forwardRef(
+    /** @type {import('react').ForwardRefRenderFunction<TextInputHandle, InputProps>} */
+    function TextInput(
+        /** @type {InputProps} */
+        { type = 'text', className = '', isFocused = false, ...props },
+        ref
+    ) {
+        /** @type {RefObject<HTMLInputElement | null>} */
+        const localRef = useRef(null);
+
+        useImperativeHandle(ref, () => ({
+            focus: () => localRef.current?.focus(),
+        }));
+
+        useEffect(() => {
+            if (isFocused) {
+                localRef.current?.focus();
             }
-            ref={localRef}
-        />
-    );
-});
+        }, [isFocused]);
+
+        return (
+            <input
+                {...props}
+                ref={localRef}
+                type={type}
+                className={
+                    'rounded-md border-border bg-background text-foreground shadow-sm focus:border-primary focus:ring-primary ' +
+                    className
+                }
+            />
+        );
+    }
+);
+
+export default TextInput;

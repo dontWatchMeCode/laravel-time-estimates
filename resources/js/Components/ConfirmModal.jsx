@@ -8,6 +8,21 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 
+/**
+ * @typedef {Object} ConfirmModalProps
+ * @property {boolean} [show]
+ * @property {() => void} [onClose]
+ * @property {string} [title]
+ * @property {string} [message]
+ * @property {string} [confirmButtonText]
+ * @property {string} [cancelButtonText]
+ * @property {boolean} [isDestructive]
+ * @property {() => void} [onConfirm]
+ */
+
+/**
+ * @param {ConfirmModalProps} props
+ */
 export default function ConfirmModal({
     show = false,
     onClose = () => {},

@@ -1,9 +1,22 @@
 import { Link } from '@inertiajs/react';
 
-export default function ResponsiveNavLink({ active = false, className = '', children, ...props }) {
+/** @import {ComponentPropsWithoutRef, ReactNode} from 'react' */
+
+/**
+ * @typedef {Object} ResponsiveNavLinkProps
+ * @property {boolean} [active]
+ * @property {string} [className]
+ * @property {ReactNode} children
+ * @property {string} href
+ */
+
+/**
+ * @param {ResponsiveNavLinkProps} props
+ */
+export default function ResponsiveNavLink({ active = false, className = '', children, href }) {
     return (
         <Link
-            {...props}
+            href={href}
             className={`flex w-full items-start border-l-4 py-2 pe-4 ps-3 ${
                 active
                     ? 'border-primary bg-primary/10 text-primary focus:border-primary focus:bg-primary/20 focus:text-primary'

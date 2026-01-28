@@ -1,21 +1,42 @@
 import { useState, useCallback } from 'react';
 
+/** @import {Dispatch, SetStateAction} from 'react' */
+
+/**
+ * @typedef {Object} AlertModalState
+ * @property {boolean} show
+ * @property {string} title
+ * @property {string} message
+ */
+
+/**
+ * @typedef {Object} ConfirmModalState
+ * @property {boolean} show
+ * @property {string} title
+ * @property {string} message
+ * @property {any} onConfirm
+ */
+
 /**
  * Custom hook to manage confirm/alert modal states.
- * Centralizes the pattern for showing confirmation and alert dialogs.
+ * Centralizes pattern for showing confirmation and alert dialogs.
  *
  * @returns {Object} - Alert and confirm modal states and helper functions
  */
 export function useConfirmModal() {
-    const [alertModal, setAlertModal] = useState({ show: false, title: '', message: '' });
-    const [confirmModal, setConfirmModal] = useState({
-        show: false,
-        title: '',
-        message: '',
-        onConfirm: null,
-    });
+    const [alertModal, setAlertModal] = useState(
+        /** @type {AlertModalState} */ ({ show: false, title: '', message: '' })
+    );
+    const [confirmModal, setConfirmModal] = useState(
+        /** @type {ConfirmModalState} */ {
+            show: false,
+            title: '',
+            message: '',
+            onConfirm: null,
+        }
+    );
 
-    const showAlert = useCallback((title, message) => {
+    const showAlert = useCallback((/** @type {string} */ title, /** @type {string} */ message) => {
         setAlertModal({ show: true, title, message });
     }, []);
 
@@ -23,9 +44,16 @@ export function useConfirmModal() {
         setAlertModal((prev) => ({ ...prev, show: false }));
     }, []);
 
-    const showConfirm = useCallback((title, message, onConfirm) => {
-        setConfirmModal({ show: true, title, message, onConfirm });
-    }, []);
+    const showConfirm = useCallback(
+        (
+            /** @type {string} */ title,
+            /** @type {string} */ message,
+            /** @type {any} */ onConfirm
+        ) => {
+            setConfirmModal({ show: true, title, message, onConfirm });
+        },
+        []
+    );
 
     const closeConfirm = useCallback(() => {
         setConfirmModal((prev) => ({ ...prev, show: false }));

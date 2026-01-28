@@ -8,6 +8,18 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 
+/**
+ * @typedef {Object} AlertModalProps
+ * @property {boolean} [show]
+ * @property {() => void} [onClose]
+ * @property {string} [title]
+ * @property {string} [message]
+ * @property {string} [confirmButtonText]
+ */
+
+/**
+ * @param {AlertModalProps} props
+ */
 export default function AlertModal({
     show = false,
     onClose = () => {},

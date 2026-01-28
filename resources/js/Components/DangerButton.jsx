@@ -1,3 +1,12 @@
+/** @import {ComponentPropsWithoutRef} from 'react' */
+
+/**
+ * @typedef {ComponentPropsWithoutRef<'button'>} ButtonProps
+ */
+
+/**
+ * @param {ButtonProps & { className?: string, disabled?: boolean, children?: import('react').ReactNode }} props
+ */
 export default function DangerButton({ className = '', disabled, children, ...props }) {
     return (
         <button

@@ -1,11 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
 
+/** @import {Dispatch, SetStateAction} from 'react' */
+
 /**
- * A hook for persisting state to localStorage.
- *
- * @param {string} key - The localStorage key
- * @param {*} defaultValue - The default value if no value exists in localStorage
- * @returns {[*, function]} - The current value and a setter function
+ * @template T
+ * @param {string} key
+ * @param {T} defaultValue
+ * @returns {[T, Dispatch<SetStateAction<T>>, () => void]}
  */
 export function useLocalStorage(key, defaultValue) {
     const [value, setValue] = useState(() => {

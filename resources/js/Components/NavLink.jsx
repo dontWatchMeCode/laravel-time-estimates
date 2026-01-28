@@ -1,9 +1,24 @@
 import { Link } from '@inertiajs/react';
 
-export default function NavLink({ active = false, className = '', children, ...props }) {
+/** @import {ComponentPropsWithoutRef, ReactNode} from 'react' */
+
+/**
+ * @typedef {Object} NavLinkProps
+ * @property {boolean} [active]
+ * @property {string} [className]
+ * @property {ReactNode} children
+ * @property {string} href
+ * @property {any} [method]
+ */
+
+/**
+ * @param {NavLinkProps} props
+ */
+export default function NavLink({ active = false, className = '', children, href, method }) {
     return (
         <Link
-            {...props}
+            href={href}
+            method={method}
             className={
                 'inline-flex items-center border-b-2 px-1 pt-1 text-sm font-medium leading-5 transition duration-150 ease-in-out focus:outline-none ' +
                 (active

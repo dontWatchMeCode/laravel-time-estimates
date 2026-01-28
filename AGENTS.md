@@ -19,7 +19,7 @@ This application is a Laravel application and its main Laravel ecosystems packag
 - laravel/breeze (BREEZE) - v2
 - inertiajs/inertia-laravel (INERTIA_LARAVEL) - v2
 - @inertiajs/react (INERTIA_REACT) - v2
-- react (REACT) - v18
+- react (REACT) - v19
 - tailwindcss (TAILWINDCSS) - v3
 - tightenco/ziggy (ZIGGY) - v2
 - prettier (PRETTIER) - v3
@@ -106,7 +106,7 @@ This application is a Laravel application and its main Laravel ecosystems packag
 ### Constructors
 
 - Use PHP 8 constructor property promotion in `__construct()`.
-    - <code-snippet>public function __construct(public GitHub $github) { }</code-snippet>
+    - <code-snippet>public function \_\_construct(public GitHub $github) { }</code-snippet>
 - Do not allow empty `__construct()` methods with zero parameters unless the constructor is private.
 
 ### Type Declarations
@@ -237,4 +237,11 @@ protected function isAccessible(User $user, ?string $path = null): bool
 - To run all tests: `ddev artisan test --compact`.
 - To run all tests in a file: `ddev artisan test --compact tests/Feature/ExampleTest.php`.
 - To filter on a particular test name: `ddev artisan test --compact --filter=testName` (recommended after making a change to a related file).
+
+=== react/frontend rules ===
+
+## Frontend Development Guidelines
+
+- For all frontend, React, and UI component work, you must follow the standards documented in `guides/react.md`.
+- For all JSDoc type annotations and type checking in React components, you must follow the standards documented in `guides/jsdoc-types.md`.
   </laravel-boost-guidelines>

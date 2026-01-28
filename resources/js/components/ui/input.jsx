@@ -2,8 +2,14 @@ import * as React from 'react';
 
 import { cn } from '@/lib/utils';
 
-const Input = React.forwardRef(({ className, type, ...props }, ref) => {
-    return (
+/** @import {ComponentPropsWithoutRef} from 'react' */
+
+const Input = React.forwardRef(
+    (
+        /** @type {ComponentPropsWithoutRef<'input'> & { className?: string, type?: string }} */
+        { className, type, ...props },
+        ref
+    ) => (
         <input
             type={type}
             className={cn(
@@ -13,8 +19,8 @@ const Input = React.forwardRef(({ className, type, ...props }, ref) => {
             ref={ref}
             {...props}
         />
-    );
-});
+    )
+);
 Input.displayName = 'Input';
 
 export { Input };
