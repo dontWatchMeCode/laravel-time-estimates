@@ -16,8 +16,7 @@ return [
     */
 
     'redirect_domains' => [
-        '*',
-        // 'https://example.com',
+        'laravel-time-estimates.ddev.site',
     ],
 
 ];

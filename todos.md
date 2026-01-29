@@ -2,72 +2,63 @@
 
 ## Completed
 
-- [x] **Add JSDoc type annotations to Profile pages**
-    - ✅ Fixed: UpdateProfileInformationForm.jsx (props type definition)
-    - ✅ Fixed: UpdatePasswordForm.jsx (props type definition)
-    - ✅ Fixed: DeleteUserForm.jsx (props type definition)
-    - ✅ Fixed: Edit.jsx (props type definition)
+## Security
 
-- [x] **Add JSDoc type annotations to Auth pages**
-    - ✅ Fixed: ConfirmPassword.jsx (FormEvent type for submit handler)
-    - ✅ Fixed: ForgotPassword.jsx (props type definition, FormEvent type)
-    - ✅ Fixed: Login.jsx (props type definition, FormEvent type)
-    - ✅ Fixed: Register.jsx (FormEvent type for submit handler)
-    - ✅ Fixed: ResetPassword.jsx (props type definition, FormEvent type)
+### Medium Severity
 
-- [x] **Add JSDoc type annotations to UI components**
-    - ✅ Fixed: popover.jsx (Content props type definition)
-    - ✅ Fixed: switch.jsx (ComponentPropsWithoutRef type definition)
-    - ✅ Fixed: toggle.jsx (ComponentPropsWithoutRef type definition)
-    - ✅ Fixed: toggle-group.jsx (Item and Root props type definitions)
-    - ✅ Fixed: tooltip.jsx (Content props type definition)
-    - ✅ Fixed: ClientAutocomplete.jsx (props type definition, inputRef type, event handlers)
+- [x] **Resend Webhook Missing Signature Verification**
+  - **Affected file(s):** `.env.example` (line N/A - missing variable)
+  - **Vulnerability:** The Resend email webhook endpoint (`POST /resend/webhook`) is publicly accessible without authentication. The signature verification middleware (`VerifyWebhookSignature`) is only applied when `RESEND_WEBHOOK_SECRET` is configured, but this variable is not included in `.env.example`.
+  - **Why it's a problem:** Attackers can send forged webhook payloads to trigger Resend events (EmailBounced, EmailSent, EmailClicked, etc.). While no event listeners currently exist, future code relying on these events could be manipulated. This could also lead to log pollution or trigger rate-limited actions.
+  - **Severity:** Medium
+  - **How to fix:**
+        1. Open `.env.example`
+        2. Add the following line after `RESEND_API_KEY=`:
 
-- [x] **Add JSDoc type annotations to hooks**
-    - ✅ Fixed: useEstimateData.js (typed function parameters)
-    - ✅ Fixed: useModalStates.js (dynamic modal access with @ts-expect-error)
-    - ✅ Fixed: useSimilarEstimates.js (typed function parameters)
+            ```
+            RESEND_WEBHOOK_SECRET=
+            ```
 
-- [x] **Fix global.d.ts type structure**
-    - ✅ Moved isImpersonating from page props level into auth object
+        3. Add a comment above it explaining its importance:
 
-- [x] **Add JSDoc type annotations to Components**
-    - ✅ Fixed: TextInput.jsx (React 19 forwardRef pattern)
-    - ✅ Fixed: InputLabel.jsx (ComponentPropsWithoutRef pattern)
-    - ✅ Fixed: DangerButton.jsx
-    - ✅ Fixed: PrimaryButton.jsx
-    - ✅ Fixed: SecondaryButton.jsx
-    - ✅ Fixed: ApplicationLogo.jsx
-    - ✅ Fixed: InputError.jsx
-    - ✅ Fixed: Modal.jsx
-    - ✅ Fixed: Dropdown.jsx (with proper React imports)
-    - ✅ Fixed: NavLink.jsx (ComponentPropsWithoutRef pattern)
-    - ✅ Fixed: ResponsiveNavLink.jsx (ComponentPropsWithoutRef pattern)
+            ```
+            # Required for production: Resend webhook signature verification
+            # Get this from your Resend dashboard under Webhooks
+            RESEND_WEBHOOK_SECRET=
+            ```
 
-- [x] **Add JSDoc type annotations to UI components**
-    - ✅ Fixed: dialog.jsx (Dialog components with ReactNode support)
-    - ✅ Fixed: dialog.jsx (DialogContent, DialogHeader, DialogFooter, DialogTitle, DialogDescription)
-    - ✅ Fixed: button.jsx (with forwardRef render function type)
-    - ✅ Fixed: input.jsx (with forwardRef render function type)
-    - ✅ Fixed: checkbox.jsx (with forwardRef render function type)
-    - ✅ Fixed: label.jsx (with forwardRef render function type)
+        4. Ensure production deployments have this value set from the Resend dashboard
 
-- [x] **Add JSDoc type annotations to Modal components**
-    - ✅ Fixed: AlertModal.jsx (with proper Dialog component types)
-    - ✅ Fixed: ConfirmModal.jsx (with proper Dialog component types)
+- [x] **MCP Configuration Allows Wildcard OAuth Redirect Domains**
+  - **Affected file(s):** `config/mcp.php` (lines 18-21)
+  - **Vulnerability:** The `redirect_domains` configuration is set to `['*']`, allowing OAuth clients to redirect to any domain.
+  - **Why it's a problem:** If OAuth authentication flows are implemented using this configuration, attackers could craft malicious OAuth redirect URLs pointing to their domain, potentially stealing authorization codes or tokens.
+  - **Severity:** Medium
+  - **How to fix:**
+        1. Open `config/mcp.php`
+        2. Replace the wildcard configuration:
 
-- [x] **Add JSDoc type annotations to hooks**
-    - ✅ Fixed: useLocalStorage.js (with generic template types)
-    - ✅ Fixed: useConfirmModal.js (with proper return type definition)
+            ```php
+            'redirect_domains' => [
+                '*',
+                // 'https://example.com',
+            ],
+            ```
 
-- [x] **Add JSDoc type annotations to Admin pages**
-    - ✅ Fixed: MailTest/Index.jsx (component props JSDoc, FormEvent for submit handler)
-    - ✅ Fixed: ProjectTypes/Index.jsx (component props JSDoc, callback types, editingType state)
-    - ✅ Partial: Users/Index.jsx (User typedef and null checks added, subcomponents still need JSDoc)
+        3. With specific allowed domains (or empty array if not using OAuth):
 
-- [x] **Add JSDoc type annotations to Auth pages**
-    - ✅ Fixed: resources/js/Pages/Welcome.jsx (component props JSDoc, null checks for auth.user)
+            ```php
+            'redirect_domains' => [
+                'laravel-time-estimates.ddev.site'
+            ],
+            ```
 
-- [x] **Add JSDoc type annotations to Layouts**
-    - ✅ Fixed: resources/js/Layouts/GuestLayout.jsx (component props JSDoc)
-    - ✅ Fixed: resources/js/Layouts/AuthenticatedLayout.jsx (component props JSDoc, null checks for auth.user properties)
+### Low Severity (Development Only)
+
+- [x] **Laravel Boost Debug Endpoint Exposed**
+  - **Affected file(s):** Laravel Boost package (vendor)
+  - **Vulnerability:** The `POST /_boost/browser-logs` endpoint has no middleware protection.
+  - **Why it's a problem:** In development this is expected behavior. However, if the Laravel Boost MCP server is accidentally started in production, attackers could inject fake log entries.
+  - **Severity:** Low (development-only tool)
+  - **How to fix:**
+        1. Add environment checks to the Boost service provider to prevent registration in production
