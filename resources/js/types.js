@@ -17,7 +17,6 @@
  * @typedef {import('react').MouseEvent<HTMLButtonElement>} ButtonMouseEvent
  * @typedef {import('react').ChangeEvent<HTMLInputElement>} InputChangeEvent
  * @typedef {import('react').FormEvent<HTMLFormElement>} FormEvent
- * @typedef {import('react').Dispatch<import('react').SetStateAction<any>>} SetStateAction
  * @typedef {import('react').RefObject<HTMLInputElement | null>} InputRefObject
 
 /**
@@ -38,19 +37,68 @@
  */
 
 /**
+ * @typedef {'draft' | 'finalized'} EstimateStatus
+ * @typedef {'rough' | 'detailed'} EstimateType
+ * @typedef {'hour' | 'day'} TimeUnit
+ * @typedef {'assigned' | 'reviewer' | 'observer'} AssignedUserRole
+ */
+
+/**
+ * @typedef {Object} EstimateInput
+ * @property {number} id
+ * @property {number} estimate_row_id
+ * @property {number} user_id
+ * @property {number} [hours]
+ * @property {number} [hours_from]
+ * @property {number} [hours_to]
+ * @property {boolean} is_range
+ * @property {TimeUnit} unit
+ * @property {number} confidence
+ * @property {string} created_at
+ * @property {string} updated_at
+ * @property {{ id: number; name: string; }} [user]
+ */
+
+/**
+ * @typedef {Object} EstimateRow
+ * @property {number} id
+ * @property {number} estimate_id
+ * @property {string} title
+ * @property {string} [description]
+ * @property {number} order
+ * @property {boolean} is_suggested
+ * @property {EstimateInput[]} [inputs]
+ */
+
+/**
+ * @typedef {Object} AssignedUser
+ * @property {number} id
+ * @property {string} name
+ * @property {string} email
+ * @property {{ role: AssignedUserRole; assigned_at: string; assigned_by: number; }} pivot
+ */
+
+/**
  * @typedef {Object} Estimate
  * @property {number} id
  * @property {string} title
  * @property {string} client_name
- * @property {string} status
- * @property {string|null} hourly_rate
- * @property {number|null} buffer_factor
+ * @property {EstimateStatus} status
+ * @property {EstimateType} estimate_type
  * @property {boolean} is_blind
- * @property {Array<any>} tags
- * @property {number|null} project_type_id
- * @property {string} estimate_type
- * @property {Array<any>} rows
- * @property {Array<any>} assignedUsers
+ * @property {string} [hourly_rate]
+ * @property {number} [buffer_factor]
+ * @property {number} [total_hours]
+ * @property {Tag[]} [tags]
+ * @property {number} [project_type_id]
+ * @property {ProjectType} [project_type]
+ * @property {EstimateRow[]} [rows]
+ * @property {AssignedUser[]} [assignedUsers]
+ * @property {{ id: number; name: string; email: string; }} [user]
+ * @property {{ id: number; title: string; }} [parent]
+ * @property {Array<{ id: number; title: string; }>} [children]
+ * @property {string} created_at
+ * @property {string} updated_at
  */
 
 /**
@@ -75,12 +123,27 @@
  */
 
 /**
- * @typedef {Object} FormProps
- * @property {Record<string, any>} data
- * @property {(key: string, value: any) => void} setData
+ * Generic form data type for Inertia useForm hook
+ * @template T
+ * @typedef {Object} InertiaForm
+ * @property {T} data
+ * @property {<K extends keyof T>(key: K, value: T[K]) => void} setData
  * @property {Record<string, string>} errors
  * @property {boolean} processing
- * @property {(e: FormEvent) => void} onSubmit
+ * @property {() => void} reset
+ * @property {(url: string, options?: object) => void} post
+ * @property {(url: string, options?: object) => void} put
+ * @property {(url: string, options?: object) => void} patch
+ * @property {(url: string, options?: object) => void} delete
+ */
+
+/**
+ * @typedef {Object} FormProps
+ * @property {Record<string, unknown>} data
+ * @property {(key: string, value: unknown) => void} setData
+ * @property {Record<string, string>} errors
+ * @property {boolean} processing
+ * @property {(e: import('react').FormEvent<HTMLFormElement>) => void} onSubmit
  * @property {(key: string) => void} [reset]
  */
 

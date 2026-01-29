@@ -52,11 +52,17 @@ import ConfirmModal from '@/Components/ConfirmModal';
  */
 
 /**
+ * @typedef {import('@/types').Estimate} Estimate
+ * @typedef {import('@/types').ProjectType} ProjectType
+ * @typedef {import('@/types').Tag} Tag
+ */
+
+/**
  * @typedef {Object} IndexPageProps
  * @property {{ user: { isManager: boolean } }} auth
- * @property {any[]} estimates
- * @property {any[]} projectTypes
- * @property {any[]} tags
+ * @property {Estimate[]} estimates
+ * @property {ProjectType[]} projectTypes
+ * @property {Tag[]} tags
  * @property {boolean} isAdmin
  * @property {{ search?: string; project_type?: string; tag?: string; archived?: string; project_type_id?: string; tag_id?: string; assigned_to_me?: string }} filters
  */
@@ -78,7 +84,7 @@ export default function Index({ auth, estimates, projectTypes, tags, isAdmin, fi
      * @property {string} project_type_id
      */
     const { data, setData, post, processing, errors, reset } =
-        /** @type {{ data: FormData, setData: (key: string, value: string) => void, post: any, processing: boolean, errors: { [key: string]: string }, reset: () => void }} */ (
+        /** @type {{ data: FormData, setData: (key: string, value: string) => void, post: (url: string, options?: object) => void, processing: boolean, errors: Record<string, string>, reset: () => void }} */ (
             useForm({
                 title: '',
                 client_name: '',
@@ -164,14 +170,14 @@ export default function Index({ auth, estimates, projectTypes, tags, isAdmin, fi
  * @typedef {Object} EstimatesHeaderProps
  * @property {boolean} isAdminOrManager
  * @property {boolean} isCreateModalOpen
- * @property {function(boolean): void} setIsCreateModalOpen
+ * @property {(open: boolean) => void} setIsCreateModalOpen
  * @property {FormData} data
- * @property {function} setData
- * @property {{ [key: string]: string }} errors
+ * @property {(key: string, value: string) => void} setData
+ * @property {Record<string, string>} errors
  * @property {boolean} processing
  * @property {(e: import('react').FormEvent<HTMLFormElement>) => void} onSubmit
- * @property {any[]} projectTypes
- * @property {any[]} tags
+ * @property {ProjectType[]} projectTypes
+ * @property {Tag[]} tags
  * @property {{ search?: string; project_type?: string; tag?: string; archived?: string; project_type_id?: string; tag_id?: string; assigned_to_me?: string }} filters
  */
 
@@ -229,13 +235,13 @@ function EstimatesHeader({
 /**
  * @typedef {Object} CreateEstimateDialogProps
  * @property {boolean} isOpen
- * @property {function(boolean): void} setIsOpen
+ * @property {(open: boolean) => void} setIsOpen
  * @property {FormData} data
- * @property {function} setData
- * @property {{ [key: string]: string }} errors
+ * @property {(key: string, value: string) => void} setData
+ * @property {Record<string, string>} errors
  * @property {boolean} processing
  * @property {(e: import('react').FormEvent<HTMLFormElement>) => void} onSubmit
- * @property {any[]} projectTypes
+ * @property {ProjectType[]} projectTypes
  */
 
 /**
@@ -337,8 +343,8 @@ function CreateEstimateDialog({
 
 /**
  * @typedef {Object} FiltersSectionProps
- * @property {any[]} tags
- * @property {any[]} projectTypes
+ * @property {Tag[]} tags
+ * @property {ProjectType[]} projectTypes
  * @property {{ search?: string; project_type?: string; tag?: string; archived?: string; project_type_id?: string; tag_id?: string; assigned_to_me?: string }} filters
  */
 
@@ -434,7 +440,7 @@ function FiltersSection({ tags, projectTypes, filters }) {
  * @property {(val: string) => void} onChange
  * @property {() => void} onClear
  * @property {string} placeholder
- * @property {any[]} options
+ * @property {Array<{ id: number; name: string; }>} options
  */
 
 /**
@@ -472,8 +478,8 @@ function FilterRow({ icon, label, value, onChange, onClear, placeholder, options
 
 /**
  * @typedef {Object} EstimatesTableProps
- * @property {any[]} estimates
- * @property {(estimate: any) => void} onDelete
+ * @property {Estimate[]} estimates
+ * @property {(estimate: Estimate) => void} onDelete
  */
 
 /**
@@ -533,7 +539,7 @@ function EstimatesTable({ estimates, onDelete }) {
 /**
  * @typedef {Object} EstimateRowProps
  * @property {any} estimate
- * @property {(estimate: any) => void} onDelete
+ * @property {(estimate: Estimate) => void} onDelete
  */
 
 /**

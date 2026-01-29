@@ -132,8 +132,8 @@ export default function Index({ auth, users }) {
     // Handlers
     /**
      * @param {string} newRole
-     * @param {any} form
-     * @param {(key: string, value: any) => void} setData
+     * @param {object} form
+     * @param {(key: string, value: unknown) => void} setData
      */
     const handleRoleChange = (newRole, form, setData) => {
         setData('role', newRole);
@@ -315,12 +315,12 @@ export default function Index({ auth, users }) {
  * @property {(open: boolean) => void} setIsCreateModalOpen
  * @property {any} createForm
  * @property {(e: import('react').FormEvent<HTMLFormElement>) => void} onSubmitCreate
- * @property {(newRole: string, form: any, setData: (key: string, value: any) => void) => void} onRoleChange
+ * @property {(newRole: string, form: object, setData: (key: string, value: unknown) => void) => void} onRoleChange
  * @property {{ show: boolean; user: User | null; }} editModal
  * @property {() => void} closeEditModal
  * @property {any} editForm
  * @property {(e: import('react').FormEvent<HTMLFormElement>) => void} onSubmitEdit
- * @property {(newRole: string, form: any, setData: (key: string, value: any) => void) => void} onEditRoleChange
+ * @property {(newRole: string, form: object, setData: (key: string, value: unknown) => void) => void} onEditRoleChange
  * @property {string} currentUserEmail
  * @property {string} currentUserRole
  */
@@ -374,7 +374,7 @@ function UsersHeader({
  * @property {(open: boolean) => void} setIsOpen
  * @property {any} form
  * @property {(e: import('react').FormEvent<HTMLFormElement>) => void} onSubmit
- * @property {(newRole: string, form: any, setData: (key: string, value: any) => void) => void} onRoleChange
+ * @property {(newRole: string, form: object, setData: (key: string, value: unknown) => void) => void} onRoleChange
  * @property {string} currentUserRole
  */
 
@@ -463,7 +463,7 @@ function CreateUserDialog({ isOpen, setIsOpen, form, onSubmit, onRoleChange, cur
  * @property {User | null} user
  * @property {any} form
  * @property {(e: import('react').FormEvent<HTMLFormElement>) => void} onSubmit
- * @property {(newRole: string, form: any, setData: (key: string, value: any) => void) => void} onRoleChange
+ * @property {(newRole: string, form: object, setData: (key: string, value: unknown) => void) => void} onRoleChange
  * @property {string} currentUserEmail
  * @property {string} currentUserRole
  */

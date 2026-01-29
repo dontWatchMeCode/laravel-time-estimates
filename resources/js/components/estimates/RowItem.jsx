@@ -59,7 +59,7 @@ import { cn } from '@/lib/utils';
  * @property {boolean} canInputOnEstimate
  * @property {(rowId: number) => void} onConfirmRow
  * @property {{
- *   showConfirm: (title: string, message: string, onConfirm: any) => void;
+ *   showConfirm: (title: string, message: string, onConfirm: () => void) => void;
  *   showAlert: (title: string, message: string) => void;
  *   closeConfirm: () => void;
  *   closeAlert: () => void;
@@ -318,7 +318,7 @@ function TaskCell({ row, estimateStatus, onEditClick }) {
  *   is_range: boolean;
  *   confidence: number;
  * }} data
- * @property {(key: string, value: any) => void} setData
+ * @property {(key: string, value: unknown) => void} setData
  * @property {{
  *   hours?: string;
  *   hours_from?: string;
@@ -450,7 +450,7 @@ function InputCell({
  *   is_range: boolean;
  *   confidence: number;
  * }} data
- * @property {(key: string, value: any) => void} setData
+ * @property {(key: string, value: unknown) => void} setData
  * @property {(updates?: object) => void} onSubmitInput
  */
 
@@ -744,7 +744,7 @@ function TeamAvatarsCell({ row, isBlind, userId }) {
  *   title: string;
  *   description: string;
  * }} data
- * @property {(key: string, value: any) => void} setData
+ * @property {(key: string, value: unknown) => void} setData
  * @property {boolean} processing
  * @property {{
  *   hours?: string;
