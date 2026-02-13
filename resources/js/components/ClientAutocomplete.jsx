@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
 import axios from 'axios';
 
 /**
@@ -77,17 +77,22 @@ export default function ClientAutocomplete({ value, onChange, placeholder = 'e.g
     return (
         <div className="grid gap-2">
             <Label>Client Name</Label>
-            <Popover open={open && suggestions.length > 0} onOpenChange={setOpen}>
-                <PopoverTrigger asChild>
+            <Popover open={open} onOpenChange={setOpen}>
+                <PopoverAnchor asChild>
                     <Input
                         ref={inputRef}
                         value={query}
                         onChange={handleInputChange}
+                        onFocus={() => {
+                            if (query.length >= 1) {
+                                setOpen(true);
+                            }
+                        }}
                         placeholder={placeholder}
                         autoComplete="off"
                     />
-                </PopoverTrigger>
-                <PopoverContent className="w-[200px] p-0" align="start">
+                </PopoverAnchor>
+                <PopoverContent className="w-[--radix-popover-anchor-width] p-0" align="start">
                     {loading ? (
                         <div className="p-2 text-sm text-muted-foreground">Loading...</div>
                     ) : suggestions.length > 0 ? (

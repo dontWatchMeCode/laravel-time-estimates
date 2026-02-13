@@ -42,7 +42,6 @@ import {
 import { Trash2, Archive, Filter, X } from 'lucide-react';
 
 // Components
-import ClientAutocomplete from '@/components/ClientAutocomplete';
 import ConfirmModal from '@/Components/ConfirmModal';
 
 /**
@@ -284,11 +283,16 @@ function CreateEstimateDialog({
                                 <div className="text-sm text-red-500">{errors.title}</div>
                             )}
                         </div>
-                        <ClientAutocomplete
-                            value={data.client_name}
-                            onChange={(val) => setData('client_name', val)}
-                            placeholder="e.g., Acme Corp"
-                        />
+                        <div className="grid gap-2">
+                            <Label htmlFor="client_name">Client Name</Label>
+                            <Input
+                                id="client_name"
+                                value={data.client_name}
+                                onChange={(e) => setData('client_name', e.target.value)}
+                                placeholder="e.g., Acme Corp"
+                                autoComplete="off"
+                            />
+                        </div>
                         {errors.client_name && (
                             <div className="text-sm text-red-500">{errors.client_name}</div>
                         )}
