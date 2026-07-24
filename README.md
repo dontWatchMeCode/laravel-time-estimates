@@ -1,59 +1,187 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Laravel Time Estimates
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A collaborative time and quote estimation prototype for teams. Create estimates, assign team members, collect private or open inputs, review team calculations, and finalise quotes.
 
-## About Laravel
+> **This is an experimentation project.** It is built to validate look, feel, and needed features. Code is not production-ready or polished. Do not use in a live environment.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Feature Map
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Dashboard & Activity**
+- Assigned drafts and recently edited estimates
+- Team activity feed for estimate, task, assignment, import, deletion, and status changes
 
-## Learning Laravel
+**Estimate Catalogue & Lifecycle**
+- List all estimates with filtering by tag, project type, and assignment
+- Rough and detailed estimate types with optional client and project classification
+- Estimate statuses: draft (editable) and finalized (locked)
+- Create and update estimates, with client-name autocomplete
+- Archive (soft-delete) and restore estimates
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+**Task Entry, Reordering & Bulk Markdown**
+- Add, edit, reorder, and delete task rows within an estimate
+- Bulk create titled tasks and descriptions from pasted markdown
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+**Estimation Values & Team Calculations**
+- Autosave one single-value or min/max-range estimate per user and task
+- Estimate in hours or days, with days normalized to eight hours
+- Confidence rating, response count, team mean, and low-confidence risk indicator per task
+- Auto-calculated totals with configurable risk buffer factor
+- Hourly rate and quote display
+- Hideable summary and personal/team calculation views
+- Blind estimation mode masks other members' values while an estimate is a draft
 
-## Laravel Sponsors
+**Team Assignments & Notifications**
+- Assign and unassign users; unassignment removes that user's estimate inputs
+- Database assignment notification, plus email when enabled in the recipient's profile
+- Idle-aware polling refreshes collaborative estimate data
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+**Similar-Project Search & Row Import**
+- Search existing estimates by title, client name, project type, and tags
+- Import task rows from a matched estimate into the current estimate
 
-### Premium Partners
+**Rough-to-Detailed Conversion & Version History**
+- Convert a rough estimate into a linked detailed estimate
+- Copy tasks, inputs, tags, project type, pricing settings, and blind-estimation setting
+- Navigate parent and child estimates through version history
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+**Tags & Project Types**
+- Tag estimates with reusable tags (tags auto-clean when unused)
+- Categorise estimates by project type
+- Filter the catalogue and similar-project search by both
+- Create, rename, and delete project types from the administration area
 
-## Contributing
+**Roles & Permissions**
+- Granular per-user capability flags (`can_manage_users`, `can_finalize`, `can_assign`, `can_change_tags`, `can_enforce_blind_estimation`, `can_update_project_details`, etc.)
+- Policy-based authorisation for estimates, rows, tags, project types, and users
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+**Admin: User Management, Impersonation & Mail Test**
+- List, create, edit, activate, deactivate, and delete users
+- Change roles and granular permissions, and send password reset links
+- Impersonate eligible active users and return to the administrator session
+- Send a test mail from the admin panel
 
-## Code of Conduct
+**Profile, Auth & Theme**
+- Login, logout, password confirmation, and password reset
+- Profile, password, and email-notification preference editing
+- Account deletion and automatic logout for deactivated users
+- Light, dark, and system appearance modes
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+## Workflow Map
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```
+Create Estimate (draft, rough or detailed)
+  -> Add Task Rows (manual or bulk markdown)
+  -> Assign Team Members
+  -> Members Enter Inputs (hours/days, range or single, confidence)
+  -> Review Calculations (team mean, totals, risk buffer, quote)
+  -> Finalize (locks estimate)
+  -> Unlock if changes needed
+  -> Archive when done
+```
 
-## License
+---
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Role Map
+
+| Role | Capabilities |
+|------|-------------|
+| **Admin** | Full estimate and administration access, including users, project types, archive, impersonation, and mail testing |
+| **Manager** | Manage estimates, assignments, finalization, and archive; user and project-type administration can be delegated with permission flags |
+| **Member** | View and create estimates, manage owned drafts where permitted, and submit input to assigned drafts |
+
+All authenticated users can view the estimate catalogue and estimate details. Permission flags provide finer control over user management, project types, assignment, finalization, tags, blind estimation, and project details.
+
+---
+
+## Current Boundaries
+
+The following are **not yet implemented** in this prototype:
+
+- Production hardening, security review, operational safeguards, and complete audit coverage
+- Public registration (only seeded/admin-created accounts)
+- Public links or client portal
+- Comments or approval workflow
+- Notification inbox or read/unread workflow
+- Real-time WebSockets (estimate collaboration uses polling)
+- PDF or CSV export
+- Permanent archive deletion (soft-delete only)
+
+---
+
+## Screenshots
+
+![Bulk markdown task creation](docs/bulk-task-creation.png)
+
+![Blind/private estimate view](docs/blind-estimation.png)
+
+![Team calculation view](docs/team-estimate-calculations.png)
+
+![User management](docs/user-management.png)
+
+![Dashboard and team activity](docs/dashboard-activity.png)
+
+![Finalized estimate](docs/finalized-estimate.png)
+
+---
+
+## Stack
+
+- PHP 8.4+
+- Laravel 12
+- Inertia 2
+- React 19
+- Tailwind CSS 3 (dark-mode class strategy)
+- Vite 7 (build only; dev mode uses `build --watch`)
+- SQLite (default; configurable via `.env`)
+- DDEV local development environment
+
+---
+
+## Local Setup (DDEV)
+
+```bash
+ddev start
+# Copy .env if absent (DDEV may do this automatically):
+ddev exec bash -c 'test -f .env || cp .env.example .env'
+ddev composer install
+ddev artisan key:generate
+ddev artisan migrate --seed
+ddev npm install
+ddev npm run build
+```
+
+DDEV serves the Laravel site at the URL reported by `ddev describe`. Use `ddev npm run dev` to rebuild frontend assets while editing. The optional `ddev composer run dev` command also starts an application server, queue listener, and Pail logs, but its application server is redundant when DDEV is already serving the site.
+
+> The checked-in DDEV configuration binds its published development ports to `0.0.0.0` for access from outside a VM. Use it only on a trusted network and restrict exposed ports with the VM or host firewall. Vite's `server.host` setting applies only when the Vite development server is invoked directly; the standard `build --watch` workflow does not open a Vite port.
+
+---
+
+## Seeded Accounts
+
+| Email | Password | Role |
+|-------|----------|------|
+| admin@company.com | password | Admin |
+| manager@company.com | password | Manager |
+| member@company.com | password | Member (default role) |
+
+---
+
+## Useful Commands
+
+```bash
+# Run tests
+ddev artisan test --compact
+
+# TypeScript type checking
+ddev npm run typecheck
+
+# Format PHP code (Laravel Pint)
+ddev exec vendor/bin/pint --dirty
+
+# Format frontend code (Prettier)
+ddev npm run format
+```
