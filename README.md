@@ -1,12 +1,12 @@
 # Laravel Time Estimates
 
-A collaborative time and quote estimation prototype for teams. Create estimates, assign team members, collect private or open inputs, review team calculations, and finalise quotes.
+A collaborative time and quote estimation prototype for teams. Create estimates, assign team members, collect private or open inputs, review team calculations, and finalize quotes.
 
-> **This is an experimentation project.** It is built to validate look, feel, and needed features. Code is not production-ready or polished. Do not use in a live environment.
+> **Prototype.** Do not use in production.
 
 ![Team calculation view](docs/team-estimate-calculations.png)
 
-Stack: PHP 8.4, Laravel 12, Inertia 2, React 19, Tailwind CSS 3, SQLite, DDEV.
+Stack: PHP (`^8.4` in Composer, 8.5 in DDEV), Laravel 12, Inertia 2, React 19, Tailwind CSS 3, SQLite.
 
 ## Local setup
 
