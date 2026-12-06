@@ -16,6 +16,7 @@ ddev start
 ddev exec bash -c 'test -f .env || cp .env.example .env'
 ddev composer install
 ddev artisan key:generate
+ddev exec touch database/database.sqlite
 ddev artisan migrate --seed
 ddev npm install
 ddev npm run build
