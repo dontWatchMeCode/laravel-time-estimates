@@ -27,3 +27,7 @@ The checked-in DDEV configuration binds its published ports to `0.0.0.0`; use it
 - [Features](docs/features.md): feature map, workflow, roles, and current boundaries.
 - [Setup](docs/setup.md): DDEV notes, seeded accounts, and useful commands.
 - [Screenshots](docs/screenshots.md): the other five screens.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
